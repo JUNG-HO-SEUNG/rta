@@ -1,0 +1,3898 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>AudioStter RTA — HELIX MINI 30-Band v1.3</title>
+<!-- 100% 오프라인 단일 HTML 파일: 외부 CDN, 웹폰트, 외부 라이브러리 일절 미사용 -->
+<style>
+  :root {
+    --bg-base: #0b0f17;
+    --bg-card: #131a26;
+    --bg-elev: #192233;
+    --bg-input: #0c121e;
+    --border: #1e293b;
+    --border-hi: #334155;
+    --text: #e2e8f0;
+    --text-sub: #94a3b8;
+    --text-mute: #64748b;
+    --cyan: #38bdf8;
+    --cyan-bg: rgba(56, 189, 248, 0.16);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.16);
+    --green: #22c55e;
+    --green-bg: rgba(34, 197, 94, 0.16);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.18);
+    --purple: #c084fc;
+    --teal: #2dd4bf;
+    --orange: #fb923c;
+    --r-sm: 8px;
+    --r-md: 11px;
+    --r-lg: 14px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    background: var(--bg-base);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  /* =========================================================
+     최상단 고정 오류 진단 배너 (#errBanner)
+     ========================================================= */
+  #errBanner {
+    display: none;
+    position: sticky;
+    top: 0;
+    z-index: 1500;
+    background: #7f1d1d;
+    color: #fee2e2;
+    border-bottom: 2px solid var(--red);
+    padding: 9px 12px;
+    font-size: 12px;
+    word-break: break-word;
+  }
+  #errBanner.show {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #errBanner button {
+    min-height: 28px;
+    padding: 4px 10px;
+    font-size: 11px;
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  /* =========================================================
+     상단 고정 헤더 & 5탭 빠른 이동 바
+     ========================================================= */
+  .sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(11, 15, 23, 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 10px 9px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  }
+  .header-inner {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+  .brand-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--cyan);
+    white-space: nowrap;
+  }
+  .brand-ver {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #fde68a;
+    background: var(--amber-bg);
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    white-space: nowrap;
+  }
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .nav-tabs a {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 7px 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-tabs a:active,
+  .nav-tabs a:hover {
+    background: var(--cyan-bg);
+    border-color: var(--cyan);
+    color: #e0f2fe;
+  }
+
+  /* =========================================================
+     메인 컨테이너 & 카드 공통
+     ========================================================= */
+  main {
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 10px 10px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  section.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 12px;
+    scroll-margin-top: 96px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sec-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .sec-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    border-radius: 7px;
+    background: var(--cyan-bg);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* 유틸리티 레이아웃 */
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .mt-6 { margin-top: 6px; }
+  .mt-8 { margin-top: 8px; }
+  .mt-10 { margin-top: 10px; }
+
+  /* 버튼 & 입력 폼 */
+  button {
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--bg-elev);
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--r-md);
+    padding: 9px 10px;
+    min-height: 38px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    touch-action: manipulation;
+    transition: background 0.14s, border-color 0.14s, transform 0.08s;
+  }
+  button:active { transform: scale(0.975); }
+  button:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+  button.sm {
+    min-height: 34px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    border-radius: var(--r-sm);
+  }
+  button.primary {
+    background: linear-gradient(180deg, #0284c7, #0369a1);
+    border-color: var(--cyan);
+    color: #fff;
+  }
+  button.green {
+    background: linear-gradient(180deg, #16a34a, #15803d);
+    border-color: #4ade80;
+    color: #fff;
+  }
+  button.danger {
+    background: linear-gradient(180deg, #b91c1c, #991b1b);
+    border-color: #f87171;
+    color: #fff;
+  }
+  button.demo-btn {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    border-color: #fde047;
+    color: #fff;
+    min-height: 33px;
+    padding: 6px 11px;
+    font-size: 12px;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+    flex-shrink: 0;
+  }
+  button.active {
+    background: var(--cyan-bg);
+    border-color: var(--cyan);
+    color: #e0f2fe;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+  }
+
+  select, input[type="number"], input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--r-sm);
+    padding: 7px 8px;
+    font-family: inherit;
+    font-size: 12px;
+  }
+  select:focus, input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--cyan);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+    cursor: pointer;
+    margin: 4px 0;
+  }
+
+  .label-sm {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-hi);
+    color: var(--text-sub);
+    white-space: nowrap;
+    flex-shrink: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .badge.ok { background: var(--green-bg); border-color: var(--green); color: #86efac; }
+  .badge.warn { background: var(--amber-bg); border-color: var(--amber); color: #fde68a; }
+  .badge.err { background: var(--red-bg); border-color: var(--red); color: #fca5a5; }
+  .badge.info { background: var(--cyan-bg); border-color: var(--cyan); color: #bae6fd; }
+
+  .sub-panel {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 9px;
+  }
+
+  /* =========================================================
+     섹션 1: dBFS 미터 & 진단 박스
+     ========================================================= */
+  .meter-track {
+    position: relative;
+    height: 20px;
+    background: #172133;
+    border: 1px solid var(--border-hi);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 6px 0 4px;
+  }
+  /* -60~0 dBFS 스케일에서 -18(70%) ~ -10(83.33%) 적정 구간 */
+  .meter-sweet {
+    position: absolute;
+    left: 70%;
+    width: 13.33%;
+    top: 0;
+    bottom: 0;
+    background: rgba(34, 197, 94, 0.28);
+    border-left: 1.5px dashed #4ade80;
+    border-right: 1.5px dashed #4ade80;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .meter-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, #0284c7 0%, #38bdf8 52%, #22c55e 74%, #f59e0b 87%, #ef4444 96%);
+    transition: width 0.045s linear;
+    z-index: 1;
+  }
+  .meter-peak {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    left: 0%;
+    background: #fff;
+    box-shadow: 0 0 6px #fff;
+    z-index: 3;
+  }
+  .meter-scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-mute);
+  }
+  .meter-readout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-sub);
+  }
+  .meter-readout b { color: var(--text); }
+
+  .clip-alert {
+    display: none;
+    margin-top: 7px;
+    padding: 7px 9px;
+    border-radius: var(--r-sm);
+    background: rgba(153, 27, 27, 0.4);
+    border: 1px solid var(--red);
+    color: #fecaca;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .clip-alert.show { display: block; }
+
+  .diag-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .diag-item {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 6px 8px;
+    min-width: 0;
+  }
+  .diag-item strong {
+    display: block;
+    font-size: 10px;
+    color: var(--text-mute);
+    margin-bottom: 2px;
+  }
+  .diag-item span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .guide-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: var(--r-sm);
+    background: #0d1627;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--cyan);
+    font-size: 11.5px;
+    color: #cbd5e1;
+  }
+  .guide-box.warn { border-left-color: var(--amber); background: rgba(120, 53, 15, 0.18); }
+  .guide-box.err { border-left-color: var(--red); background: rgba(127, 29, 29, 0.24); }
+
+  /* =========================================================
+     섹션 2: 캘리브레이션 파서 & 미니 캔버스
+     ========================================================= */
+  .file-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: linear-gradient(180deg, #0284c7, #0369a1);
+    border: 1px solid var(--cyan);
+    color: #fff;
+    border-radius: var(--r-md);
+    padding: 8px 10px;
+    min-height: 38px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    flex: 1;
+    min-width: 150px;
+    text-align: center;
+  }
+  .file-label input[type="file"] { display: none; }
+
+  .canvas-box {
+    width: 100%;
+    position: relative;
+    background: #070b12;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    overflow: hidden;
+  }
+  canvas.mini-canvas {
+    width: 100%;
+    height: 118px;
+    display: block;
+  }
+  .cal-5pt {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 7px;
+  }
+  .cal-pt {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 5px 2px;
+    text-align: center;
+  }
+  .cal-pt small { display: block; font-size: 10px; color: var(--text-mute); }
+  .cal-pt b { font-family: var(--font-mono); font-size: 11.5px; color: var(--cyan); }
+
+  /* =========================================================
+     섹션 3: 스피커 슬롯 (ALL 전채널 포함) & MMM 진행바
+     ========================================================= */
+  .slot-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .slot-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .slot-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .slot-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 4px;
+    min-height: 50px;
+    font-size: 12.5px;
+    position: relative;
+    border-color: var(--border-hi);
+  }
+  .slot-btn .slot-sub {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-sub);
+    font-family: var(--font-mono);
+  }
+  .slot-btn.slot-all {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(56, 189, 248, 0.12));
+    border-color: rgba(245, 158, 11, 0.6);
+    color: #fef3c7;
+  }
+  .slot-btn.slot-all .slot-sub { color: #fde68a; }
+  .slot-btn.selected {
+    background: var(--cyan-bg);
+    border-color: var(--cyan);
+    color: #e0f2fe;
+    box-shadow: inset 0 0 0 1px var(--cyan);
+  }
+  .slot-btn.slot-all.selected {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(245, 158, 11, 0.24));
+    border-color: var(--cyan);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.25), inset 0 0 0 1px var(--amber);
+  }
+  .slot-btn.measured::after {
+    content: "✓";
+    position: absolute;
+    top: 4px;
+    right: 5px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--green);
+    color: #052e16;
+    font-size: 10px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .all-notice {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: var(--r-sm);
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.13), rgba(245, 158, 11, 0.13));
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    color: #fef3c7;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+  .all-notice.show { display: block; }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .chip {
+    padding: 6px 10px;
+    min-height: 34px;
+    font-size: 11.5px;
+    border-radius: 999px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-hi);
+    position: relative;
+  }
+  .chip.measured {
+    border-color: var(--green);
+    padding-right: 22px;
+  }
+  .chip.measured::after {
+    content: "✓";
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #4ade80;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .chip.selected {
+    background: var(--cyan-bg);
+    border-color: var(--cyan);
+    color: #e0f2fe;
+  }
+
+  .mmm-progress-track {
+    width: 100%;
+    height: 8px;
+    background: #172133;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .mmm-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #22c55e, #38bdf8);
+    transition: width 0.08s linear;
+  }
+
+  /* =========================================================
+     섹션 4: 실시간 RTA 캔버스 & 11종 타겟 커브
+     ========================================================= */
+  canvas#rtaCanvas {
+    width: 100%;
+    height: 276px;
+    display: block;
+    touch-action: pan-y;
+  }
+  #rtaProbeBar {
+    display: none;
+    margin-top: 6px;
+    padding: 5px 8px;
+    border-radius: var(--r-sm);
+    background: #0d1627;
+    border: 1px solid var(--border-hi);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #rtaProbeBar.show { display: block; }
+
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-top: 7px;
+    font-size: 11px;
+    color: var(--text-sub);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+  .swatch { width: 13px; height: 3px; border-radius: 2px; display: inline-block; }
+  .swatch.dash { border-top: 2px dashed currentColor; height: 0; background: transparent; }
+
+  .xo-banner {
+    display: none;
+    margin-top: 8px;
+    padding: 9px 10px;
+    border-radius: var(--r-md);
+    font-size: 12px;
+    line-height: 1.45;
+    border: 1px solid var(--border-hi);
+    background: var(--bg-input);
+  }
+  .xo-banner.show { display: block; }
+  .xo-banner.ok { border-color: var(--green); background: rgba(20, 83, 45, 0.28); color: #dcfce7; }
+  .xo-banner.warn { border-color: var(--amber); background: rgba(120, 53, 15, 0.28); color: #fef3c7; }
+  .xo-banner.err { border-color: var(--red); background: rgba(127, 29, 29, 0.30); color: #fee2e2; }
+
+  .target-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .target-btn {
+    padding: 7px 8px;
+    font-size: 11.2px;
+    line-height: 1.28;
+    text-align: left;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    border-radius: var(--r-sm);
+  }
+  .target-desc {
+    margin-top: 7px;
+    padding: 8px 10px;
+    border-radius: var(--r-sm);
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    color: #cbd5e1;
+  }
+
+  /* =========================================================
+     섹션 5: 보정값 한계 & 30밴드 FineEQ / PEQ / L-R 매칭
+     ========================================================= */
+  .limits-panel {
+    background: linear-gradient(180deg, rgba(20, 30, 48, 0.95), rgba(12, 18, 30, 0.98));
+    border: 1px solid var(--border-hi);
+    border-radius: var(--r-md);
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .limit-summary {
+    padding: 5px 8px;
+    border-radius: var(--r-sm);
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: #e0f2fe;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    margin: 6px 0 8px;
+    line-height: 1.4;
+  }
+  .preset-btn-amber.active {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: var(--amber);
+    color: #fef3c7;
+  }
+  .dip-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--r-sm);
+    padding: 2px 6px;
+    min-height: 36px;
+  }
+  .dip-box select {
+    border: none;
+    background: #162136;
+    min-height: 28px;
+    padding: 3px 5px;
+    flex: 1;
+  }
+
+  .checkbox-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .checkbox-inline input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--cyan);
+    margin: 0;
+  }
+
+  .metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .metric-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 7px 6px;
+    text-align: center;
+  }
+  .metric-card small {
+    display: block;
+    font-size: 10px;
+    color: var(--text-mute);
+    margin-bottom: 2px;
+  }
+  .metric-card b {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--cyan);
+  }
+
+  .sub-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .sub-tab-btn {
+    padding: 7px 4px;
+    min-height: 38px;
+    font-size: 11.2px;
+    line-height: 1.2;
+    border-radius: var(--r-sm);
+  }
+
+  table.eq-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin-top: 8px;
+    font-size: 11px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    overflow: hidden;
+  }
+  table.eq-table th,
+  table.eq-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 6px 2px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  table.eq-table tr:last-child td { border-bottom: none; }
+  table.eq-table th {
+    background: #162033;
+    color: var(--text-sub);
+    font-size: 10.2px;
+    font-weight: 700;
+  }
+  table.eq-table td.mono { font-family: var(--font-mono); }
+  table.eq-table tr.clickable-row { cursor: pointer; }
+  table.eq-table tr.row-oob td { opacity: 0.45; color: var(--text-mute); }
+  table.eq-table tr.row-dip td { background: rgba(120, 53, 15, 0.16); }
+  table.eq-table tr.row-done td {
+    opacity: 0.48;
+    background: rgba(20, 83, 45, 0.22);
+    text-decoration: line-through;
+  }
+
+  .band-pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: #1d2a42;
+    color: #bae6fd;
+  }
+  .ch-tag {
+    display: inline-block;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .ch-tag.sub { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+  .ch-tag.wf { background: rgba(251, 146, 60, 0.22); color: #fed7aa; }
+  .ch-tag.mid { background: rgba(56, 189, 248, 0.20); color: #bae6fd; }
+  .ch-tag.tw { background: rgba(192, 132, 252, 0.22); color: #e9d5ff; }
+  .ch-tag.front { background: rgba(45, 212, 191, 0.20); color: #99f6e4; }
+
+  .gain-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .gain-pos { color: #fbbf24; font-weight: 800; }
+  .gain-neg { color: #38bdf8; font-weight: 800; }
+  .gain-flat { color: var(--text-mute); font-weight: 600; }
+  .gain-bar-track {
+    width: 86%;
+    height: 4px;
+    background: #1e293b;
+    border-radius: 99px;
+    position: relative;
+    overflow: hidden;
+  }
+  .gain-bar-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 99px;
+  }
+
+  .st-tag {
+    display: inline-block;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-size: 9.5px;
+    font-weight: 700;
+    margin: 0 1px;
+  }
+  .st-dip { background: rgba(245, 158, 11, 0.24); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.5); }
+  .st-lim { background: rgba(239, 68, 68, 0.24); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+  .st-oob { background: #172030; color: var(--text-mute); }
+  .st-ok { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+
+  textarea#reportPreview {
+    width: 100%;
+    min-height: 195px;
+    margin-top: 7px;
+    background: #070b12;
+    color: #cbd5e1;
+    border: 1px solid var(--border-hi);
+    border-radius: var(--r-sm);
+    padding: 9px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.48;
+    resize: vertical;
+  }
+
+  /* 토스트 알림 (alert/confirm 미사용) */
+  .toast {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #15803d;
+    border: 1px solid #4ade80;
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 1700;
+    max-width: 92vw;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  }
+  .toast.show { display: block; }
+  .toast.warn { background: #b45309; border-color: #fbbf24; }
+</style>
+</head>
+<body>
+
+<!-- 최상단 진단 오류 배너 -->
+<div id="errBanner" role="alert" aria-live="assertive">
+  <span id="errMsg">오류 진단 배너</span>
+  <button type="button" id="errCloseBtn">닫기</button>
+</div>
+
+<!-- 상단 고정 헤더 & 5탭 빠른 내비게이션 -->
+<header class="sticky-header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="brand-box">
+        <span class="brand-title">AudioStter RTA</span>
+        <span class="brand-ver">HELIX MINI 30-Band v1.3</span>
+      </div>
+      <button type="button" id="btnDemoRun" class="demo-btn">⚡ 데모 실행</button>
+    </div>
+    <nav class="nav-tabs" aria-label="섹션 빠른 이동">
+      <a href="#sec-mic">1.마이크</a>
+      <a href="#sec-cal">2.보정</a>
+      <a href="#sec-spk">3.스피커</a>
+      <a href="#sec-rta">4.RTA</a>
+      <a href="#sec-eq">5.EQ결과</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- =========================================================
+       SECTION 1: 1. USB-C 마이크 엔진
+       ========================================================= -->
+  <section id="sec-mic" class="card">
+    <div class="sec-head">
+      <h2 class="sec-title"><span class="sec-num">1</span> USB-C 마이크 엔진</h2>
+      <span id="micStateBadge" class="badge">대기 중</span>
+    </div>
+
+    <div class="grid-2">
+      <button type="button" id="micModeRaw" class="active">RAW 측정 모드 (AGC OFF)</button>
+      <button type="button" id="micModeUsb">Android USB 호환</button>
+    </div>
+
+    <div class="row mt-8">
+      <div style="flex:1; min-width:165px;">
+        <label class="label-sm" for="micDeviceSelect">오디오 입력 장치 (USB 외장 마이크 자동 우선 선택)</label>
+        <select id="micDeviceSelect">
+          <option value="">기본 장치 (권한 허용 후 자동 탐색)</option>
+        </select>
+      </div>
+      <div style="align-self:flex-end;">
+        <button type="button" id="btnRefreshMic" class="sm">🔄 새로고침</button>
+      </div>
+    </div>
+
+    <div class="grid-3 mt-8">
+      <button type="button" id="btnMicToggle" class="primary">🎙️ 마이크 시작</button>
+      <button type="button" id="btnVirtualMic">🧪 가상 마이크</button>
+      <button type="button" id="btnPinkNoiseSec1">🔊 핑크노이즈 출력</button>
+    </div>
+
+    <!-- 소프트웨어 입력 트림 (0 ~ -24 dB, Raw 저장은 항상 0 dB 정규화) -->
+    <div class="sub-panel mt-8">
+      <div class="row-between">
+        <label class="label-sm" for="micTrimSlider" style="margin:0;">소프트웨어 입력 트림 (표시 전용 · 저장 Raw 0 dB 정규화)</label>
+        <span id="micTrimVal" class="badge info">0 dB</span>
+      </div>
+      <input type="range" id="micTrimSlider" min="-24" max="0" step="1" value="0">
+      <div class="meter-scale">
+        <span>-24 dB</span><span>-18</span><span>-12</span><span>-6</span><span>0 dB</span>
+      </div>
+    </div>
+
+    <!-- 실시간 dBFS RMS & Peak 미터 -->
+    <div class="sub-panel mt-8">
+      <div class="row-between">
+        <span style="font-size:12px; font-weight:700;">실시간 입력 미터 (dBFS)</span>
+        <span id="dbfsStatusBadge" class="badge">입력 낮음</span>
+      </div>
+      <div class="meter-track">
+        <div class="meter-sweet" title="적정 입력 구간 (-18 ~ -10 dBFS)"></div>
+        <div id="dbfsBarFill" class="meter-fill"></div>
+        <div id="dbfsPeakHold" class="meter-peak"></div>
+      </div>
+      <div class="meter-scale">
+        <span>-60</span><span>-40</span><span>-24</span><span style="color:#4ade80; font-weight:700;">-18~-10</span><span>0 dBFS</span>
+      </div>
+      <div class="meter-readout">
+        <span>RMS: <b id="dbfsRmsVal">-∞ dBFS</b></span>
+        <span>Peak: <b id="dbfsPeakVal">-∞ dBFS</b></span>
+        <span>원본 Peak: <b id="dbfsRawPeakVal">-∞</b></span>
+      </div>
+      <div id="hwClipAlert" class="clip-alert">
+        🚨 클리핑 주의 (&gt;= -1.0 dBFS) — 차량 헤드유닛 볼륨을 낮추세요.
+      </div>
+    </div>
+
+    <div class="diag-grid">
+      <div class="diag-item"><strong>장치 이름</strong><span id="diagDevice">-</span></div>
+      <div class="diag-item"><strong>샘플레이트 / FFT</strong><span id="diagRate">-</span></div>
+      <div class="diag-item"><strong>AGC / EC / NS 상태</strong><span id="diagAgc">-</span></div>
+      <div class="diag-item"><strong>연결 폴백 단계</strong><span id="diagStage">미연결</span></div>
+    </div>
+    <div id="diagGuide" class="guide-box">
+      iMM-6C USB-C 마이크를 연결한 뒤 <b>마이크 시작</b>을 누르세요. 실내 검증은 <b>🧪 가상 마이크</b> 또는 상단 <b>⚡ 데모 실행</b>으로 바로 테스트할 수 있습니다.
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 2: 2. 마이크 캘리브레이션
+       ========================================================= -->
+  <section id="sec-cal" class="card">
+    <div class="sec-head">
+      <h2 class="sec-title"><span class="sec-num">2</span> 마이크 캘리브레이션</h2>
+      <span id="calStateBadge" class="badge">미적용</span>
+    </div>
+
+    <div class="row">
+      <label class="file-label" for="calFileInput">
+        📂 보정 파일 (.txt/.cal/.frd/.csv)
+        <input type="file" id="calFileInput" accept=".txt,.cal,.frd,.csv,text/plain,*/*">
+      </label>
+      <button type="button" id="btnSampleCal" class="sm">iMM-6C 샘플 적용</button>
+      <button type="button" id="btnResetCal" class="sm">초기화</button>
+    </div>
+
+    <div class="grid-3 mt-8">
+      <button type="button" id="btnCalSub" class="sm active">-Cal 적용</button>
+      <button type="button" id="btnCalAdd" class="sm">+Cal 반전</button>
+      <button type="button" id="btnCalOff" class="sm">OFF</button>
+    </div>
+
+    <div class="row mt-8">
+      <span id="calFileBadge" class="badge">파일 없음</span>
+      <span id="calPtsBadge" class="badge">0 pts</span>
+      <span id="calRangeBadge" class="badge">-</span>
+      <span id="calSwingBadge" class="badge">편차 -</span>
+    </div>
+
+    <div class="canvas-box mt-8">
+      <canvas id="calCanvas" class="mini-canvas"></canvas>
+    </div>
+
+    <div class="cal-5pt">
+      <div class="cal-pt"><small>25Hz</small><b id="calPt25">0.0</b></div>
+      <div class="cal-pt"><small>100Hz</small><b id="calPt100">0.0</b></div>
+      <div class="cal-pt"><small>1kHz</small><b id="calPt1k">0.0</b></div>
+      <div class="cal-pt"><small>10kHz</small><b id="calPt10k">0.0</b></div>
+      <div class="cal-pt"><small>16kHz</small><b id="calPt16k">0.0</b></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 3: 3. 스피커 구성 & MMM 측정 (ALL 전채널 포함)
+       ========================================================= -->
+  <section id="sec-spk" class="card">
+    <div class="sec-head">
+      <h2 class="sec-title"><span class="sec-num">3</span> 스피커 구성 &amp; MMM 측정</h2>
+      <span id="activeSlotBadge" class="badge info">ALL</span>
+    </div>
+
+    <div>
+      <label class="label-sm" for="sysPresetSelect">시스템 프리셋 (HELIX PC-Tool 대역 동기화)</label>
+      <select id="sysPresetSelect">
+        <option value="2way_active" selected>2-Way 액티브 — SUB 25~60 / MID 60~3k5 / TW 3k5~20k</option>
+        <option value="3way_active">3-Way 액티브 — SUB 25~60 / WF 60~400 / MID 400~3k5 / TW 3k5~20k</option>
+        <option value="2way_passive">2-Way 패시브 — SUB 25~80 / FRONT 80~20k</option>
+      </select>
+    </div>
+
+    <div class="grid-2 mt-8">
+      <button type="button" id="modeSingleBtn" class="active">단일 (1ch / ALL)</button>
+      <button type="button" id="modeDualBtn">듀얼 (2ch 합산)</button>
+    </div>
+
+    <!-- 단일 (1ch / ALL) 슬롯 그리드 -->
+    <div id="singleSlotWrap">
+      <div id="singleSlotGrid" class="slot-grid"></div>
+      <div id="allModeNotice" class="all-notice">
+        <b>🌐 전 채널 동시 측정 모드:</b> 전 대역(25Hz~20kHz) 응답을 측정하고 대역별(SUB/MID/TW) 통합 보정값을 계산합니다.
+      </div>
+    </div>
+
+    <!-- 듀얼 (2ch 합산) 슬롯 칩 -->
+    <div id="dualSlotWrap" style="display:none;">
+      <label class="label-sm mt-8">듀얼 크로스오버 합산 페어 (±1/3옥타브 위상 검증 · 개별 측정 보존)</label>
+      <div id="dualChipRow" class="chip-row"></div>
+    </div>
+
+    <!-- 유효 HPF / LPF 편집 -->
+    <div class="sub-panel mt-8">
+      <div class="row">
+        <div style="flex:1; min-width:85px;">
+          <label class="label-sm" for="bandHpfInput">유효 HPF (Hz)</label>
+          <input type="number" id="bandHpfInput" value="25" min="25" max="18000">
+        </div>
+        <div style="flex:1; min-width:85px;">
+          <label class="label-sm" for="bandLpfInput">유효 LPF (Hz)</label>
+          <input type="number" id="bandLpfInput" value="20000" min="40" max="20000">
+        </div>
+        <div style="align-self:flex-end;">
+          <button type="button" id="btnApplyBand" class="sm">대역 적용</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MMM 평균 측정 컨트롤 -->
+    <div class="row mt-10">
+      <div style="width:112px;">
+        <label class="label-sm" for="mmmDurationSelect">평균 시간</label>
+        <select id="mmmDurationSelect">
+          <option value="4">4초</option>
+          <option value="8" selected>8초 (권장)</option>
+          <option value="12">12초</option>
+          <option value="16">16초</option>
+        </select>
+      </div>
+      <div style="flex:1; align-self:flex-end;" class="row">
+        <button type="button" id="btnStartMmm" class="green" style="flex:1;">▶ 평균 측정 (MMM)</button>
+        <button type="button" id="btnStopMmm" class="danger sm" disabled>■ 완료</button>
+      </div>
+    </div>
+
+    <div class="mmm-progress-track">
+      <div id="mmmProgressFill" class="mmm-progress-fill"></div>
+    </div>
+    <div id="mmmStatusText" style="margin-top:5px; font-size:11.5px; color:var(--text-sub);">
+      측정 대기 중 (Raw 0dB 정규화 불변 저장)
+    </div>
+
+    <div class="grid-4 mt-8">
+      <button type="button" id="btnPinkNoiseSec3" class="sm">🔊 핑크노이즈</button>
+      <button type="button" id="btnSnapBefore" class="sm">Before 저장</button>
+      <button type="button" id="btnSnapAfter" class="sm">After 저장</button>
+      <button type="button" id="btnDeleteSlot" class="sm">슬롯 삭제</button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 4: 4. 실시간 RTA & 11종 타겟 커브
+       ========================================================= -->
+  <section id="sec-rta" class="card">
+    <div class="sec-head">
+      <h2 class="sec-title"><span class="sec-num">4</span> 실시간 RTA &amp; 11종 타겟 커브</h2>
+      <button type="button" id="btnYScaleToggle" class="sm">표준 ±20dB</button>
+    </div>
+
+    <div class="canvas-box">
+      <canvas id="rtaCanvas"></canvas>
+    </div>
+
+    <div id="rtaProbeBar">터치하여 대역 수치 확인</div>
+
+    <div class="legend-bar">
+      <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span>실시간 RTA</span>
+      <span class="legend-item"><span class="swatch" style="background:#22c55e;"></span>MMM 평균</span>
+      <span class="legend-item"><span class="swatch dash" style="color:#c084fc;"></span>타겟 커브</span>
+      <span class="legend-item"><span class="swatch" style="background:#f59e0b;"></span>EQ 예상</span>
+      <span class="legend-item"><span class="swatch dash" style="color:#fb923c;"></span>Before</span>
+      <span class="legend-item"><span class="swatch" style="background:#2dd4bf;"></span>After</span>
+    </div>
+
+    <div class="row-between mt-8">
+      <label class="checkbox-inline">
+        <input type="checkbox" id="chkShowEqPred" checked>
+        <span>EQ 예상 곡선 표시</span>
+      </label>
+      <div class="row">
+        <button type="button" id="btnClearSnaps" class="sm">Before/After 지우기</button>
+      </div>
+    </div>
+
+    <!-- 듀얼 XO 위상 검증 결과 배너 -->
+    <div id="xoPhaseBanner" class="xo-banner"></div>
+
+    <!-- 11종 타겟 커브 (이벤트 위임 방식 2열 그리드) -->
+    <div class="mt-10">
+      <span class="label-sm">11종 타겟 커브 (선택 즉시 그래프 · 30밴드 EQ · 리포트 자동 갱신)</span>
+      <div id="targetCurveGrid" class="target-grid"></div>
+      <div id="targetDescBox" class="target-desc"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 5: 5. HELIX 30밴드 EQ & 보정값 한계 설정
+       ========================================================= -->
+  <section id="sec-eq" class="card">
+    <div class="sec-head">
+      <h2 class="sec-title"><span class="sec-num">5</span> HELIX 30밴드 EQ &amp; 보정값 한계</h2>
+      <span id="eqActiveBadge" class="badge info">ALL 25~20k</span>
+    </div>
+
+    <!-- 보정값 한계 설정 패널 -->
+    <div class="limits-panel">
+      <div class="row-between">
+        <span style="font-size:12.5px; font-weight:800; color:#bae6fd;">🎚️ 보정값 한계 설정</span>
+        <span id="eqCheckedCount" class="badge">입력 체크 0/0</span>
+      </div>
+      <div id="limitSummaryBar" class="limit-summary">
+        한계: -10.0 ~ +3.0 dB · 무시 ±0.75 dB · 딥보호 ON(-6dB) · 스텝 0.25 dB
+      </div>
+
+      <!-- 3종 원터치 한계 프리셋 -->
+      <div class="grid-3">
+        <button type="button" id="btnPresetSafe" class="sm preset-btn-amber">🛡️ 안전 컷 위주</button>
+        <button type="button" id="btnPresetStd" class="sm preset-btn-amber active">⚖️ 표준 권장</button>
+        <button type="button" id="btnPresetFull" class="sm preset-btn-amber">🎛️ 헬릭스 풀범위</button>
+      </div>
+
+      <!-- 개별 한계 컨트롤 -->
+      <div class="grid-2 mt-8">
+        <div>
+          <label class="label-sm" for="selMaxBoost">최대 부스트 (Max Boost)</label>
+          <select id="selMaxBoost">
+            <option value="0">0.0 dB (컷 전용)</option>
+            <option value="1.5">+1.5 dB</option>
+            <option value="2">+2.0 dB</option>
+            <option value="3" selected>+3.0 dB (권장)</option>
+            <option value="4.5">+4.5 dB</option>
+            <option value="6">+6.0 dB (풀범위)</option>
+          </select>
+        </div>
+        <div>
+          <label class="label-sm" for="selMaxCut">최대 컷 (Max Cut)</label>
+          <select id="selMaxCut">
+            <option value="-3">-3.0 dB</option>
+            <option value="-6">-6.0 dB</option>
+            <option value="-8">-8.0 dB</option>
+            <option value="-10" selected>-10.0 dB (권장)</option>
+            <option value="-12">-12.0 dB</option>
+            <option value="-15">-15.0 dB (풀범위)</option>
+          </select>
+        </div>
+        <div>
+          <label class="label-sm" for="selDeadband">오차 무시 구간 (데드밴드)</label>
+          <select id="selDeadband">
+            <option value="0.25">±0.25 dB</option>
+            <option value="0.5">±0.50 dB</option>
+            <option value="0.75" selected>±0.75 dB (권장)</option>
+            <option value="1">±1.00 dB</option>
+            <option value="1.5">±1.50 dB</option>
+            <option value="2">±2.00 dB</option>
+          </select>
+        </div>
+        <div>
+          <label class="label-sm" for="selDipThreshold">딥 보호 (상쇄 딥 부스트 금지)</label>
+          <div class="dip-box">
+            <label class="checkbox-inline" style="font-size:11px;">
+              <input type="checkbox" id="chkDipGuard" checked>
+              <span>ON</span>
+            </label>
+            <select id="selDipThreshold" aria-label="딥 보호 임계값">
+              <option value="-5">-5 dB</option>
+              <option value="-6" selected>-6 dB</option>
+              <option value="-8">-8 dB</option>
+              <option value="-10">-10 dB</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-8">
+        <div>
+          <label class="label-sm" for="selFineStep">FineEQ 게인 스텝</label>
+          <select id="selFineStep">
+            <option value="0.25" selected>0.25 dB (HELIX FineEQ)</option>
+            <option value="0.5">0.50 dB</option>
+          </select>
+        </div>
+        <div>
+          <label class="label-sm" for="selEqSlot">분석 슬롯 (3번과 자동 연동)</label>
+          <select id="selEqSlot"></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 요약 지표 바 -->
+    <div class="metrics-bar">
+      <div class="metric-card">
+        <small>활성 슬롯</small>
+        <b id="metricSlot">ALL 25~20k</b>
+      </div>
+      <div class="metric-card">
+        <small>Before → After RMSE</small>
+        <b id="metricRmse">-</b>
+      </div>
+      <div class="metric-card">
+        <small>조정 밴드 수</small>
+        <b id="metricBands">0개</b>
+      </div>
+    </div>
+
+    <!-- 3종 결과 서브탭 -->
+    <div class="sub-tabs" role="tablist">
+      <button type="button" id="subTabFine" class="sub-tab-btn active" role="tab">HELIX 30밴드<br>FineEQ</button>
+      <button type="button" id="subTabPeq" class="sub-tab-btn" role="tab">스마트 PEQ<br>(최대 10밴드)</button>
+      <button type="button" id="subTabLr" class="sub-tab-btn" role="tab">L/R 레벨<br>매칭</button>
+    </div>
+
+    <!-- FineEQ 전용 필터 바 -->
+    <div id="fineControlBar" class="row-between">
+      <div class="row">
+        <button type="button" id="btnShowAll30" class="sm active">전체 30밴드</button>
+        <button type="button" id="btnShowChanged" class="sm">조정만 보기</button>
+      </div>
+      <button type="button" id="btnClearChecks" class="sm">체크 초기화</button>
+    </div>
+
+    <!-- 동적 EQ / PEQ / L-R 결과 테이블 -->
+    <div id="eqTableWrap"></div>
+    <div style="margin-top:6px; font-size:10.5px; color:var(--text-mute);">
+      * 표의 각 행을 탭하면 PC-Tool 입력 완료 체크가 토글됩니다. `ALL` 모드에서는 프리셋 크로스오버 기준 담당 대역(SUB/MID/TW) 태그가 함께 표시됩니다.
+    </div>
+
+    <!-- 통합 리포트 영역 -->
+    <div class="mt-10">
+      <div class="row-between">
+        <span class="label-sm" style="margin:0;">HELIX DSP PC-Tool 통합 리포트</span>
+        <button type="button" id="btnCopyReport" class="sm primary">📋 통합 리포트 복사</button>
+      </div>
+      <textarea id="reportPreview" readonly placeholder="측정 데이터가 쌓이면 HELIX DSP PC-Tool 입력용 리포트가 자동 생성됩니다."></textarea>
+    </div>
+  </section>
+</main>
+
+<div id="toastBar" class="toast" role="status" aria-live="polite">알림</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =========================================================
+     1. 안전 DOM 조회 & 전역 오류 격리 (#errBanner)
+     ========================================================= */
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function showErrBanner(tag, message) {
+    var banner = $("errBanner");
+    var msgEl = $("errMsg");
+    if (!banner || !msgEl) return;
+    msgEl.textContent = "[" + tag + "] " + String(message || "알 수 없는 오류");
+    banner.classList.add("show");
+  }
+
+  window.onerror = function (msg, src, line) {
+    showErrBanner("Runtime", msg + (line ? " (Line " + line + ")" : ""));
+    return false;
+  };
+
+  window.addEventListener("unhandledrejection", function (ev) {
+    var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Promise Error";
+    showErrBanner("Async", reason);
+  });
+
+  function safeRun(label, fn) {
+    try {
+      fn();
+    } catch (err) {
+      showErrBanner(label, err && err.message ? err.message : String(err));
+    }
+  }
+
+  var toastTimer = 0;
+  function showToast(msg, isWarn) {
+    var el = $("toastBar");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "toast show" + (isWarn ? " warn" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove("show");
+    }, 2400);
+  }
+
+  /* =========================================================
+     2. HELIX DSP MINI 30밴드 상수 & 11종 타겟 커브 (30포인트)
+     ========================================================= */
+  var HELIX_FREQS = [
+    25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200,
+    250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000,
+    2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000
+  ];
+  var HELIX_LABELS = [
+    "25", "31.5", "40", "50", "63", "80", "100", "125", "160", "200",
+    "250", "315", "400", "500", "630", "800", "1k", "1k25", "1k6", "2k",
+    "2k5", "3k15", "4k", "5k", "6k3", "8k", "10k", "12k5", "16k", "20k"
+  ];
+  var BAND_COUNT = 30;
+  var HELIX_Q = 4.3;
+  var DSP_FS = 48000;
+  var USB_REGEX = /usb|imm|dayton|external|type-c|headset/i;
+
+  var TARGET_CURVES = [
+    {
+      id: "T1",
+      name: "T1 하만 카오디오",
+      desc: "카오디오 표준 하우스 커브 — 25~80Hz +5~+6dB 완만 하강, 1kHz 0dB 기준, 20kHz -4.5dB 자연 롤오프",
+      vals: [5.6, 5.9, 6.0, 5.8, 5.5, 5.0, 4.2, 3.3, 2.4, 1.6, 1.0, 0.6, 0.3, 0.1, 0.0, 0.0, 0.0, -0.1, -0.2, -0.4, -0.6, -0.9, -1.2, -1.6, -2.0, -2.4, -2.9, -3.4, -4.0, -4.5]
+    },
+    {
+      id: "T2",
+      name: "T2 플랫 레퍼런스",
+      desc: "전 대역 0.0 dB 기준선 — 스피커 고유 응답 및 차내 룸모드 정밀 진단용",
+      vals: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    },
+    {
+      id: "T3",
+      name: "T3 재즈 온기",
+      desc: "50~100Hz 콘트라베이스 탄력(+4.5dB), 400Hz~2kHz 색소폰·보컬 온기(+1.2dB), 6.3~20kHz 부드러운 심벌(-2.2~-5.5dB)",
+      vals: [2.8, 3.6, 4.2, 4.5, 4.5, 4.4, 4.0, 2.8, 1.8, 1.0, 0.7, 0.9, 1.2, 1.2, 1.2, 1.2, 1.2, 1.1, 1.1, 0.9, 0.0, -0.7, -1.2, -1.7, -2.2, -2.9, -3.6, -4.2, -4.9, -5.5]
+    },
+    {
+      id: "T4",
+      name: "T4 클래식 오케스트라",
+      desc: "절제된 저역(+2.5dB), 평탄한 중역(0dB), 자연스러운 홀 배음과 상단 고역 개방감(-1.5~-3.5dB)",
+      vals: [2.1, 2.4, 2.5, 2.5, 2.4, 2.1, 1.6, 1.1, 0.6, 0.3, 0.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.2, -0.5, -0.8, -1.1, -1.5, -1.8, -2.2, -2.6, -3.1, -3.5]
+    },
+    {
+      id: "T5",
+      name: "T5 락·EDM 다이내믹",
+      desc: "31.5~100Hz 강력한 저역 에너지(+5.4~+7.2dB), 250Hz 부밍 컷(-0.9dB), 1.25~4kHz 어택감 강조(+1.2dB)",
+      vals: [5.8, 6.8, 7.2, 7.0, 6.8, 6.2, 5.4, 4.2, 2.0, 0.0, -0.9, -0.7, -0.2, 0.0, 0.2, 0.6, 1.0, 1.2, 1.2, 1.0, 1.0, 1.2, 1.2, 0.8, 0.2, -0.5, -1.2, -1.9, -2.7, -3.6]
+    },
+    {
+      id: "T6",
+      name: "T6 보컬 포커스",
+      desc: "절제된 저역(+4.8dB)과 250Hz 정리(-0.6dB), 1k~2.5kHz 보컬 전면 배치(+1.4~+2.0dB), 치찰음 완화",
+      vals: [3.2, 4.0, 4.6, 4.8, 4.6, 4.0, 3.0, 1.8, 0.8, -0.2, -0.6, -0.4, 0.0, 0.2, 0.5, 0.9, 1.4, 1.8, 2.0, 1.9, 1.6, 1.2, 0.6, -0.3, -1.2, -2.0, -2.8, -3.5, -4.2, -4.8]
+    },
+    {
+      id: "T7",
+      name: "T7 부드러운 고음",
+      desc: "장거리 주행 피로 최소화 — 40~80Hz 여유로운 베이스(+5.6~+6.4dB), 3.15~20kHz 넉넉한 고역 롤오프(-2.1~-8.4dB)",
+      vals: [4.5, 5.5, 6.2, 6.4, 6.2, 5.6, 4.5, 2.8, 1.2, 0.0, -0.6, -0.5, -0.1, 0.0, 0.0, 0.1, 0.2, 0.2, 0.0, -0.4, -1.2, -2.1, -3.0, -4.0, -5.0, -5.8, -6.5, -7.2, -7.8, -8.4]
+    },
+    {
+      id: "T8",
+      name: "T8 딥 베이스",
+      desc: "25~63Hz 초저역 서브 웅장함 극대화(+7.6~+9.0dB), 200~315Hz 깔끔한 분리(-0.6dB), 중역 밸런스 유지",
+      vals: [8.2, 9.0, 8.9, 8.5, 7.6, 6.2, 4.4, 2.5, 0.8, -0.4, -0.6, -0.4, -0.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.2, -0.5, -0.9, -1.3, -1.8, -2.3, -2.8, -3.3, -3.9, -4.5, -5.2]
+    },
+    {
+      id: "T9",
+      name: "T9 스튜디오 기울기",
+      desc: "25Hz +3.0dB에서 20kHz -3.5dB까지 완만한 선형 인룸(In-Room) 기울기 — 모니터링 성향",
+      vals: [3.0, 2.8, 2.6, 2.4, 2.2, 2.0, 1.8, 1.6, 1.4, 1.2, 1.0, 0.8, 0.6, 0.4, 0.2, 0.1, 0.0, -0.2, -0.4, -0.6, -0.8, -1.0, -1.2, -1.5, -1.8, -2.1, -2.4, -2.7, -3.1, -3.5]
+    },
+    {
+      id: "T10",
+      name: "T10 🎯 단단한 베이스·타격감·명료 보컬",
+      desc: "25~32Hz 부풀림 절제(+3.6~+4.8dB), 40~100Hz 킥 타격감(+5.4~+7.4dB, 63Hz 피크), 200~315Hz 부밍 컷(-1.2dB), 1.25~3.15kHz 명료 보컬(+1.1~+1.8dB)",
+      vals: [3.6, 4.8, 6.4, 7.2, 7.4, 6.8, 5.4, 3.0, 0.8, -0.6, -1.2, -0.8, -0.2, 0.0, 0.0, 0.2, 0.6, 1.1, 1.6, 1.8, 1.7, 1.4, 0.8, 0.0, -0.8, -1.4, -2.0, -2.6, -3.2, -3.8]
+    },
+    {
+      id: "T11",
+      name: "T11 🎷 재즈·타격감",
+      desc: "40~100Hz 콘트라베이스·킥 타격감 강화(+5.2~+7.2dB), 250Hz 부밍 정리(-0.5dB), 400Hz~2kHz 재즈 온기(+1.2dB), 6.3~20kHz 부드러운 심벌",
+      vals: [3.5, 4.8, 6.2, 7.0, 7.2, 6.6, 5.2, 3.2, 1.4, 0.0, -0.5, 0.0, 0.8, 1.2, 1.2, 1.2, 1.2, 1.1, 1.1, 0.8, 0.0, -0.7, -1.2, -1.7, -2.2, -2.9, -3.6, -4.2, -4.9, -5.5]
+    }
+  ];
+
+  /* =========================================================
+     3. 시스템 프리셋 정의 (모든 프리셋에 ALL 전채널 슬롯 포함)
+     ========================================================= */
+  var SYSTEM_PRESETS = {
+    "2way_active": {
+      name: "2-Way 액티브 (SUB 25~60 / MID 60~3k5 / TW 3k5~20k)",
+      gridCols: 3,
+      xover: { subHi: 60, midHi: 3500 },
+      channels: [
+        { id: "TW_L", label: "TW L", sub: "3.5k~20k", hpf: 3500, lpf: 20000, role: "TW" },
+        { id: "TW_R", label: "TW R", sub: "3.5k~20k", hpf: 3500, lpf: 20000, role: "TW" },
+        { id: "MID_L", label: "MID L", sub: "60~3.5k", hpf: 60, lpf: 3500, role: "MID" },
+        { id: "MID_R", label: "MID R", sub: "60~3.5k", hpf: 60, lpf: 3500, role: "MID" },
+        { id: "SUB", label: "SUB", sub: "25~60", hpf: 25, lpf: 60, role: "SUB" },
+        { id: "ALL", label: "ALL", sub: "전채널 25~20k", hpf: 25, lpf: 20000, role: "ALL", isAll: true }
+      ],
+      duals: [
+        { id: "SUB+MID_L", label: "SUB + MID L", a: "SUB", b: "MID_L" },
+        { id: "SUB+MID_R", label: "SUB + MID R", a: "SUB", b: "MID_R" },
+        { id: "MID_L+TW_L", label: "MID L + TW L", a: "MID_L", b: "TW_L" },
+        { id: "MID_R+TW_R", label: "MID R + TW R", a: "MID_R", b: "TW_R" },
+        { id: "MID_L+MID_R", label: "FRONT L + R", a: "MID_L", b: "MID_R" }
+      ],
+      lrPairs: [
+        { name: "TW L / R", l: "TW_L", r: "TW_R" },
+        { name: "MID L / R", l: "MID_L", r: "MID_R" }
+      ]
+    },
+    "3way_active": {
+      name: "3-Way 액티브 (SUB 25~60 / WF 60~400 / MID 400~3k5 / TW 3k5~20k)",
+      gridCols: 4,
+      xover: { subHi: 60, wfHi: 400, midHi: 3500 },
+      channels: [
+        { id: "TW_L", label: "TW L", sub: "3.5k~20k", hpf: 3500, lpf: 20000, role: "TW" },
+        { id: "TW_R", label: "TW R", sub: "3.5k~20k", hpf: 3500, lpf: 20000, role: "TW" },
+        { id: "MID_L", label: "MID L", sub: "400~3.5k", hpf: 400, lpf: 3500, role: "MID" },
+        { id: "MID_R", label: "MID R", sub: "400~3.5k", hpf: 400, lpf: 3500, role: "MID" },
+        { id: "WF_L", label: "WF L", sub: "60~400", hpf: 60, lpf: 400, role: "WF" },
+        { id: "WF_R", label: "WF R", sub: "60~400", hpf: 60, lpf: 400, role: "WF" },
+        { id: "SUB", label: "SUB", sub: "25~60", hpf: 25, lpf: 60, role: "SUB" },
+        { id: "ALL", label: "ALL", sub: "전채널 25~20k", hpf: 25, lpf: 20000, role: "ALL", isAll: true }
+      ],
+      duals: [
+        { id: "SUB+WF_L", label: "SUB + WF L", a: "SUB", b: "WF_L" },
+        { id: "SUB+WF_R", label: "SUB + WF R", a: "SUB", b: "WF_R" },
+        { id: "WF_L+MID_L", label: "WF L + MID L", a: "WF_L", b: "MID_L" },
+        { id: "MID_L+TW_L", label: "MID L + TW L", a: "MID_L", b: "TW_L" },
+        { id: "MID_L+MID_R", label: "FRONT L + R", a: "MID_L", b: "MID_R" }
+      ],
+      lrPairs: [
+        { name: "TW L / R", l: "TW_L", r: "TW_R" },
+        { name: "MID L / R", l: "MID_L", r: "MID_R" },
+        { name: "WF L / R", l: "WF_L", r: "WF_R" }
+      ]
+    },
+    "2way_passive": {
+      name: "2-Way 패시브 (SUB 25~80 / FRONT 80~20k)",
+      gridCols: 2,
+      xover: { subHi: 80 },
+      channels: [
+        { id: "FRONT_L", label: "FRONT L", sub: "80~20k", hpf: 80, lpf: 20000, role: "FRONT" },
+        { id: "FRONT_R", label: "FRONT R", sub: "80~20k", hpf: 80, lpf: 20000, role: "FRONT" },
+        { id: "SUB", label: "SUB", sub: "25~80", hpf: 25, lpf: 80, role: "SUB" },
+        { id: "ALL", label: "ALL", sub: "전채널 25~20k", hpf: 25, lpf: 20000, role: "ALL", isAll: true }
+      ],
+      duals: [
+        { id: "SUB+FRONT_L", label: "SUB + FRONT L", a: "SUB", b: "FRONT_L" },
+        { id: "SUB+FRONT_R", label: "SUB + FRONT R", a: "SUB", b: "FRONT_R" },
+        { id: "FRONT_L+FRONT_R", label: "FRONT L + R", a: "FRONT_L", b: "FRONT_R" }
+      ],
+      lrPairs: [
+        { name: "FRONT L / R", l: "FRONT_L", r: "FRONT_R" }
+      ]
+    }
+  };
+
+  var LIMIT_PRESETS = {
+    safe: { name: "안전 컷 위주", maxBoost: 0, maxCut: -8, deadband: 1.0, dipGuard: true, dipThreshold: -6 },
+    std: { name: "표준 권장", maxBoost: 3, maxCut: -10, deadband: 0.75, dipGuard: true, dipThreshold: -6 },
+    full: { name: "헬릭스 풀범위", maxBoost: 6, maxCut: -15, deadband: 0.25, dipGuard: false, dipThreshold: -6 }
+  };
+
+  /* =========================================================
+     4. 중앙 상태 저장소 (불변 Raw 0 dB 정규화 분리 구조)
+     ========================================================= */
+  var State = {
+    // 마이크
+    micMode: "raw",
+    micRunning: false,
+    virtualRunning: false,
+    pinkOutRunning: false,
+    deviceId: "",
+    userPickedDevice: false,
+    inputTrimDb: 0,
+
+    // 캘리브레이션
+    cal: {
+      loaded: false,
+      filename: "",
+      points: [],
+      bandVals: new Float32Array(BAND_COUNT),
+      mode: "sub", // "sub" (-Cal), "add" (+Cal), "off"
+      lastPolarity: -1
+    },
+
+    // 스피커 & 측정
+    presetKey: "2way_active",
+    channels: [],
+    duals: [],
+    measureMode: "single", // "single" | "dual"
+    selectedSlotId: "ALL",
+    selectedDualId: "SUB+MID_L",
+    rawStore: {},          // slotKey -> Float32Array(30), 항상 0 dB 정규화
+    snapBeforeRaw: null,
+    snapAfterRaw: null,
+
+    // 실시간 RTA
+    liveRaw30: null,
+    ema30: null,
+    targetId: "T1",
+    wideY: false,
+    showEqPred: true,
+    probeIdx: -1,
+
+    // MMM 누적기
+    mmm: {
+      active: false,
+      startMs: 0,
+      durationSec: 8,
+      frames: 0,
+      powerSum: new Float64Array(BAND_COUNT)
+    },
+
+    // 보정값 한계 & EQ 결과
+    limits: {
+      maxBoost: 3,
+      maxCut: -10,
+      deadband: 0.75,
+      dipGuard: true,
+      dipThreshold: -6,
+      step: 0.25
+    },
+    eqTab: "fine",         // "fine" | "peq" | "lr"
+    fineFilter: "all",     // "all" | "changed"
+    eqSlotId: "ALL",
+    checkedRows: {},       // "slotKey:tab:bandKey" -> true
+    eqCache: {
+      fine: {},
+      peq: {}
+    }
+  };
+
+  /* =========================================================
+     5. 공통 수학 / 포맷 / 보정 유틸리티
+     ========================================================= */
+  function sleep(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  function getTarget(id) {
+    for (var i = 0; i < TARGET_CURVES.length; i++) {
+      if (TARGET_CURVES[i].id === id) return TARGET_CURVES[i];
+    }
+    return TARGET_CURVES[0];
+  }
+
+  function getChannel(id) {
+    for (var i = 0; i < State.channels.length; i++) {
+      if (State.channels[i].id === id) return State.channels[i];
+    }
+    return null;
+  }
+
+  function getDual(id) {
+    for (var i = 0; i < State.duals.length; i++) {
+      if (State.duals[i].id === id) return State.duals[i];
+    }
+    return State.duals[0] || null;
+  }
+
+  function getActiveMeasureKey() {
+    if (State.measureMode === "dual") {
+      return "dual:" + State.selectedDualId;
+    }
+    return State.selectedSlotId;
+  }
+
+  function fmtFreq(f) {
+    if (f >= 1000) {
+      var k = f / 1000;
+      return (Math.abs(k - Math.round(k)) < 0.05 ? Math.round(k) : k.toFixed(1)) + "k";
+    }
+    return String(Math.round(f));
+  }
+
+  function fmtGain(g, step) {
+    var dec = step <= 0.25 ? 2 : 1;
+    if (Math.abs(g) < 0.005) return (0).toFixed(dec);
+    return (g > 0 ? "+" : "") + g.toFixed(dec);
+  }
+
+  function quantize(v, step) {
+    return Math.round(v / step) * step;
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  // 프리셋 크로스오버 기준 주파수별 담당 채널 태그 (ALL 전채널 통합 보정용)
+  function getBandChannelRole(freq) {
+    var p = SYSTEM_PRESETS[State.presetKey];
+    if (!p) return "MID";
+    var xo = p.xover;
+    if (State.presetKey === "2way_passive") {
+      return freq <= xo.subHi ? "SUB" : "FRONT";
+    }
+    if (State.presetKey === "3way_active") {
+      if (freq <= xo.subHi) return "SUB";
+      if (freq <= xo.wfHi) return "WF";
+      if (freq <= xo.midHi) return "MID";
+      return "TW";
+    }
+    if (freq <= xo.subHi) return "SUB";
+    if (freq <= xo.midHi) return "MID";
+    return "TW";
+  }
+
+  function roleCssClass(role) {
+    if (role === "SUB") return "sub";
+    if (role === "WF") return "wf";
+    if (role === "TW") return "tw";
+    if (role === "FRONT") return "front";
+    return "mid";
+  }
+
+  // 로그 주파수 선형 보간
+  function interpLogFreq(points, freq) {
+    if (!points || !points.length) return 0;
+    if (freq <= points[0].f) return points[0].db;
+    var last = points.length - 1;
+    if (freq >= points[last].f) return points[last].db;
+    var lo = 0, hi = last;
+    while (hi - lo > 1) {
+      var mid = (lo + hi) >> 1;
+      if (points[mid].f <= freq) lo = mid; else hi = mid;
+    }
+    var lf = Math.log10(freq);
+    var l0 = Math.log10(points[lo].f);
+    var l1 = Math.log10(points[hi].f);
+    if (l1 === l0) return points[lo].db;
+    var t = (lf - l0) / (l1 - l0);
+    return points[lo].db + t * (points[hi].db - points[lo].db);
+  }
+
+  // 불변 Raw 30밴드에 실시간 CAL 보정 적용
+  function applyCal(raw30) {
+    if (!raw30) return null;
+    var out = new Float32Array(BAND_COUNT);
+    var sign = 0;
+    if (State.cal.loaded && State.cal.mode !== "off") {
+      sign = State.cal.mode === "sub" ? -1 : 1;
+    }
+    for (var i = 0; i < BAND_COUNT; i++) {
+      out[i] = raw30[i] + sign * State.cal.bandVals[i];
+    }
+    return out;
+  }
+
+  // 500~2kHz 기준 (좁은 대역은 자체 HPF~LPF 평균) 자동 레벨 정렬
+  function computeAlignOffset(cal30, targetVals, hpf, lpf) {
+    if (!cal30) return 0;
+    var lo = Math.max(500, hpf || 25);
+    var hi = Math.min(2000, lpf || 20000);
+    var sM = 0, sT = 0, cnt = 0;
+    for (var i = 0; i < BAND_COUNT; i++) {
+      var f = HELIX_FREQS[i];
+      if (f >= lo && f <= hi && isFinite(cal30[i]) && cal30[i] > -115) {
+        sM += cal30[i];
+        sT += targetVals[i];
+        cnt++;
+      }
+    }
+    if (cnt === 0) {
+      var bLo = hpf || 25, bHi = lpf || 20000;
+      for (var j = 0; j < BAND_COUNT; j++) {
+        var fj = HELIX_FREQS[j];
+        if (fj >= bLo && fj <= bHi && isFinite(cal30[j]) && cal30[j] > -115) {
+          sM += cal30[j];
+          sT += targetVals[j];
+          cnt++;
+        }
+      }
+    }
+    return cnt > 0 ? ((sT / cnt) - (sM / cnt)) : 0;
+  }
+
+  /* =========================================================
+     6. SECTION 1 엔진: USB-C 마이크 + 분수 빈 1/3옥타브 RTA + MMM
+     ========================================================= */
+  var AudioEngine = (function () {
+    var ctx = null;
+    var analyser = null;
+    var stream = null;
+    var srcNode = null;
+    var virtNodes = [];
+    var pinkNode = null;
+    var pinkGain = null;
+    var freqBuf = null;
+    var timeBuf = null;
+    var binMap = [];
+    var rafId = 0;
+    var peakHoldDb = -100;
+    var peakHoldAt = 0;
+
+    function ensureAudio() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error("이 브라우저는 Web Audio API를 지원하지 않습니다.");
+      if (!ctx || ctx.state === "closed") {
+        ctx = new AC();
+      }
+      if (!analyser) {
+        analyser = ctx.createAnalyser();
+        analyser.smoothingTimeConstant = 0;
+        try {
+          analyser.fftSize = 16384;
+        } catch (e) {
+          analyser.fftSize = 8192;
+        }
+        freqBuf = new Float32Array(analyser.frequencyBinCount);
+        timeBuf = new Float32Array(analyser.fftSize);
+        buildFractionalBinMap();
+      }
+      return ctx;
+    }
+
+    // 정밀 1/3옥타브 분수 빈(Fractional Bin) 에너지 적분 맵
+    function buildFractionalBinMap() {
+      binMap = [];
+      if (!ctx || !analyser) return;
+      var df = ctx.sampleRate / analyser.fftSize;
+      var maxBin = analyser.frequencyBinCount - 1;
+      var halfOct3 = Math.pow(2, 1 / 6);
+
+      for (var i = 0; i < BAND_COUNT; i++) {
+        var fc = HELIX_FREQS[i];
+        var fLo = fc / halfOct3;
+        var fHi = fc * halfOct3;
+        var idealW = fHi - fLo;
+        var k0 = Math.max(1, Math.floor(fLo / df));
+        var k1 = Math.min(maxBin, Math.ceil(fHi / df));
+        var bins = [];
+        var weights = [];
+        var wSum = 0;
+
+        for (var k = k0; k <= k1; k++) {
+          var bLo = (k - 0.5) * df;
+          var bHi = (k + 0.5) * df;
+          var ov = Math.min(fHi, bHi) - Math.max(fLo, bLo);
+          if (ov > 0) {
+            var w = ov / df;
+            bins.push(k);
+            weights.push(w);
+            wSum += w;
+          }
+        }
+        if (bins.length === 0) {
+          bins.push(Math.max(1, Math.min(maxBin, Math.round(fc / df))));
+          weights.push(1);
+          wSum = 1;
+        }
+        var nyqScale = (wSum * df) > 0 ? (idealW / (wSum * df)) : 1;
+        binMap.push({ bins: bins, weights: weights, nyqScale: nyqScale });
+      }
+    }
+
+    function createPinkBuffer(audioCtx, sec) {
+      var len = Math.floor(audioCtx.sampleRate * sec);
+      var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var d = buf.getChannelData(0);
+      var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (var i = 0; i < len; i++) {
+        var w = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + w * 0.0555179;
+        b1 = 0.99332 * b1 + w * 0.0750759;
+        b2 = 0.96900 * b2 + w * 0.1538520;
+        b3 = 0.86650 * b3 + w * 0.3104856;
+        b4 = 0.55000 * b4 + w * 0.5329522;
+        b5 = -0.7616 * b5 - w * 0.0168980;
+        d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.062;
+        b6 = w * 0.115926;
+      }
+      return buf;
+    }
+
+    function stopTracks(s) {
+      if (!s) return;
+      try {
+        var ts = s.getTracks();
+        for (var i = 0; i < ts.length; i++) ts[i].stop();
+      } catch (e) {}
+    }
+
+    function clearSources() {
+      if (srcNode) {
+        try { srcNode.disconnect(); } catch (e) {}
+        srcNode = null;
+      }
+      for (var i = 0; i < virtNodes.length; i++) {
+        try {
+          if (typeof virtNodes[i].stop === "function") virtNodes[i].stop();
+          virtNodes[i].disconnect();
+        } catch (e) {}
+      }
+      virtNodes = [];
+      stopTracks(stream);
+      stream = null;
+    }
+
+    function setGuide(text, cls) {
+      var el = $("diagGuide");
+      if (!el) return;
+      el.textContent = text;
+      el.className = "guide-box" + (cls ? " " + cls : "");
+    }
+
+    async function refreshDevices() {
+      var sel = $("micDeviceSelect");
+      if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+        setGuide("이 환경에서는 오디오 장치 열거가 제한되어 있습니다.", "warn");
+        return "";
+      }
+      var list = await navigator.mediaDevices.enumerateDevices();
+      var inputs = list.filter(function (d) { return d.kind === "audioinput"; });
+      var prev = State.deviceId || sel.value;
+
+      sel.innerHTML = "";
+      var defOpt = document.createElement("option");
+      defOpt.value = "";
+      defOpt.textContent = inputs.length ? "OS 기본 장치 자동 선택" : "감지된 마이크 없음 (권한 필요)";
+      sel.appendChild(defOpt);
+
+      var usbId = "";
+      var usbLabel = "";
+      var hasPrev = false;
+
+      for (var i = 0; i < inputs.length; i++) {
+        var d = inputs[i];
+        var lbl = d.label || ("오디오 입력 #" + (i + 1));
+        var opt = document.createElement("option");
+        opt.value = d.deviceId;
+        opt.textContent = lbl;
+        sel.appendChild(opt);
+        if (prev && d.deviceId === prev) hasPrev = true;
+        if (!usbId && d.label && USB_REGEX.test(d.label)) {
+          usbId = d.deviceId;
+          usbLabel = d.label;
+        }
+      }
+
+      if (State.userPickedDevice && hasPrev) {
+        sel.value = prev;
+        State.deviceId = prev;
+      } else if (usbId) {
+        sel.value = usbId;
+        State.deviceId = usbId;
+        setGuide("USB 외장 마이크 자동 우선 선택됨: [" + usbLabel + "]", "");
+      } else if (hasPrev) {
+        sel.value = prev;
+        State.deviceId = prev;
+      } else {
+        sel.value = "";
+        State.deviceId = "";
+      }
+      return State.deviceId;
+    }
+
+    async function startRealMic() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setGuide("getUserMedia 미지원 환경입니다. Android Chrome에서 HTTPS 또는 localhost로 접속하거나 가상 마이크를 사용하세요.", "err");
+        return;
+      }
+      var ac = ensureAudio();
+      await ac.resume();
+      clearSources();
+      State.virtualRunning = false;
+
+      $("diagStage").textContent = "HAL 해제 대기(150ms)...";
+      await sleep(150);
+
+      var sel = $("micDeviceSelect");
+      var needProbe = sel.options.length <= 1 || (sel.options[1] && sel.options[1].textContent.indexOf("오디오 입력 #") === 0);
+      if (needProbe && !State.userPickedDevice) {
+        try {
+          $("diagStage").textContent = "권한 탐색 후 HAL 대기(150ms)...";
+          var probe = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stopTracks(probe);
+          await sleep(150);
+          await refreshDevices();
+        } catch (err) {
+          setGuide("마이크 권한 거부 또는 장치 접근 실패: " + (err.message || err.name), "err");
+          $("diagStage").textContent = "권한 탐색 실패";
+          return;
+        }
+      }
+
+      var devId = sel.value || State.deviceId || "";
+      State.deviceId = devId;
+      var rawOpts = State.micMode === "raw"
+        ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+        : {};
+
+      var chain = [];
+      if (devId) {
+        chain.push({ name: "1단계: exact deviceId + " + State.micMode.toUpperCase(), c: { audio: Object.assign({ deviceId: { exact: devId } }, rawOpts) } });
+        chain.push({ name: "2단계: ideal deviceId + " + State.micMode.toUpperCase(), c: { audio: Object.assign({ deviceId: { ideal: devId } }, rawOpts) } });
+      }
+      if (State.micMode === "raw") {
+        chain.push({ name: "3단계: 기본 장치 + RAW(AGC OFF)", c: { audio: Object.assign({}, rawOpts) } });
+      }
+      chain.push({ name: "4단계: 최종 폴백 { audio: true }", c: { audio: true } });
+
+      var gotStream = null;
+      var stageName = "";
+      var lastErr = null;
+      for (var i = 0; i < chain.length; i++) {
+        try {
+          $("diagStage").textContent = chain[i].name + " 시도...";
+          gotStream = await navigator.mediaDevices.getUserMedia(chain[i].c);
+          stageName = chain[i].name + " 성공";
+          break;
+        } catch (e) {
+          lastErr = e;
+          await sleep(150);
+        }
+      }
+
+      if (!gotStream) {
+        $("diagStage").textContent = "4단계 폴백 실패";
+        setGuide("마이크 연결 실패 (" + (lastErr ? lastErr.name : "Error") + "). USB-C 재연결 후 'Android USB 호환' 모드로 시도하세요.", "err");
+        updateMicUI();
+        return;
+      }
+
+      stream = gotStream;
+      await refreshDevices();
+      srcNode = ac.createMediaStreamSource(stream);
+      srcNode.connect(analyser);
+      buildFractionalBinMap();
+
+      var track = stream.getAudioTracks()[0];
+      var st = track && track.getSettings ? track.getSettings() : {};
+      $("diagDevice").textContent = (track && track.label) ? track.label : "알 수 없음";
+      $("diagRate").textContent = (st.sampleRate || ac.sampleRate) + "Hz / FFT " + analyser.fftSize;
+      $("diagAgc").textContent = "AGC:" + bStr(st.autoGainControl) + " · EC:" + bStr(st.echoCancellation) + " · NS:" + bStr(st.noiseSuppression);
+      $("diagStage").textContent = stageName;
+      setGuide("연결 완료! 핑크노이즈 재생 후 RMS가 녹색 구간(-18 ~ -10 dBFS)에 오도록 볼륨을 맞추세요.", "");
+
+      State.micRunning = true;
+      State.virtualRunning = false;
+      State.ema30 = null;
+      updateMicUI();
+      startLoop();
+    }
+
+    async function startVirtualMic() {
+      var ac = ensureAudio();
+      await ac.resume();
+      clearSources();
+
+      var buf = createPinkBuffer(ac, 4.0);
+      var s = ac.createBufferSource();
+      s.buffer = buf;
+      s.loop = true;
+
+      // 현실적인 차량 실내 공진(55Hz, 250Hz, 6.3kHz) + 대시보드 상쇄 딥(1.25kHz)
+      var p1 = ac.createBiquadFilter(); p1.type = "peaking"; p1.frequency.value = 55; p1.Q.value = 1.4; p1.gain.value = 6.2;
+      var p2 = ac.createBiquadFilter(); p2.type = "peaking"; p2.frequency.value = 250; p2.Q.value = 2.2; p2.gain.value = 4.8;
+      var p3 = ac.createBiquadFilter(); p3.type = "peaking"; p3.frequency.value = 1250; p3.Q.value = 2.5; p3.gain.value = -7.2;
+      var p4 = ac.createBiquadFilter(); p4.type = "peaking"; p4.frequency.value = 6300; p4.Q.value = 2.3; p4.gain.value = 4.5;
+      var g = ac.createGain(); g.gain.value = 1.15;
+
+      s.connect(p1); p1.connect(p2); p2.connect(p3); p3.connect(p4); p4.connect(g); g.connect(analyser);
+      s.start();
+
+      virtNodes = [s, p1, p2, p3, p4, g];
+      buildFractionalBinMap();
+
+      $("diagDevice").textContent = "Virtual Mic (Paul Kellet + 차량 음향)";
+      $("diagRate").textContent = ac.sampleRate + "Hz / FFT " + analyser.fftSize;
+      $("diagAgc").textContent = "AGC:OFF · EC:OFF · NS:OFF";
+      $("diagStage").textContent = "가상 신호 주입 활성";
+      setGuide("가상 마이크 활성: 실시간 RTA, dBFS 미터, ALL 및 개별 채널 MMM 평균 측정을 그대로 테스트할 수 있습니다.", "");
+
+      State.micRunning = false;
+      State.virtualRunning = true;
+      State.ema30 = null;
+      updateMicUI();
+      startLoop();
+    }
+
+    function stopInput() {
+      clearSources();
+      State.micRunning = false;
+      State.virtualRunning = false;
+      State.liveRaw30 = null;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      if (State.mmm.active) finishMmm(true);
+
+      $("dbfsBarFill").style.width = "0%";
+      $("dbfsPeakHold").style.left = "0%";
+      $("dbfsRmsVal").textContent = "-∞ dBFS";
+      $("dbfsPeakVal").textContent = "-∞ dBFS";
+      $("dbfsRawPeakVal").textContent = "-∞";
+      $("hwClipAlert").classList.remove("show");
+      var sb = $("dbfsStatusBadge");
+      sb.textContent = "입력 낮음";
+      sb.className = "badge";
+      $("diagStage").textContent = "정지됨";
+      updateMicUI();
+      RtaView.draw();
+    }
+
+    async function togglePinkNoise() {
+      if (State.pinkOutRunning) {
+        if (pinkNode) { try { pinkNode.stop(); pinkNode.disconnect(); } catch (e) {} pinkNode = null; }
+        if (pinkGain) { try { pinkGain.disconnect(); } catch (e) {} pinkGain = null; }
+        State.pinkOutRunning = false;
+        syncPinkButtons();
+        return;
+      }
+      var ac = ensureAudio();
+      await ac.resume();
+      var buf = createPinkBuffer(ac, 5.0);
+      var s = ac.createBufferSource();
+      s.buffer = buf;
+      s.loop = true;
+      var g = ac.createGain();
+      g.gain.value = 0.28;
+      s.connect(g);
+      g.connect(ac.destination);
+      s.start();
+      pinkNode = s;
+      pinkGain = g;
+      State.pinkOutRunning = true;
+      syncPinkButtons();
+    }
+
+    function syncPinkButtons() {
+      var b1 = $("btnPinkNoiseSec1");
+      var b3 = $("btnPinkNoiseSec3");
+      if (b1) {
+        b1.classList.toggle("active", State.pinkOutRunning);
+        b1.textContent = State.pinkOutRunning ? "🔇 핑크노이즈 정지" : "🔊 핑크노이즈 출력";
+      }
+      if (b3) {
+        b3.classList.toggle("active", State.pinkOutRunning);
+        b3.textContent = State.pinkOutRunning ? "🔇 노이즈 정지" : "🔊 핑크노이즈";
+      }
+    }
+
+    function updateMicUI() {
+      var any = State.micRunning || State.virtualRunning;
+      var btnToggle = $("btnMicToggle");
+      if (btnToggle) {
+        btnToggle.textContent = State.micRunning ? "⏹ 마이크 정지" : "🎙️ 마이크 시작";
+        btnToggle.className = State.micRunning ? "danger" : "primary";
+      }
+      var btnVirt = $("btnVirtualMic");
+      if (btnVirt) btnVirt.classList.toggle("active", State.virtualRunning);
+
+      var badge = $("micStateBadge");
+      if (badge) {
+        if (State.micRunning) { badge.textContent = "실제 마이크 활성"; badge.className = "badge ok"; }
+        else if (State.virtualRunning) { badge.textContent = "가상 마이크 활성"; badge.className = "badge info"; }
+        else { badge.textContent = "대기 중"; badge.className = "badge"; }
+      }
+      if (!any) {
+        $("btnStartMmm").disabled = false;
+      }
+    }
+
+    function bStr(v) { return v === undefined ? "N/A" : (v ? "ON" : "OFF"); }
+
+    function startLoop() {
+      if (rafId) cancelAnimationFrame(rafId);
+      function tick(now) {
+        if (!State.micRunning && !State.virtualRunning) return;
+        analyser.getFloatTimeDomainData(timeBuf);
+        analyser.getFloatFrequencyData(freqBuf);
+
+        var sq = 0, rawPk = 0;
+        for (var i = 0; i < timeBuf.length; i++) {
+          var v = timeBuf[i];
+          var av = v < 0 ? -v : v;
+          if (av > rawPk) rawPk = av;
+          sq += v * v;
+        }
+        var rms = Math.sqrt(sq / timeBuf.length);
+        var rawRmsDb = rms > 1e-6 ? 20 * Math.log10(rms) : -100;
+        var rawPeakDb = rawPk > 1e-6 ? 20 * Math.log10(rawPk) : -100;
+
+        $("dbfsRawPeakVal").textContent = rawPeakDb > -95 ? rawPeakDb.toFixed(1) + "dB" : "-∞";
+        $("hwClipAlert").classList.toggle("show", rawPeakDb >= -1.0);
+
+        var dispRms = rawRmsDb + State.inputTrimDb;
+        var dispPeak = rawPeakDb + State.inputTrimDb;
+        if (dispPeak > peakHoldDb || now - peakHoldAt > 1100) {
+          peakHoldDb = dispPeak;
+          peakHoldAt = now;
+        }
+
+        var pct = clamp(((dispRms + 60) / 60) * 100, 0, 100);
+        var pkPct = clamp(((peakHoldDb + 60) / 60) * 100, 0, 100);
+        $("dbfsBarFill").style.width = pct.toFixed(1) + "%";
+        $("dbfsPeakHold").style.left = pkPct.toFixed(1) + "%";
+        $("dbfsRmsVal").textContent = dispRms > -95 ? dispRms.toFixed(1) + " dBFS" : "-∞ dBFS";
+        $("dbfsPeakVal").textContent = dispPeak > -95 ? dispPeak.toFixed(1) + " dBFS" : "-∞ dBFS";
+
+        var sb = $("dbfsStatusBadge");
+        if (rawPeakDb >= -1.0 || dispPeak >= -1.0) {
+          sb.textContent = "클리핑 주의 >= -1dBFS";
+          sb.className = "badge err";
+        } else if (dispRms >= -18 && dispRms <= -10) {
+          sb.textContent = "적정 레벨 OK";
+          sb.className = "badge ok";
+        } else if (dispRms < -28) {
+          sb.textContent = "입력 낮음";
+          sb.className = "badge warn";
+        } else {
+          sb.textContent = "레벨 조정 (-18~-10)";
+          sb.className = "badge";
+        }
+
+        // 정밀 1/3옥타브 분수 빈 에너지 적분 (항상 0 dB pre-trim 기준)
+        var raw30 = new Float32Array(BAND_COUNT);
+        for (var b = 0; b < BAND_COUNT; b++) {
+          var bm = binMap[b];
+          var pSum = 0;
+          for (var k = 0; k < bm.bins.length; k++) {
+            var db = freqBuf[bm.bins[k]];
+            if (isFinite(db) && db > -140) {
+              pSum += Math.pow(10, db / 10) * bm.weights[k];
+            }
+          }
+          raw30[b] = pSum > 1e-14 ? 10 * Math.log10(pSum * bm.nyqScale) : -110;
+        }
+
+        if (!State.ema30) {
+          State.ema30 = new Float32Array(raw30);
+        } else {
+          for (var m = 0; m < BAND_COUNT; m++) {
+            State.ema30[m] = 0.28 * raw30[m] + 0.72 * State.ema30[m];
+          }
+        }
+        State.liveRaw30 = State.ema30;
+
+        // MMM 선형 파워 평균 누적
+        if (State.mmm.active) {
+          for (var j = 0; j < BAND_COUNT; j++) {
+            State.mmm.powerSum[j] += Math.pow(10, raw30[j] / 10);
+          }
+          State.mmm.frames++;
+          var elap = (now - State.mmm.startMs) / 1000;
+          var prog = clamp((elap / State.mmm.durationSec) * 100, 0, 100);
+          $("mmmProgressFill").style.width = prog.toFixed(1) + "%";
+          $("mmmStatusText").textContent = "[" + getActiveMeasureKey() + "] 평균 측정 중... " + Math.round(prog) + "% (" + State.mmm.frames + " frames)";
+          if (elap >= State.mmm.durationSec) {
+            finishMmm(false);
+          }
+        }
+
+        RtaView.draw();
+        rafId = requestAnimationFrame(tick);
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startMmm() {
+      if (!State.micRunning && !State.virtualRunning) {
+        showToast("먼저 1번 섹션에서 마이크 또는 가상 마이크를 시작하세요.", true);
+        $("mmmStatusText").textContent = "마이크가 꺼져 있습니다. 1번 섹션에서 먼저 시작하세요.";
+        return;
+      }
+      State.mmm.active = true;
+      State.mmm.startMs = performance.now();
+      State.mmm.durationSec = Number($("mmmDurationSelect").value) || 8;
+      State.mmm.frames = 0;
+      State.mmm.powerSum.fill(0);
+      $("btnStartMmm").disabled = true;
+      $("btnStopMmm").disabled = false;
+      $("mmmProgressFill").style.width = "0%";
+      $("mmmStatusText").textContent = "[" + getActiveMeasureKey() + "] 0dB 정규화 MMM 누적 시작...";
+    }
+
+    function finishMmm(cancelled) {
+      State.mmm.active = false;
+      $("btnStartMmm").disabled = false;
+      $("btnStopMmm").disabled = true;
+      if (cancelled || State.mmm.frames < 1) {
+        $("mmmProgressFill").style.width = "0%";
+        $("mmmStatusText").textContent = "측정이 중단되었습니다.";
+        return;
+      }
+      var key = getActiveMeasureKey();
+      var avg = new Float32Array(BAND_COUNT);
+      for (var i = 0; i < BAND_COUNT; i++) {
+        var mp = State.mmm.powerSum[i] / State.mmm.frames;
+        avg[i] = mp > 1e-12 ? 10 * Math.log10(mp) : -110;
+      }
+      State.rawStore[key] = avg;
+      $("mmmProgressFill").style.width = "100%";
+      $("mmmStatusText").textContent = "[" + key + "] Raw 0dB 정규화 저장 완료 (" + State.mmm.frames + " frames)";
+      showToast("[" + key + "] MMM 평균 저장 완료");
+      SpeakerUI.render();
+      recalcAll();
+    }
+
+    return {
+      refreshDevices: refreshDevices,
+      startRealMic: startRealMic,
+      startVirtualMic: startVirtualMic,
+      stopInput: stopInput,
+      togglePinkNoise: togglePinkNoise,
+      startMmm: startMmm,
+      finishMmm: finishMmm
+    };
+  })();
+
+  /* =========================================================
+     7. SECTION 2 모듈: 캘리브레이션 파싱 & 미니 캔버스
+     ========================================================= */
+  var CalEngine = (function () {
+    function parseText(text, filename) {
+      var lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/);
+      var pts = [];
+      for (var i = 0; i < lines.length; i++) {
+        var ln = lines[i].trim();
+        if (!ln || /^(\*|#|;|\/\/)/.test(ln)) continue;
+        var cols = ln.replace(/,/g, " ").split(/\s+/);
+        if (cols.length < 2) continue;
+        var isK = /k(?:hz)?$/i.test(cols[0]);
+        var f = parseFloat(cols[0].replace(/[a-zA-Z]+$/g, ""));
+        if (isK) f *= 1000;
+        var db = parseFloat(cols[1].replace(/dB$/i, ""));
+        if (isFinite(f) && isFinite(db) && f > 0) {
+          pts.push({ f: f, db: db });
+        }
+      }
+      if (pts.length < 2) throw new Error("유효한 주파수/dB 포인트를 2개 이상 찾을 수 없습니다.");
+      pts.sort(function (a, b) { return a.f - b.f; });
+
+      var uniq = [pts[0]];
+      for (var j = 1; j < pts.length; j++) {
+        if (pts[j].f > uniq[uniq.length - 1].f) uniq.push(pts[j]);
+      }
+
+      State.cal.loaded = true;
+      State.cal.filename = filename || "calibration.txt";
+      State.cal.points = uniq;
+      for (var k = 0; k < BAND_COUNT; k++) {
+        State.cal.bandVals[k] = interpLogFreq(uniq, HELIX_FREQS[k]);
+      }
+      render();
+      recalcAll();
+    }
+
+    function loadSample() {
+      var sample = [
+        "*Dayton Audio iMM-6C Sample Calibration",
+        "10 -2.6", "20 -1.2", "25 -0.85", "40 -0.40", "63 -0.20",
+        "100 -0.05", "250 0.00", "500 0.02", "1000 0.00", "2000 0.25",
+        "3150 0.65", "5000 1.25", "8000 2.35", "10000 2.85", "12500 2.10",
+        "16000 0.40", "20000 -1.65"
+      ].join("\n");
+      parseText(sample, "iMM-6C_Sample.txt");
+    }
+
+    function reset() {
+      State.cal.loaded = false;
+      State.cal.filename = "";
+      State.cal.points = [];
+      State.cal.bandVals.fill(0);
+      render();
+      recalcAll();
+    }
+
+    function setMode(mode) {
+      State.cal.mode = mode;
+      if (mode === "sub") State.cal.lastPolarity = -1;
+      if (mode === "add") State.cal.lastPolarity = 1;
+      render();
+      recalcAll();
+    }
+
+    function render() {
+      var c = State.cal;
+      $("btnCalSub").classList.toggle("active", c.mode === "sub");
+      $("btnCalAdd").classList.toggle("active", c.mode === "add");
+      $("btnCalOff").classList.toggle("active", c.mode === "off");
+
+      var st = $("calStateBadge");
+      if (!c.loaded) {
+        st.textContent = "미적용"; st.className = "badge";
+        $("calFileBadge").textContent = "파일 없음";
+        $("calPtsBadge").textContent = "0 pts";
+        $("calRangeBadge").textContent = "-";
+        $("calSwingBadge").textContent = "편차 -";
+      } else {
+        if (c.mode === "off") { st.textContent = "OFF (우회)"; st.className = "badge warn"; }
+        else if (c.mode === "sub") { st.textContent = "ON (-Cal)"; st.className = "badge ok"; }
+        else { st.textContent = "ON (+Cal)"; st.className = "badge ok"; }
+
+        $("calFileBadge").textContent = c.filename;
+        $("calPtsBadge").textContent = c.points.length + " pts";
+        $("calRangeBadge").textContent = fmtFreq(c.points[0].f) + "~" + fmtFreq(c.points[c.points.length - 1].f);
+
+        var mn = Infinity, mx = -Infinity;
+        for (var i = 0; i < c.points.length; i++) {
+          if (c.points[i].db < mn) mn = c.points[i].db;
+          if (c.points[i].db > mx) mx = c.points[i].db;
+        }
+        $("calSwingBadge").textContent = mn.toFixed(1) + "~" + (mx >= 0 ? "+" : "") + mx.toFixed(1) + "dB";
+      }
+
+      var map = [[25, "calPt25"], [100, "calPt100"], [1000, "calPt1k"], [10000, "calPt10k"], [16000, "calPt16k"]];
+      var effSign = (!c.loaded || c.mode === "off") ? 0 : (c.mode === "sub" ? -1 : 1);
+      for (var p = 0; p < map.length; p++) {
+        var v = effSign ? effSign * interpLogFreq(c.points, map[p][0]) : 0;
+        $(map[p][1]).textContent = (v > 0.04 ? "+" : "") + v.toFixed(1);
+      }
+      drawMini();
+    }
+
+    function drawMini() {
+      var canvas = $("calCanvas");
+      if (!canvas) return;
+      var rect = canvas.getBoundingClientRect();
+      var w = Math.max(260, Math.round(rect.width || 320));
+      var h = 118;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      var ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      var pL = 30, pR = 10, pT = 12, pB = 20;
+      var pw = w - pL - pR, ph = h - pT - pB;
+      var lMin = Math.log10(20), lMax = Math.log10(20000);
+      function xOf(f) { return pL + ((Math.log10(clamp(f, 20, 20000)) - lMin) / (lMax - lMin)) * pw; }
+      function yOf(d) { return pT + ((6 - clamp(d, -6, 6)) / 12) * ph; }
+
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].forEach(function (f) {
+        var x = xOf(f);
+        ctx.strokeStyle = "rgba(148,163,184,0.14)";
+        ctx.beginPath(); ctx.moveTo(x, pT); ctx.lineTo(x, pT + ph); ctx.stroke();
+        if ([20, 100, 1000, 10000, 20000].indexOf(f) >= 0) {
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText(fmtFreq(f), x, h - 5);
+        }
+      });
+
+      ctx.textAlign = "right";
+      [3, 0, -3].forEach(function (d) {
+        var y = yOf(d);
+        ctx.save();
+        ctx.strokeStyle = d === 0 ? "rgba(226,232,240,0.42)" : "rgba(148,163,184,0.25)";
+        if (d !== 0) ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(w - pR, y); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText((d > 0 ? "+" : "") + d, pL - 4, y + 3);
+      });
+
+      if (!State.cal.loaded) {
+        ctx.fillStyle = "#64748b";
+        ctx.textAlign = "center";
+        ctx.font = "11px sans-serif";
+        ctx.fillText("캘리브레이션 미적용 (0.0 dB 평탄)", pL + pw / 2, pT + ph / 2);
+        return;
+      }
+
+      // OFF 상태에서도 직전 선택 극성 방향을 유지한 회색 점선으로 표시
+      var isOff = State.cal.mode === "off";
+      var sign = isOff ? State.cal.lastPolarity : (State.cal.mode === "sub" ? -1 : 1);
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pL, pT, pw, ph); ctx.clip();
+      ctx.strokeStyle = isOff ? "#64748b" : "#38bdf8";
+      ctx.lineWidth = isOff ? 1.7 : 2.1;
+      if (isOff) ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      for (var s = 0; s <= 100; s++) {
+        var f = Math.pow(10, lMin + (s / 100) * (lMax - lMin));
+        var px = xOf(f), py = yOf(sign * interpLogFreq(State.cal.points, f));
+        if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      if (isOff) {
+        ctx.fillStyle = "rgba(15,23,42,0.88)";
+        ctx.fillRect(w - pR - 64, pT + 2, 60, 18);
+        ctx.strokeStyle = "#f59e0b";
+        ctx.strokeRect(w - pR - 64, pT + 2, 60, 18);
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("OFF (우회)", w - pR - 34, pT + 14);
+      }
+    }
+
+    return { parseText: parseText, loadSample: loadSample, reset: reset, setMode: setMode, render: render, drawMini: drawMini };
+  })();
+
+  /* =========================================================
+     8. SECTION 3 모듈: 스피커 프리셋 & ALL 전채널 슬롯 UI
+     ========================================================= */
+  var SpeakerUI = (function () {
+    function loadPreset(key) {
+      var p = SYSTEM_PRESETS[key] || SYSTEM_PRESETS["2way_active"];
+      State.presetKey = key;
+      State.channels = p.channels.map(function (c) {
+        return { id: c.id, label: c.label, sub: c.sub, hpf: c.hpf, lpf: c.lpf, role: c.role, isAll: !!c.isAll };
+      });
+      State.duals = p.duals.slice();
+      State.selectedSlotId = "ALL";
+      State.eqSlotId = "ALL";
+      State.selectedDualId = State.duals[0].id;
+      populateEqSlotSelect();
+      render();
+      syncBandInputs();
+      recalcAll();
+    }
+
+    function populateEqSlotSelect() {
+      var sel = $("selEqSlot");
+      if (!sel) return;
+      sel.innerHTML = "";
+      for (var i = 0; i < State.channels.length; i++) {
+        var c = State.channels[i];
+        var o = document.createElement("option");
+        o.value = c.id;
+        o.textContent = c.label + " (" + fmtFreq(c.hpf) + "~" + fmtFreq(c.lpf) + ")";
+        sel.appendChild(o);
+      }
+      sel.value = State.eqSlotId;
+    }
+
+    function syncBandInputs() {
+      var hIn = $("bandHpfInput"), lIn = $("bandLpfInput");
+      if (State.measureMode === "dual") {
+        var d = getDual(State.selectedDualId);
+        var a = d ? getChannel(d.a) : null;
+        var b = d ? getChannel(d.b) : null;
+        hIn.value = (a && b) ? Math.min(a.hpf, b.hpf) : 25;
+        lIn.value = (a && b) ? Math.max(a.lpf, b.lpf) : 20000;
+        hIn.disabled = true;
+        lIn.disabled = true;
+        $("btnApplyBand").disabled = true;
+      } else {
+        var ch = getChannel(State.selectedSlotId);
+        if (ch) {
+          hIn.value = ch.hpf;
+          lIn.value = ch.lpf;
+        }
+        hIn.disabled = false;
+        lIn.disabled = false;
+        $("btnApplyBand").disabled = false;
+      }
+    }
+
+    function render() {
+      var isDual = State.measureMode === "dual";
+      $("modeSingleBtn").classList.toggle("active", !isDual);
+      $("modeDualBtn").classList.toggle("active", isDual);
+      $("singleSlotWrap").style.display = isDual ? "none" : "block";
+      $("dualSlotWrap").style.display = isDual ? "block" : "none";
+
+      var preset = SYSTEM_PRESETS[State.presetKey];
+      var grid = $("singleSlotGrid");
+      grid.className = "slot-grid" + (preset.gridCols === 2 ? " cols-2" : (preset.gridCols === 4 ? " cols-4" : ""));
+      grid.innerHTML = "";
+
+      for (var i = 0; i < State.channels.length; i++) {
+        var ch = State.channels[i];
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("data-slot", ch.id);
+        btn.className = "slot-btn" +
+          (ch.isAll ? " slot-all" : "") +
+          (State.rawStore[ch.id] ? " measured" : "") +
+          (!isDual && State.selectedSlotId === ch.id ? " selected" : "");
+        btn.innerHTML = ch.label + '<span class="slot-sub">' + (ch.isAll ? "전채널 " : "") + fmtFreq(ch.hpf) + "~" + fmtFreq(ch.lpf) + "</span>";
+        grid.appendChild(btn);
+      }
+
+      var chipRow = $("dualChipRow");
+      chipRow.innerHTML = "";
+      for (var j = 0; j < State.duals.length; j++) {
+        var d = State.duals[j];
+        var dKey = "dual:" + d.id;
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.setAttribute("data-dual", d.id);
+        chip.className = "chip" +
+          (State.rawStore[dKey] ? " measured" : "") +
+          (isDual && State.selectedDualId === d.id ? " selected" : "");
+        chip.textContent = d.label;
+        chipRow.appendChild(chip);
+      }
+
+      var activeCh = getChannel(State.selectedSlotId);
+      var showAllNotice = !isDual && activeCh && activeCh.isAll;
+      $("allModeNotice").classList.toggle("show", !!showAllNotice);
+
+      var badge = $("activeSlotBadge");
+      if (isDual) {
+        var dm = getDual(State.selectedDualId);
+        badge.textContent = dm ? dm.label : "듀얼";
+        badge.className = "badge warn";
+      } else if (activeCh) {
+        badge.textContent = activeCh.isAll ? "ALL (25~20k)" : activeCh.label;
+        badge.className = activeCh.isAll ? "badge warn" : "badge info";
+      }
+      syncBandInputs();
+    }
+
+    function selectSingle(id) {
+      var ch = getChannel(id);
+      if (!ch) return;
+      State.measureMode = "single";
+      State.selectedSlotId = ch.id;
+      State.eqSlotId = ch.id;
+      if (ch.isAll) {
+        ch.hpf = 25;
+        ch.lpf = 20000;
+      }
+      var sel = $("selEqSlot");
+      if (sel) sel.value = ch.id;
+      render();
+      recalcAll();
+    }
+
+    function selectDual(id) {
+      State.measureMode = "dual";
+      State.selectedDualId = id;
+      render();
+      recalcAll();
+    }
+
+    return {
+      loadPreset: loadPreset,
+      populateEqSlotSelect: populateEqSlotSelect,
+      render: render,
+      selectSingle: selectSingle,
+      selectDual: selectDual
+    };
+  })();
+
+  /* =========================================================
+     9. SECTION 5 엔진: HELIX 30밴드 FineEQ / 스마트 PEQ / L-R 매칭
+     ========================================================= */
+  var EqEngine = (function () {
+    function biquadPeakDb(freq, f0, gainDb, Q) {
+      if (Math.abs(gainDb) < 0.005) return 0;
+      var fSafe = Math.min(f0, DSP_FS * 0.47);
+      var A = Math.pow(10, gainDb / 40);
+      var w0 = (2 * Math.PI * fSafe) / DSP_FS;
+      var cosW0 = Math.cos(w0);
+      var alpha = Math.sin(w0) / (2 * Q);
+
+      var b0 = 1 + alpha * A, b1 = -2 * cosW0, b2 = 1 - alpha * A;
+      var a0 = 1 + alpha / A, a1 = -2 * cosW0, a2 = 1 - alpha / A;
+
+      var w = (2 * Math.PI * freq) / DSP_FS;
+      var c1 = Math.cos(w), s1 = Math.sin(w), c2 = Math.cos(2 * w), s2 = Math.sin(2 * w);
+      var nRe = b0 + b1 * c1 + b2 * c2, nIm = -b1 * s1 - b2 * s2;
+      var dRe = a0 + a1 * c1 + a2 * c2, dIm = -a1 * s1 - a2 * s2;
+      var den = dRe * dRe + dIm * dIm;
+      return den > 1e-18 ? 10 * Math.log10((nRe * nRe + nIm * nIm) / den) : 0;
+    }
+
+    function rmseOn(errArr, idxs) {
+      if (!idxs.length) return 0;
+      var s = 0;
+      for (var i = 0; i < idxs.length; i++) {
+        var v = errArr[idxs[i]];
+        s += v * v;
+      }
+      return Math.sqrt(s / idxs.length);
+    }
+
+    function solveFine30(chId) {
+      var raw = State.rawStore[chId];
+      var ch = getChannel(chId);
+      if (!raw || !ch) return null;
+
+      var cal30 = applyCal(raw);
+      var target = getTarget(State.targetId);
+      var off = computeAlignOffset(cal30, target.vals, ch.hpf, ch.lpf);
+      var lim = State.limits;
+      var dipAbs = Math.abs(lim.dipThreshold);
+
+      var aligned = new Float32Array(BAND_COUNT);
+      var err0 = new Float32Array(BAND_COUNT);
+      var inBand = new Array(BAND_COUNT);
+      var isDip = new Array(BAND_COUNT);
+      var activeIdx = [];
+
+      for (var i = 0; i < BAND_COUNT; i++) {
+        aligned[i] = cal30[i] + off;
+        err0[i] = target.vals[i] - aligned[i];
+        var ok = HELIX_FREQS[i] >= ch.hpf && HELIX_FREQS[i] <= ch.lpf;
+        inBand[i] = ok;
+        isDip[i] = ok && lim.dipGuard && (err0[i] > dipAbs);
+        if (ok) activeIdx.push(i);
+      }
+      if (!activeIdx.length) return null;
+
+      var gains = new Float32Array(BAND_COUNT);
+      var eqResp = new Float32Array(BAND_COUNT);
+
+      for (var it = 0; it < 20; it++) {
+        eqResp.fill(0);
+        for (var j = 0; j < activeIdx.length; j++) {
+          var bj = activeIdx[j];
+          if (Math.abs(gains[bj]) < 0.005) continue;
+          for (var m = 0; m < BAND_COUNT; m++) {
+            eqResp[m] += biquadPeakDb(HELIX_FREQS[m], HELIX_FREQS[bj], gains[bj], HELIX_Q);
+          }
+        }
+        var damp = it < 10 ? 0.54 : 0.35;
+        for (var a = 0; a < activeIdx.length; a++) {
+          var idx = activeIdx[a];
+          var res = err0[idx] - eqResp[idx];
+          var maxB = isDip[idx] ? 0 : lim.maxBoost;
+          if (Math.abs(gains[idx]) < 0.005 && Math.abs(res) <= lim.deadband) continue;
+          var delta = 0;
+          if (res > lim.deadband) delta = res - lim.deadband * 0.35;
+          else if (res < -lim.deadband) delta = res + lim.deadband * 0.35;
+          gains[idx] = clamp(gains[idx] + delta * damp, lim.maxCut, maxB);
+        }
+      }
+
+      var changedCnt = 0;
+      var limitHit = new Array(BAND_COUNT);
+      for (var q = 0; q < BAND_COUNT; q++) {
+        limitHit[q] = false;
+        if (!inBand[q]) { gains[q] = 0; continue; }
+        var maxBq = isDip[q] ? 0 : lim.maxBoost;
+        var gq = clamp(quantize(gains[q], lim.step), lim.maxCut, maxBq);
+        if (Math.abs(err0[q]) <= lim.deadband && Math.abs(gq) <= lim.deadband) gq = 0;
+        if (Math.abs(gq) < lim.step * 0.5) gq = 0;
+        gains[q] = gq;
+        if (Math.abs(gq) >= 0.005) changedCnt++;
+        if (!isDip[q]) {
+          if ((gq >= lim.maxBoost - 0.005 && err0[q] > lim.maxBoost + lim.deadband) ||
+              (gq <= lim.maxCut + 0.005 && err0[q] < lim.maxCut - lim.deadband)) {
+            limitHit[q] = true;
+          }
+        }
+      }
+
+      var pred = new Float32Array(BAND_COUNT);
+      var errAfter = new Float32Array(BAND_COUNT);
+      for (var p = 0; p < BAND_COUNT; p++) {
+        var sumEq = 0;
+        for (var u = 0; u < activeIdx.length; u++) {
+          var bi = activeIdx[u];
+          if (Math.abs(gains[bi]) >= 0.005) {
+            sumEq += biquadPeakDb(HELIX_FREQS[p], HELIX_FREQS[bi], gains[bi], HELIX_Q);
+          }
+        }
+        pred[p] = aligned[p] + sumEq;
+        errAfter[p] = target.vals[p] - pred[p];
+      }
+
+      var rows = [];
+      for (var r = 0; r < BAND_COUNT; r++) {
+        rows.push({
+          bandNo: r + 1,
+          freq: HELIX_FREQS[r],
+          label: HELIX_LABELS[r],
+          role: ch.isAll ? getBandChannelRole(HELIX_FREQS[r]) : ch.role,
+          dev: aligned[r] - target.vals[r], // 측정 - 타겟
+          gain: gains[r],
+          inBand: inBand[r],
+          isDip: isDip[r],
+          limitHit: limitHit[r]
+        });
+      }
+
+      return {
+        chId: chId,
+        rows: rows,
+        changedCnt: changedCnt,
+        rmseBefore: rmseOn(err0, activeIdx),
+        rmseAfter: rmseOn(errAfter, activeIdx),
+        pred30: pred
+      };
+    }
+
+    function solveSmartPeq(chId) {
+      var raw = State.rawStore[chId];
+      var ch = getChannel(chId);
+      if (!raw || !ch) return null;
+
+      var cal30 = applyCal(raw);
+      var target = getTarget(State.targetId);
+      var off = computeAlignOffset(cal30, target.vals, ch.hpf, ch.lpf);
+      var lim = State.limits;
+      var dipAbs = Math.abs(lim.dipThreshold);
+
+      var aligned = new Float32Array(BAND_COUNT);
+      var err0 = new Float32Array(BAND_COUNT);
+      var res = new Float32Array(BAND_COUNT);
+      var isDip = new Array(BAND_COUNT);
+      var activeIdx = [];
+
+      for (var i = 0; i < BAND_COUNT; i++) {
+        aligned[i] = cal30[i] + off;
+        err0[i] = target.vals[i] - aligned[i];
+        res[i] = err0[i];
+        var ok = HELIX_FREQS[i] >= ch.hpf && HELIX_FREQS[i] <= ch.lpf;
+        isDip[i] = ok && lim.dipGuard && (err0[i] > dipAbs);
+        if (ok) activeIdx.push(i);
+      }
+      if (!activeIdx.length) return null;
+
+      function cost(arr) {
+        var s = 0;
+        for (var i = 0; i < activeIdx.length; i++) {
+          var ai = activeIdx[i];
+          var v = arr[ai];
+          if (isDip[ai] && v > 0) v *= 0.15;
+          s += v * v;
+        }
+        return s;
+      }
+
+      var curCost = cost(res);
+      var qList = [0.7, 1.2, 1.8, 2.6, 3.8, 5.5, 8.0, 12.0];
+      var bands = [];
+      var used = {};
+      var minThr = Math.max(lim.deadband, lim.step * 0.9);
+
+      for (var b = 0; b < 10; b++) {
+        var bestIdx = -1, bestScore = minThr;
+        for (var j = 0; j < activeIdx.length; j++) {
+          var idx = activeIdx[j];
+          if (used[idx]) continue;
+          var e = res[idx];
+          if (Math.abs(e) <= lim.deadband) continue;
+          if (e > 0 && (lim.maxBoost <= 0.01 || isDip[idx])) continue;
+          var eff = e > 0 ? Math.min(e, lim.maxBoost) : Math.max(e, lim.maxCut);
+          if (Math.abs(eff) > bestScore) {
+            bestScore = Math.abs(eff);
+            bestIdx = idx;
+          }
+        }
+        if (bestIdx < 0) break;
+
+        var f0 = HELIX_FREQS[bestIdx];
+        var maxB = isDip[bestIdx] ? 0 : lim.maxBoost;
+        var cl = clamp(res[bestIdx], lim.maxCut, maxB);
+        var gTries = [
+          clamp(quantize(cl, lim.step), lim.maxCut, maxB),
+          clamp(quantize(cl * 0.78, lim.step), lim.maxCut, maxB)
+        ];
+
+        var bestQ = 2.6, bestG = 0, bestC = curCost;
+        for (var qi = 0; qi < qList.length; qi++) {
+          for (var gi = 0; gi < gTries.length; gi++) {
+            var gt = gTries[gi];
+            if (Math.abs(gt) < lim.step * 0.8) continue;
+            var cTry = 0;
+            for (var m = 0; m < activeIdx.length; m++) {
+              var ai = activeIdx[m];
+              var af = res[ai] - biquadPeakDb(HELIX_FREQS[ai], f0, gt, qList[qi]);
+              if (isDip[ai] && af > 0) af *= 0.15;
+              cTry += af * af;
+            }
+            if (cTry < bestC - 0.06) {
+              bestC = cTry;
+              bestQ = qList[qi];
+              bestG = gt;
+            }
+          }
+        }
+        used[bestIdx] = true;
+        if (Math.abs(bestG) < lim.step * 0.8) continue;
+
+        for (var u = 0; u < BAND_COUNT; u++) {
+          res[u] -= biquadPeakDb(HELIX_FREQS[u], f0, bestG, bestQ);
+        }
+        curCost = bestC;
+        bands.push({
+          bandNo: bestIdx + 1,
+          freq: f0,
+          label: HELIX_LABELS[bestIdx],
+          gain: bestG,
+          q: bestQ,
+          role: ch.isAll ? getBandChannelRole(f0) : ch.role
+        });
+      }
+
+      bands.sort(function (a, b) { return a.bandNo - b.bandNo; });
+
+      var pred = new Float32Array(BAND_COUNT);
+      var errAfter = new Float32Array(BAND_COUNT);
+      for (var p = 0; p < BAND_COUNT; p++) {
+        var sEq = 0;
+        for (var nb = 0; nb < bands.length; nb++) {
+          sEq += biquadPeakDb(HELIX_FREQS[p], bands[nb].freq, bands[nb].gain, bands[nb].q);
+        }
+        pred[p] = aligned[p] + sEq;
+        errAfter[p] = target.vals[p] - pred[p];
+      }
+
+      return {
+        chId: chId,
+        bands: bands,
+        rmseBefore: rmseOn(err0, activeIdx),
+        rmseAfter: rmseOn(errAfter, activeIdx),
+        pred30: pred
+      };
+    }
+
+    function avgInBand(arr30, hpf, lpf) {
+      var s = 0, c = 0;
+      for (var i = 0; i < BAND_COUNT; i++) {
+        if (HELIX_FREQS[i] >= hpf && HELIX_FREQS[i] <= lpf && isFinite(arr30[i])) {
+          s += arr30[i]; c++;
+        }
+      }
+      return c ? s / c : -100;
+    }
+
+    function computeLR() {
+      var p = SYSTEM_PRESETS[State.presetKey];
+      if (!p) return [];
+      var out = [];
+      for (var i = 0; i < p.lrPairs.length; i++) {
+        var pair = p.lrPairs[i];
+        var chL = getChannel(pair.l), chR = getChannel(pair.r);
+        var rL = State.rawStore[pair.l], rR = State.rawStore[pair.r];
+        if (!chL || !chR || !rL || !rR) {
+          out.push({ name: pair.name, ready: false });
+          continue;
+        }
+        var cL = applyCal(rL), cR = applyCal(rR);
+        var aL = avgInBand(cL, chL.hpf, chL.lpf);
+        var aR = avgInBand(cR, chR.hpf, chR.lpf);
+        var diff = aL - aR;
+        var rec = Math.abs(diff) < 0.25
+          ? "균형 양호 (±0.2dB)"
+          : (diff > 0 ? (chL.label + " " + (-diff).toFixed(1) + " dB 감쇠") : (chR.label + " " + diff.toFixed(1) + " dB 감쇠"));
+        out.push({ name: pair.name, ready: true, avgL: aL, avgR: aR, diff: diff, rec: rec });
+      }
+      return out;
+    }
+
+    function getPredicted30(chId) {
+      if (State.eqTab === "peq") {
+        return State.eqCache.peq[chId] ? State.eqCache.peq[chId].pred30 : null;
+      }
+      return State.eqCache.fine[chId] ? State.eqCache.fine[chId].pred30 : null;
+    }
+
+    function syncLimitsUI() {
+      var l = State.limits;
+      var bTxt = l.maxBoost === 0 ? "0.0dB" : "+" + l.maxBoost.toFixed(1) + "dB";
+      $("limitSummaryBar").textContent =
+        "한계: " + l.maxCut.toFixed(1) + " ~ " + bTxt +
+        " · 무시 ±" + l.deadband.toFixed(2) + "dB" +
+        " · 딥보호 " + (l.dipGuard ? "ON(" + l.dipThreshold + "dB)" : "OFF") +
+        " · 스텝 " + l.step.toFixed(2) + "dB";
+
+      $("selMaxBoost").value = String(l.maxBoost);
+      $("selMaxCut").value = String(l.maxCut);
+      $("selDeadband").value = String(l.deadband);
+      $("chkDipGuard").checked = !!l.dipGuard;
+      $("selDipThreshold").value = String(l.dipThreshold);
+      $("selDipThreshold").disabled = !l.dipGuard;
+      $("selFineStep").value = String(l.step);
+
+      var match = "";
+      ["safe", "std", "full"].forEach(function (k) {
+        var pr = LIMIT_PRESETS[k];
+        var dSame = pr.dipGuard === l.dipGuard && (!pr.dipGuard || pr.dipThreshold === l.dipThreshold);
+        if (Math.abs(pr.maxBoost - l.maxBoost) < 0.01 &&
+            Math.abs(pr.maxCut - l.maxCut) < 0.01 &&
+            Math.abs(pr.deadband - l.deadband) < 0.01 && dSame) {
+          match = k;
+        }
+      });
+      $("btnPresetSafe").classList.toggle("active", match === "safe");
+      $("btnPresetStd").classList.toggle("active", match === "std");
+      $("btnPresetFull").classList.toggle("active", match === "full");
+    }
+
+    function recalcAllChannels() {
+      syncLimitsUI();
+      State.eqCache.fine = {};
+      State.eqCache.peq = {};
+      for (var i = 0; i < State.channels.length; i++) {
+        var id = State.channels[i].id;
+        if (State.rawStore[id]) {
+          State.eqCache.fine[id] = solveFine30(id);
+          State.eqCache.peq[id] = solveSmartPeq(id);
+        }
+      }
+      renderTable();
+      ReportBuilder.refresh();
+    }
+
+    function renderTable() {
+      var ch = getChannel(State.eqSlotId);
+      var slotTitle = ch ? (ch.label + " " + fmtFreq(ch.hpf) + "~" + fmtFreq(ch.lpf)) : State.eqSlotId;
+      $("eqActiveBadge").textContent = slotTitle;
+      $("metricSlot").textContent = slotTitle;
+
+      $("subTabFine").classList.toggle("active", State.eqTab === "fine");
+      $("subTabPeq").classList.toggle("active", State.eqTab === "peq");
+      $("subTabLr").classList.toggle("active", State.eqTab === "lr");
+      $("fineControlBar").style.display = State.eqTab === "fine" ? "flex" : "none";
+
+      var wrap = $("eqTableWrap");
+      var step = State.limits.step;
+      var totalCheckable = 0;
+      var doneCount = 0;
+
+      if (State.eqTab === "fine") {
+        var res = State.eqCache.fine[State.eqSlotId];
+        if (!res) {
+          $("metricRmse").textContent = "-";
+          $("metricBands").textContent = "0개";
+          $("eqCheckedCount").textContent = "입력 체크 0/0";
+          wrap.innerHTML = '<div class="sub-panel mt-8" style="text-align:center; color:var(--text-mute); font-size:12px;">선택한 슬롯(' + slotTitle + ')의 측정 데이터가 없습니다.<br>3번에서 MMM 측정하거나 상단 ⚡ 데모 실행을 눌러주세요.</div>';
+          return;
+        }
+        $("metricRmse").textContent = res.rmseBefore.toFixed(1) + " → " + res.rmseAfter.toFixed(1) + "dB";
+        $("metricBands").textContent = res.changedCnt + "개";
+
+        var trs = "";
+        for (var i = 0; i < res.rows.length; i++) {
+          var r = res.rows[i];
+          var activeGain = r.inBand && Math.abs(r.gain) >= 0.005;
+          if (State.fineFilter === "changed" && !activeGain && !r.isDip) continue;
+
+          var ckKey = State.eqSlotId + ":fine:" + r.bandNo;
+          var isDone = !!State.checkedRows[ckKey];
+          if (activeGain) {
+            totalCheckable++;
+            if (isDone) doneCount++;
+          }
+
+          var rowCls = "clickable-row" + (!r.inBand ? " row-oob" : (r.isDip ? " row-dip" : "")) + (isDone ? " row-done" : "");
+          var gCls = !r.inBand ? "gain-flat" : (r.gain > 0.005 ? "gain-pos" : (r.gain < -0.005 ? "gain-neg" : "gain-flat"));
+
+          // 게인 시각 바 (-15 ~ +6 스케일, 중앙 50%)
+          var barHtml = "";
+          if (activeGain) {
+            var magPct = clamp((Math.abs(r.gain) / 15) * 50, 3, 50);
+            var barStyle = r.gain > 0
+              ? ("left:50%; width:" + magPct.toFixed(1) + "%; background:#f59e0b;")
+              : ("left:" + (50 - magPct).toFixed(1) + "%; width:" + magPct.toFixed(1) + "%; background:#38bdf8;");
+            barHtml = '<div class="gain-bar-track"><div class="gain-bar-fill" style="' + barStyle + '"></div></div>';
+          }
+
+          var stTags = "";
+          if (!r.inBand) stTags = '<span class="st-tag st-oob">대역외</span>';
+          else {
+            if (r.isDip) stTags += '<span class="st-tag st-dip">딥 보호</span>';
+            if (r.limitHit) stTags += '<span class="st-tag st-lim">한계</span>';
+            if (!r.isDip && !r.limitHit) stTags = activeGain ? (isDone ? '<span class="st-tag st-ok">✓ 완료</span>' : '<span class="st-tag st-ok">조정</span>') : '<span style="color:var(--text-mute);">-</span>';
+          }
+
+          trs += '<tr class="' + rowCls + '" data-ck="' + ckKey + '">' +
+            '<td><span class="band-pill">#' + r.bandNo + "</span></td>" +
+            '<td class="mono">' + r.label + "</td>" +
+            '<td><span class="ch-tag ' + roleCssClass(r.role) + '">' + r.role + "</span></td>" +
+            '<td class="mono">' + (r.inBand ? ((r.dev > 0.04 ? "+" : "") + r.dev.toFixed(1)) : "-") + "</td>" +
+            '<td><div class="gain-cell"><span class="mono ' + gCls + '">' + fmtGain(r.gain, step) + "</span>" + barHtml + "</div></td>" +
+            "<td>" + stTags + "</td>" +
+            "</tr>";
+        }
+        if (!trs) {
+          trs = '<tr><td colspan="6" style="padding:12px; color:#86efac;">현재 한계·데드밴드 기준 조정이 필요한 밴드가 없습니다.</td></tr>';
+        }
+        $("eqCheckedCount").textContent = "입력 체크 " + doneCount + "/" + totalCheckable;
+        wrap.innerHTML =
+          '<table class="eq-table">' +
+          '<colgroup><col style="width:11%;"><col style="width:14%;"><col style="width:13%;"><col style="width:14%;"><col style="width:24%;"><col style="width:24%;"></colgroup>' +
+          '<thead><tr><th>#</th><th>주파수</th><th>대역</th><th>오차</th><th>게인(dB)</th><th>상태</th></tr></thead>' +
+          '<tbody>' + trs + '</tbody></table>';
+      } else if (State.eqTab === "peq") {
+        var pres = State.eqCache.peq[State.eqSlotId];
+        if (!pres) {
+          $("metricRmse").textContent = "-";
+          $("metricBands").textContent = "0개";
+          $("eqCheckedCount").textContent = "입력 체크 0/0";
+          wrap.innerHTML = '<div class="sub-panel mt-8" style="text-align:center; color:var(--text-mute); font-size:12px;">선택한 슬롯의 측정 데이터가 없습니다.</div>';
+          return;
+        }
+        $("metricRmse").textContent = pres.rmseBefore.toFixed(1) + " → " + pres.rmseAfter.toFixed(1) + "dB";
+        $("metricBands").textContent = pres.bands.length + "개 (PEQ)";
+
+        var ptrs = "";
+        for (var p = 0; p < pres.bands.length; p++) {
+          var pb = pres.bands[p];
+          var pKey = State.eqSlotId + ":peq:" + pb.bandNo;
+          var pDone = !!State.checkedRows[pKey];
+          totalCheckable++;
+          if (pDone) doneCount++;
+          var pgCls = pb.gain > 0 ? "gain-pos" : "gain-neg";
+          ptrs += '<tr class="clickable-row' + (pDone ? " row-done" : "") + '" data-ck="' + pKey + '">' +
+            '<td><span class="band-pill">P' + (p + 1) + "</span></td>" +
+            '<td class="mono">' + pb.label + "Hz</td>" +
+            '<td class="mono ' + pgCls + '">' + fmtGain(pb.gain, step) + " dB</td>" +
+            '<td class="mono">Q ' + pb.q.toFixed(1) + "</td>" +
+            '<td><span class="ch-tag ' + roleCssClass(pb.role) + '">' + pb.role + "</span>" + (pDone ? ' <span class="st-tag st-ok">✓</span>' : "") + "</td>" +
+            "</tr>";
+        }
+        if (!ptrs) {
+          ptrs = '<tr><td colspan="5" style="padding:12px; color:#86efac;">현재 한계 내에서 추가 PEQ가 필요 없습니다.</td></tr>';
+        }
+        $("eqCheckedCount").textContent = "입력 체크 " + doneCount + "/" + totalCheckable;
+        wrap.innerHTML =
+          '<table class="eq-table">' +
+          '<colgroup><col style="width:14%;"><col style="width:20%;"><col style="width:24%;"><col style="width:18%;"><col style="width:24%;"></colgroup>' +
+          '<thead><tr><th>PEQ</th><th>주파수</th><th>게인</th><th>Q값</th><th>대역/역할</th></tr></thead>' +
+          '<tbody>' + ptrs + '</tbody></table>';
+      } else {
+        var lrList = computeLR();
+        var ltrs = "";
+        var readyCnt = 0;
+        for (var k = 0; k < lrList.length; k++) {
+          var lr = lrList[k];
+          if (!lr.ready) {
+            ltrs += "<tr><td><b>" + lr.name + '</b></td><td colspan="3" style="color:var(--text-mute);">L·R 모두 측정 필요</td></tr>';
+          } else {
+            readyCnt++;
+            ltrs += "<tr>" +
+              "<td><b>" + lr.name + "</b></td>" +
+              '<td class="mono">' + lr.avgL.toFixed(1) + " dB</td>" +
+              '<td class="mono">' + lr.avgR.toFixed(1) + " dB</td>" +
+              '<td style="color:#fde68a; font-weight:700;">' + lr.rec + "</td>" +
+              "</tr>";
+          }
+        }
+        $("eqCheckedCount").textContent = "매칭 페어 " + readyCnt + "/" + lrList.length;
+        wrap.innerHTML =
+          '<table class="eq-table">' +
+          '<colgroup><col style="width:24%;"><col style="width:20%;"><col style="width:20%;"><col style="width:36%;"></colgroup>' +
+          '<thead><tr><th>페어</th><th>L 평균</th><th>R 평균</th><th>HELIX 출력 권장</th></tr></thead>' +
+          '<tbody>' + ltrs + '</tbody></table>';
+      }
+    }
+
+    return {
+      recalcAllChannels: recalcAllChannels,
+      renderTable: renderTable,
+      computeLR: computeLR,
+      getPredicted30: getPredicted30
+    };
+  })();
+
+  /* =========================================================
+     10. SECTION 4 렌더러: 고해상도 30밴드 RTA & 듀얼 XO 위상 검증
+     ========================================================= */
+  var RtaView = (function () {
+    var geom = null;
+
+    function getXoZone(chA, chB) {
+      if (!chA || !chB) return null;
+      if (chA.hpf === chB.hpf && chA.lpf === chB.lpf) {
+        var fLo = Math.max(100, chA.hpf), fHi = Math.min(4000, chA.lpf);
+        var idxs = [];
+        for (var s = 0; s < BAND_COUNT; s++) {
+          if (HELIX_FREQS[s] >= fLo && HELIX_FREQS[s] <= fHi) idxs.push(s);
+        }
+        return { fStart: fLo, fEnd: fHi, idxs: idxs, sameBand: true };
+      }
+      var fc = Math.sqrt(Math.min(chA.lpf, chB.lpf) * Math.max(chA.hpf, chB.hpf));
+      var fStart = Math.max(25, fc / 1.26);
+      var fEnd = Math.min(20000, fc * 1.26);
+      var list = [];
+      for (var i = 0; i < BAND_COUNT; i++) {
+        if (HELIX_FREQS[i] >= fStart && HELIX_FREQS[i] <= fEnd) list.push(i);
+      }
+      if (list.length < 2) {
+        var best = 0, bd = Infinity;
+        for (var j = 0; j < BAND_COUNT; j++) {
+          var d = Math.abs(Math.log10(HELIX_FREQS[j]) - Math.log10(fc));
+          if (d < bd) { bd = d; best = j; }
+        }
+        if (best > 0) list.push(best - 1);
+        list.push(best);
+        if (best < BAND_COUNT - 1) list.push(best + 1);
+      }
+      return { fStart: fStart, fEnd: fEnd, idxs: list, sameBand: false };
+    }
+
+    function calcDualGain(calD, calA, calB, xo) {
+      if (!xo || !xo.idxs.length) return 0;
+      var s = 0;
+      for (var i = 0; i < xo.idxs.length; i++) {
+        var bi = xo.idxs[i];
+        s += calD[bi] - Math.max(calA[bi], calB[bi]);
+      }
+      return s / xo.idxs.length;
+    }
+
+    function draw() {
+      var canvas = $("rtaCanvas");
+      if (!canvas) return;
+      var rect = canvas.getBoundingClientRect();
+      var w = Math.max(260, Math.round(rect.width || 330));
+      var h = 276;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      var ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      var pL = 34, pR = 10, pT = 16, pB = 24;
+      var pw = w - pL - pR, ph = h - pT - pB;
+      var lMin = Math.log10(25), lMax = Math.log10(20000);
+      var dbMax = State.wideY ? 35 : 20;
+      var dbMin = State.wideY ? -35 : -20;
+
+      function xOf(f) { return pL + ((Math.log10(clamp(f, 25, 20000)) - lMin) / (lMax - lMin)) * pw; }
+      function yOf(d) { return pT + ((dbMax - d) / (dbMax - dbMin)) * ph; }
+      geom = { pL: pL, pw: pw, lMin: lMin, lMax: lMax };
+
+      var isDual = State.measureMode === "dual";
+      var activeKey = getActiveMeasureKey();
+      var activeCh = !isDual ? getChannel(State.selectedSlotId) : null;
+      var dm = isDual ? getDual(State.selectedDualId) : null;
+      var chA = dm ? getChannel(dm.a) : null;
+      var chB = dm ? getChannel(dm.b) : null;
+      var target = getTarget(State.targetId);
+
+      // 유효 대역 / 듀얼 XO Phase Zone 음영
+      var xo = isDual ? getXoZone(chA, chB) : null;
+      if (isDual && xo) {
+        var x1 = xOf(xo.fStart), x2 = xOf(xo.fEnd);
+        ctx.fillStyle = "rgba(245, 158, 11, 0.18)";
+        ctx.fillRect(x1, pT, x2 - x1, ph);
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.6)";
+        ctx.beginPath();
+        ctx.moveTo(x1, pT); ctx.lineTo(x1, pT + ph);
+        ctx.moveTo(x2, pT); ctx.lineTo(x2, pT + ph);
+        ctx.stroke();
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "bold 9.5px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(xo.sameBand ? "L+R SUM ZONE" : "XO PHASE ±1/3", clamp((x1 + x2) / 2, pL + 46, w - pR - 46), pT + 11);
+      } else if (activeCh) {
+        var bx1 = xOf(activeCh.hpf), bx2 = xOf(activeCh.lpf);
+        ctx.fillStyle = activeCh.isAll ? "rgba(56, 189, 248, 0.05)" : "rgba(56, 189, 248, 0.09)";
+        ctx.fillRect(bx1, pT, bx2 - bx1, ph);
+      }
+
+      // X/Y 그리드
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      [[25, "25"], [50, "50"], [100, "100"], [200, "200"], [500, "500"], [1000, "1k"], [2000, "2k"], [5000, "5k"], [10000, "10k"], [20000, "20k"]].forEach(function (tk) {
+        var gx = xOf(tk[0]);
+        ctx.strokeStyle = "rgba(148,163,184,0.14)";
+        ctx.beginPath(); ctx.moveTo(gx, pT); ctx.lineTo(gx, pT + ph); ctx.stroke();
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(tk[1], gx, h - 7);
+      });
+
+      ctx.textAlign = "right";
+      var yTicks = State.wideY ? [-30, -20, -10, 0, 10, 20, 30] : [-15, -10, -5, 0, 5, 10, 15];
+      yTicks.forEach(function (d) {
+        var gy = yOf(d);
+        ctx.strokeStyle = d === 0 ? "rgba(226,232,240,0.4)" : "rgba(148,163,184,0.14)";
+        ctx.beginPath(); ctx.moveTo(pL, gy); ctx.lineTo(w - pR, gy); ctx.stroke();
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText((d > 0 ? "+" : "") + d, pL - 4, gy + 3);
+      });
+
+      function plot(arr, off, color, lw, dash) {
+        if (!arr) return;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(pL, pT, pw, ph); ctx.clip();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        for (var i = 0; i < BAND_COUNT; i++) {
+          var cx = xOf(HELIX_FREQS[i]), cy = yOf(arr[i] + off);
+          if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 타겟 커브 (보라 점선)
+      plot(target.vals, 0, "#c084fc", 2.1, [6, 4]);
+
+      var hpf = activeCh ? activeCh.hpf : (chA && chB ? Math.min(chA.hpf, chB.hpf) : 25);
+      var lpf = activeCh ? activeCh.lpf : (chA && chB ? Math.max(chA.lpf, chB.lpf) : 20000);
+      var savedCal = applyCal(State.rawStore[activeKey]);
+      var refOff = savedCal ? computeAlignOffset(savedCal, target.vals, hpf, lpf) : 0;
+
+      // Before / After 스냅샷
+      if (State.snapBeforeRaw) {
+        var bc = applyCal(State.snapBeforeRaw);
+        plot(bc, computeAlignOffset(bc, target.vals, hpf, lpf), "#fb923c", 1.8, [5, 3]);
+      }
+      if (State.snapAfterRaw) {
+        var ac = applyCal(State.snapAfterRaw);
+        plot(ac, computeAlignOffset(ac, target.vals, hpf, lpf), "#2dd4bf", 1.9, null);
+      }
+
+      var primary = null, primaryOff = 0, pred = null;
+      var xoBanner = $("xoPhaseBanner");
+
+      if (isDual) {
+        var cA = dm ? applyCal(State.rawStore[dm.a]) : null;
+        var cB = dm ? applyCal(State.rawStore[dm.b]) : null;
+        var shOff = savedCal ? refOff : (cA ? computeAlignOffset(cA, target.vals, chA.hpf, chA.lpf) : 0);
+        if (cA) plot(cA, shOff, "#93c5fd", 1.6, [4, 4]);
+        if (cB) plot(cB, shOff, "#fda4af", 1.6, [4, 4]);
+        if (savedCal) {
+          plot(savedCal, shOff, "#22c55e", 2.5, null);
+          primary = savedCal; primaryOff = shOff;
+        }
+        if (savedCal && cA && cB && xo) {
+          var gDb = calcDualGain(savedCal, cA, cB, xo);
+          var cls = gDb >= 2.5 ? "ok" : (gDb >= 0.8 ? "warn" : "err");
+          var verdict = gDb >= 2.5 ? "정상 합산" : (gDb >= 0.8 ? "부분 합산 (딜레이 점검)" : "상쇄 딥 발생 (위상 반전 점검)");
+          xoBanner.className = "xo-banner show " + cls;
+          xoBanner.innerHTML = "<b>" + dm.label + " XO 위상 판정 (" + fmtFreq(xo.fStart) + "~" + fmtFreq(xo.fEnd) + "Hz):</b> " +
+            verdict + " (" + (gDb >= 0 ? "+" : "") + gDb.toFixed(1) + " dB)";
+        } else {
+          xoBanner.className = "xo-banner show";
+          xoBanner.innerHTML = "<b>듀얼 위상 검증:</b> 개별 2채널과 현재 듀얼 슬롯을 모두 측정하면 ±1/3옥타브 합산/상쇄를 자동 판정합니다.";
+        }
+      } else {
+        xoBanner.className = "xo-banner";
+        if (savedCal) {
+          plot(savedCal, refOff, "#22c55e", 2.4, null);
+          primary = savedCal; primaryOff = refOff;
+        }
+        if (State.showEqPred) {
+          pred = EqEngine.getPredicted30(State.selectedSlotId);
+          if (pred) plot(pred, 0, "#f59e0b", 2.0, null);
+        }
+      }
+
+      if (State.liveRaw30) {
+        var lc = applyCal(State.liveRaw30);
+        var lOff = computeAlignOffset(lc, target.vals, hpf, lpf);
+        plot(lc, lOff, "#38bdf8", 2.0, null);
+        if (!primary) { primary = lc; primaryOff = lOff; }
+      }
+
+      // 터치/포인터 프로브 바
+      var pBar = $("rtaProbeBar");
+      if (State.probeIdx >= 0 && State.probeIdx < BAND_COUNT) {
+        var i = State.probeIdx;
+        var px = xOf(HELIX_FREQS[i]);
+        ctx.save();
+        ctx.strokeStyle = "rgba(226,232,240,0.55)";
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath(); ctx.moveTo(px, pT); ctx.lineTo(px, pT + ph); ctx.stroke();
+        ctx.restore();
+
+        var tv = target.vals[i];
+        var mv = primary ? (primary[i] + primaryOff) : null;
+        var eqTxt = pred ? (" · EQ예상 " + (pred[i] >= 0 ? "+" : "") + pred[i].toFixed(1) + "dB") : "";
+        pBar.textContent = "#" + (i + 1) + " " + HELIX_LABELS[i] + "Hz · " +
+          (mv !== null ? ("측정 " + (mv >= 0 ? "+" : "") + mv.toFixed(1) + "dB") : "미측정") +
+          eqTxt + " · 타겟 " + (tv >= 0 ? "+" : "") + tv.toFixed(1) + "dB";
+        pBar.classList.add("show");
+      } else {
+        pBar.classList.remove("show");
+      }
+    }
+
+    function probeAt(clientX) {
+      var canvas = $("rtaCanvas");
+      if (!canvas || !geom) return;
+      var rect = canvas.getBoundingClientRect();
+      var frac = (clientX - rect.left - geom.pL) / geom.pw;
+      if (frac < 0 || frac > 1) {
+        State.probeIdx = -1;
+        draw();
+        return;
+      }
+      var f = Math.pow(10, geom.lMin + frac * (geom.lMax - geom.lMin));
+      var best = 0, bd = Infinity;
+      for (var i = 0; i < BAND_COUNT; i++) {
+        var d = Math.abs(Math.log10(HELIX_FREQS[i]) - Math.log10(f));
+        if (d < bd) { bd = d; best = i; }
+      }
+      State.probeIdx = best;
+      draw();
+    }
+
+    return { draw: draw, getXoZone: getXoZone, calcDualGain: calcDualGain, probeAt: probeAt };
+  })();
+
+  /* =========================================================
+     11. 통합 HELIX DSP PC-Tool 리포트 생성 & 복사
+     ========================================================= */
+  var ReportBuilder = (function () {
+    function build() {
+      var target = getTarget(State.targetId);
+      var preset = SYSTEM_PRESETS[State.presetKey];
+      var lim = State.limits;
+      var ch = getChannel(State.eqSlotId);
+      var fine = State.eqCache.fine[State.eqSlotId];
+      var peq = State.eqCache.peq[State.eqSlotId];
+      var lines = [];
+
+      lines.push("================================================");
+      lines.push(" AudioStter RTA — HELIX MINI 30-Band v1.3 Report");
+      lines.push("================================================");
+      lines.push("시스템 구성 : " + preset.name);
+      lines.push("분석 슬롯   : " + (ch ? ch.label + " (" + fmtFreq(ch.hpf) + "~" + fmtFreq(ch.lpf) + "Hz)" : State.eqSlotId));
+      lines.push("타겟 커브   : " + target.name);
+      lines.push("캘리브레이션: " + (State.cal.loaded ? State.cal.filename + " [" + State.cal.mode.toUpperCase() + "]" : "미적용"));
+      lines.push("보정 한계   : " + lim.maxCut.toFixed(1) + " ~ +" + lim.maxBoost.toFixed(1) + "dB | 무시 ±" + lim.deadband.toFixed(2) + "dB | 딥보호 " + (lim.dipGuard ? "ON(" + lim.dipThreshold + "dB)" : "OFF") + " | 스텝 " + lim.step.toFixed(2) + "dB");
+      lines.push("");
+
+      if (fine) {
+        lines.push("[1] HELIX 30밴드 FineEQ (Q=4.3) — RMSE " + fine.rmseBefore.toFixed(2) + "dB → " + fine.rmseAfter.toFixed(2) + "dB (조정 " + fine.changedCnt + "밴드)");
+        for (var i = 0; i < fine.rows.length; i++) {
+          var r = fine.rows[i];
+          if (!r.inBand) continue;
+          if (Math.abs(r.gain) < 0.005 && !r.isDip) continue;
+          var flags = [];
+          if (r.isDip) flags.push("딥보호");
+          if (r.limitHit) flags.push("한계도달");
+          lines.push(" #" + (r.bandNo < 10 ? "0" + r.bandNo : r.bandNo) + " " + r.label + "Hz [" + r.role + "] | 오차 " + (r.dev >= 0 ? "+" : "") + r.dev.toFixed(1) + "dB | 게인 " + fmtGain(r.gain, lim.step) + " dB" + (flags.length ? " (" + flags.join("/") + ")" : ""));
+        }
+        lines.push("");
+      } else {
+        lines.push("[1] HELIX 30밴드 FineEQ: 선택 슬롯 미측정\n");
+      }
+
+      if (peq) {
+        lines.push("[2] 스마트 PEQ (" + peq.bands.length + "밴드) — RMSE " + peq.rmseBefore.toFixed(2) + "dB → " + peq.rmseAfter.toFixed(2) + "dB");
+        for (var p = 0; p < peq.bands.length; p++) {
+          var pb = peq.bands[p];
+          lines.push(" P" + (p + 1) + " " + pb.label + "Hz [" + pb.role + "] | " + fmtGain(pb.gain, lim.step) + " dB | Q " + pb.q.toFixed(1));
+        }
+        lines.push("");
+      }
+
+      lines.push("[3] L/R 레벨 매칭 (감쇠 기준)");
+      var lrs = EqEngine.computeLR();
+      for (var k = 0; k < lrs.length; k++) {
+        lines.push(" - " + lrs[k].name + ": " + (lrs[k].ready ? ("L " + lrs[k].avgL.toFixed(1) + " / R " + lrs[k].avgR.toFixed(1) + " => " + lrs[k].rec) : "미측정"));
+      }
+      return lines.join("\n");
+    }
+
+    function refresh() {
+      var ta = $("reportPreview");
+      if (ta) ta.value = build();
+    }
+
+    function copy() {
+      var ta = $("reportPreview");
+      if (!ta || !ta.value) return;
+      var ok = false;
+      try {
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        ok = document.execCommand("copy");
+      } catch (e) {
+        ok = false;
+      }
+      if (ok) {
+        showToast("📋 통합 리포트가 클립보드에 복사되었습니다.");
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(function () {
+          showToast("📋 통합 리포트가 클립보드에 복사되었습니다.");
+        }).catch(function () {
+          showToast("텍스트 상자를 길게 눌러 직접 복사하세요.", true);
+        });
+      } else {
+        showToast("텍스트 상자를 길게 눌러 직접 복사하세요.", true);
+      }
+    }
+
+    return { refresh: refresh, copy: copy };
+  })();
+
+  /* =========================================================
+     12. 데모 생성기 (ALL + 전 개별 슬롯 + 듀얼 XO 즉시 채우기)
+     ========================================================= */
+  var DemoEngine = (function () {
+    function synthCurve(hpf, lpf, seed, bias) {
+      var arr = new Float32Array(BAND_COUNT);
+      var ref = TARGET_CURVES[0].vals;
+      for (var i = 0; i < BAND_COUNT; i++) {
+        var f = HELIX_FREQS[i];
+        var db = -22 + bias + ref[i] * 0.45;
+        if (hpf > 25) db += 10 * Math.log10(Math.max(1e-8, 1 / Math.pow(1 + Math.pow(hpf / f, 4), 2)));
+        if (lpf < 20000) db += 10 * Math.log10(Math.max(1e-8, 1 / Math.pow(1 + Math.pow(f / lpf, 4), 2)));
+        // 차내 대표 공진 피크 및 음향 상쇄 딥 모사
+        db += 5.4 * Math.exp(-Math.pow((Math.log10(f) - Math.log10(52)) / 0.14, 2));
+        db += 6.8 * Math.exp(-Math.pow((Math.log10(f) - Math.log10(250 + seed * 6)) / 0.10, 2));
+        db -= 7.4 * Math.exp(-Math.pow((Math.log10(f) - Math.log10(1250)) / 0.08, 2));
+        db += 5.0 * Math.exp(-Math.pow((Math.log10(f) - Math.log10(6300)) / 0.11, 2));
+        db += Math.sin(i * 1.15 + seed) * 0.4;
+        if (State.cal.loaded) db += State.cal.bandVals[i];
+        arr[i] = db;
+      }
+      return arr;
+    }
+
+    function sumDual(a, b, deg) {
+      var out = new Float32Array(BAND_COUNT);
+      var rad = (deg * Math.PI) / 180;
+      for (var i = 0; i < BAND_COUNT; i++) {
+        var pa = Math.pow(10, a[i] / 20), pb = Math.pow(10, b[i] / 20);
+        var sq = pa * pa + pb * pb + 2 * pa * pb * Math.cos(rad);
+        out[i] = sq > 1e-12 ? 10 * Math.log10(sq) : -110;
+      }
+      return out;
+    }
+
+    function run() {
+      if (!State.cal.loaded) CalEngine.loadSample();
+      State.rawStore = {};
+      State.checkedRows = {};
+
+      for (var i = 0; i < State.channels.length; i++) {
+        var ch = State.channels[i];
+        var bias = ch.isAll ? 2.5 : (ch.id === "SUB" ? 1.0 : (/_L$/.test(ch.id) ? 1.4 : 0.0));
+        State.rawStore[ch.id] = synthCurve(ch.hpf, ch.lpf, i * 0.55, bias);
+      }
+
+      if (State.duals[0]) {
+        var d0 = State.duals[0];
+        if (State.rawStore[d0.a] && State.rawStore[d0.b]) {
+          State.rawStore["dual:" + d0.id] = sumDual(State.rawStore[d0.a], State.rawStore[d0.b], 18); // 정상 합산
+        }
+      }
+      if (State.duals[2]) {
+        var d2 = State.duals[2];
+        if (State.rawStore[d2.a] && State.rawStore[d2.b]) {
+          State.rawStore["dual:" + d2.id] = sumDual(State.rawStore[d2.a], State.rawStore[d2.b], 145); // 상쇄 딥
+        }
+      }
+
+      State.measureMode = "single";
+      State.selectedSlotId = "ALL";
+      State.eqSlotId = "ALL";
+      State.snapBeforeRaw = new Float32Array(State.rawStore["ALL"]);
+      State.snapAfterRaw = null;
+      $("selEqSlot").value = "ALL";
+      $("mmmStatusText").textContent = "⚡ 데모 완료 — ALL 전채널 + 개별/듀얼 측정 데이터 채움";
+
+      SpeakerUI.render();
+      recalcAll();
+      showToast("⚡ ALL 전채널 포함 데모 데이터 로드 완료!");
+    }
+
+    return { run: run };
+  })();
+
+  /* =========================================================
+     13. 타겟 커브 그리드 (이벤트 위임) & 통합 재계산
+     ========================================================= */
+  function renderTargetGrid() {
+    var grid = $("targetCurveGrid");
+    if (!grid) return;
+    var html = "";
+    for (var i = 0; i < TARGET_CURVES.length; i++) {
+      var t = TARGET_CURVES[i];
+      html += '<button type="button" class="target-btn' + (State.targetId === t.id ? " active" : "") + '" data-tid="' + t.id + '">' + t.name + "</button>";
+    }
+    grid.innerHTML = html;
+    var cur = getTarget(State.targetId);
+    $("targetDescBox").innerHTML = "<b>" + cur.name + "</b> — " + cur.desc;
+  }
+
+  function recalcAll() {
+    EqEngine.recalcAllChannels();
+    RtaView.draw();
+  }
+
+  /* =========================================================
+     14. 섹션별 안전 초기화 및 이벤트 바인딩
+     ========================================================= */
+  safeRun("헤더", function () {
+    $("errCloseBtn").addEventListener("click", function () {
+      $("errBanner").classList.remove("show");
+    });
+    $("btnDemoRun").addEventListener("click", function () {
+      DemoEngine.run();
+    });
+  });
+
+  safeRun("섹션1-마이크", function () {
+    $("micModeRaw").addEventListener("click", function () {
+      State.micMode = "raw";
+      $("micModeRaw").classList.add("active");
+      $("micModeUsb").classList.remove("active");
+      if (State.micRunning) AudioEngine.startRealMic();
+    });
+    $("micModeUsb").addEventListener("click", function () {
+      State.micMode = "usb";
+      $("micModeUsb").classList.add("active");
+      $("micModeRaw").classList.remove("active");
+      if (State.micRunning) AudioEngine.startRealMic();
+    });
+    $("micDeviceSelect").addEventListener("change", function (e) {
+      State.deviceId = e.target.value;
+      State.userPickedDevice = !!e.target.value;
+      if (State.micRunning) AudioEngine.startRealMic();
+    });
+    $("btnRefreshMic").addEventListener("click", function () {
+      AudioEngine.refreshDevices().then(function () { showToast("🔄 장치 목록 새로고침 완료"); });
+    });
+    $("btnMicToggle").addEventListener("click", function () {
+      if (State.micRunning) AudioEngine.stopInput();
+      else AudioEngine.startRealMic();
+    });
+    $("btnVirtualMic").addEventListener("click", function () {
+      if (State.virtualRunning) AudioEngine.stopInput();
+      else AudioEngine.startVirtualMic();
+    });
+    $("btnPinkNoiseSec1").addEventListener("click", function () { AudioEngine.togglePinkNoise(); });
+    $("micTrimSlider").addEventListener("input", function (e) {
+      State.inputTrimDb = Number(e.target.value) || 0;
+      $("micTrimVal").textContent = State.inputTrimDb + " dB";
+    });
+  });
+
+  safeRun("섹션2-보정", function () {
+    $("calFileInput").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        try {
+          CalEngine.parseText(fr.result, file.name);
+          showToast("캘리브레이션 로드: " + file.name);
+        } catch (err) {
+          showErrBanner("보정 파싱", err.message);
+        }
+      };
+      fr.readAsText(file);
+      e.target.value = "";
+    });
+    $("btnSampleCal").addEventListener("click", function () {
+      CalEngine.loadSample();
+      showToast("iMM-6C 샘플 보정 적용 완료");
+    });
+    $("btnResetCal").addEventListener("click", function () {
+      CalEngine.reset();
+      showToast("캘리브레이션 초기화됨");
+    });
+    $("btnCalSub").addEventListener("click", function () { CalEngine.setMode("sub"); });
+    $("btnCalAdd").addEventListener("click", function () { CalEngine.setMode("add"); });
+    $("btnCalOff").addEventListener("click", function () { CalEngine.setMode("off"); });
+    CalEngine.render();
+  });
+
+  safeRun("섹션3-스피커", function () {
+    $("sysPresetSelect").addEventListener("change", function (e) {
+      SpeakerUI.loadPreset(e.target.value);
+    });
+    $("modeSingleBtn").addEventListener("click", function () {
+      State.measureMode = "single";
+      SpeakerUI.render();
+      recalcAll();
+    });
+    $("modeDualBtn").addEventListener("click", function () {
+      State.measureMode = "dual";
+      SpeakerUI.render();
+      recalcAll();
+    });
+
+    // 이벤트 위임으로 단일(1ch/ALL) 및 듀얼 슬롯 클릭 처리
+    $("singleSlotGrid").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-slot]");
+      if (btn) SpeakerUI.selectSingle(btn.getAttribute("data-slot"));
+    });
+    $("dualChipRow").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-dual]");
+      if (btn) SpeakerUI.selectDual(btn.getAttribute("data-dual"));
+    });
+
+    $("btnApplyBand").addEventListener("click", function () {
+      var ch = getChannel(State.selectedSlotId);
+      if (!ch) return;
+      var h = clamp(Number($("bandHpfInput").value) || 25, 25, 18000);
+      var l = clamp(Number($("bandLpfInput").value) || 20000, h + 20, 20000);
+      ch.hpf = h;
+      ch.lpf = l;
+      SpeakerUI.populateEqSlotSelect();
+      SpeakerUI.render();
+      recalcAll();
+      showToast(ch.label + " 유효 대역 적용 (" + fmtFreq(h) + "~" + fmtFreq(l) + "Hz)");
+    });
+
+    $("btnStartMmm").addEventListener("click", function () { AudioEngine.startMmm(); });
+    $("btnStopMmm").addEventListener("click", function () { AudioEngine.finishMmm(false); });
+    $("btnPinkNoiseSec3").addEventListener("click", function () { AudioEngine.togglePinkNoise(); });
+
+    $("btnSnapBefore").addEventListener("click", function () {
+      var src = State.rawStore[getActiveMeasureKey()] || State.liveRaw30;
+      if (!src) { showToast("저장할 측정/실시간 신호가 없습니다.", true); return; }
+      State.snapBeforeRaw = new Float32Array(src);
+      RtaView.draw();
+      showToast("Before 스냅샷 저장됨");
+    });
+    $("btnSnapAfter").addEventListener("click", function () {
+      var src = State.rawStore[getActiveMeasureKey()] || State.liveRaw30;
+      if (!src) { showToast("저장할 측정/실시간 신호가 없습니다.", true); return; }
+      State.snapAfterRaw = new Float32Array(src);
+      RtaView.draw();
+      showToast("After 스냅샷 저장됨");
+    });
+    $("btnDeleteSlot").addEventListener("click", function () {
+      var key = getActiveMeasureKey();
+      delete State.rawStore[key];
+      SpeakerUI.render();
+      recalcAll();
+      $("mmmStatusText").textContent = "[" + key + "] 슬롯 측정 데이터 삭제됨";
+    });
+
+    SpeakerUI.loadPreset("2way_active");
+  });
+
+  safeRun("섹션4-RTA", function () {
+    renderTargetGrid();
+
+    // 신뢰성 높은 이벤트 위임으로 11종 타겟 커브 전환
+    $("targetCurveGrid").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-tid]");
+      if (!btn) return;
+      State.targetId = btn.getAttribute("data-tid");
+      renderTargetGrid();
+      recalcAll();
+    });
+
+    $("btnYScaleToggle").addEventListener("click", function () {
+      State.wideY = !State.wideY;
+      var btn = $("btnYScaleToggle");
+      btn.textContent = State.wideY ? "광역 ±35dB" : "표준 ±20dB";
+      btn.classList.toggle("active", State.wideY);
+      RtaView.draw();
+    });
+    $("chkShowEqPred").addEventListener("change", function (e) {
+      State.showEqPred = e.target.checked;
+      RtaView.draw();
+    });
+    $("btnClearSnaps").addEventListener("click", function () {
+      State.snapBeforeRaw = null;
+      State.snapAfterRaw = null;
+      RtaView.draw();
+      showToast("Before/After 비교 곡선 지움");
+    });
+
+    var c = $("rtaCanvas");
+    c.addEventListener("mousemove", function (e) { RtaView.probeAt(e.clientX); });
+    c.addEventListener("mouseleave", function () { State.probeIdx = -1; RtaView.draw(); });
+    c.addEventListener("touchstart", function (e) {
+      if (e.touches && e.touches[0]) RtaView.probeAt(e.touches[0].clientX);
+    }, { passive: true });
+    c.addEventListener("touchmove", function (e) {
+      if (e.touches && e.touches[0]) RtaView.probeAt(e.touches[0].clientX);
+    }, { passive: true });
+    c.addEventListener("touchend", function () {
+      setTimeout(function () { State.probeIdx = -1; RtaView.draw(); }, 1800);
+    }, { passive: true });
+
+    window.addEventListener("resize", function () {
+      CalEngine.drawMini();
+      RtaView.draw();
+    });
+    window.addEventListener("load", function () {
+      CalEngine.drawMini();
+      RtaView.draw();
+    });
+    RtaView.draw();
+  });
+
+  safeRun("섹션5-EQ", function () {
+    function applyLimitPreset(k) {
+      var p = LIMIT_PRESETS[k];
+      if (!p) return;
+      State.limits.maxBoost = p.maxBoost;
+      State.limits.maxCut = p.maxCut;
+      State.limits.deadband = p.deadband;
+      State.limits.dipGuard = p.dipGuard;
+      State.limits.dipThreshold = p.dipThreshold;
+      recalcAll();
+      showToast("한계 프리셋 적용: " + p.name);
+    }
+
+    $("btnPresetSafe").addEventListener("click", function () { applyLimitPreset("safe"); });
+    $("btnPresetStd").addEventListener("click", function () { applyLimitPreset("std"); });
+    $("btnPresetFull").addEventListener("click", function () { applyLimitPreset("full"); });
+
+    $("selMaxBoost").addEventListener("change", function (e) { State.limits.maxBoost = Number(e.target.value); recalcAll(); });
+    $("selMaxCut").addEventListener("change", function (e) { State.limits.maxCut = Number(e.target.value); recalcAll(); });
+    $("selDeadband").addEventListener("change", function (e) { State.limits.deadband = Number(e.target.value); recalcAll(); });
+    $("chkDipGuard").addEventListener("change", function (e) { State.limits.dipGuard = e.target.checked; recalcAll(); });
+    $("selDipThreshold").addEventListener("change", function (e) { State.limits.dipThreshold = Number(e.target.value); recalcAll(); });
+    $("selFineStep").addEventListener("change", function (e) { State.limits.step = Number(e.target.value) || 0.25; recalcAll(); });
+
+    $("selEqSlot").addEventListener("change", function (e) {
+      SpeakerUI.selectSingle(e.target.value);
+    });
+
+    $("subTabFine").addEventListener("click", function () { State.eqTab = "fine"; EqEngine.renderTable(); RtaView.draw(); });
+    $("subTabPeq").addEventListener("click", function () { State.eqTab = "peq"; EqEngine.renderTable(); RtaView.draw(); });
+    $("subTabLr").addEventListener("click", function () { State.eqTab = "lr"; EqEngine.renderTable(); });
+
+    $("btnShowAll30").addEventListener("click", function () {
+      State.fineFilter = "all";
+      $("btnShowAll30").classList.add("active");
+      $("btnShowChanged").classList.remove("active");
+      EqEngine.renderTable();
+    });
+    $("btnShowChanged").addEventListener("click", function () {
+      State.fineFilter = "changed";
+      $("btnShowChanged").classList.add("active");
+      $("btnShowAll30").classList.remove("active");
+      EqEngine.renderTable();
+    });
+    $("btnClearChecks").addEventListener("click", function () {
+      State.checkedRows = {};
+      EqEngine.renderTable();
+      showToast("입력 완료 체크가 초기화되었습니다.");
+    });
+
+    // 테이블 행 탭 완료 체크 (이벤트 위임)
+    $("eqTableWrap").addEventListener("click", function (e) {
+      var tr = e.target.closest("tr[data-ck]");
+      if (!tr) return;
+      var k = tr.getAttribute("data-ck");
+      State.checkedRows[k] = !State.checkedRows[k];
+      EqEngine.renderTable();
+    });
+
+    $("btnCopyReport").addEventListener("click", function () {
+      ReportBuilder.copy();
+    });
+
+    recalcAll();
+  });
+})();
+</script>
+</body>
+</html>
