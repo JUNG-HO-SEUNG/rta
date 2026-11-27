@@ -1,0 +1,25 @@
+{
+  "name": "AudioStter RTA — HELIX MINI 30-Band",
+  "short_name": "AudioStter",
+  "description": "Offline Car Audio 1/3-Octave RTA & HELIX DSP MINI 30-Band Auto-EQ Analyzer",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
