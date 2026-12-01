@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX Weighted v1.6.1",
+  "name": "AudioStter RTA — HELIX Punch+Vocal v1.6.2",
   "short_name": "AudioStter",
-  "description": "Weighted Warm-Body Target Curve & HELIX DSP 2-Stage Output Level + Smart PEQ Analyzer (v1.6.1)",
+  "description": "Heavy Tight Punchy Bass & Clear Vocal Target Curve + HELIX DSP 2-Stage Analyzer (v1.6.2)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

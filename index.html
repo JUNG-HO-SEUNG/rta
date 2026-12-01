@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>AudioStter RTA — HELIX Weighted v1.6.1</title>
+<title>AudioStter RTA — HELIX Punch+Vocal v1.6.2</title>
 <style>
 :root{
   --bg:#0b0f17;
@@ -169,6 +169,9 @@ canvas.cal-canvas{
 .t-btn .td{font-size:10px;color:var(--muted);display:block;margin-top:2px;}
 .t-btn.active{border-color:var(--purple);background:#211438;box-shadow:inset 0 0 0 1px rgba(168,85,247,0.45);}
 .t-btn.active .tn{color:#e9d5ff;}
+.t-btn.is-featured{grid-column:1 / -1;border-color:#d97706;background:linear-gradient(135deg,#1f162e,#1b1710);}
+.t-btn.is-featured .tn{color:#fde68a;}
+.t-btn.is-featured.active{border-color:#facc15;background:linear-gradient(135deg,#2e1a4a,#2b200e);box-shadow:inset 0 0 0 1px rgba(250,204,21,0.55);}
 
 .phase-box{
   margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--border);
@@ -249,7 +252,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     <div>
       <div class="brand-title">AudioStter RTA</div>
       <div class="brand-sub">
-        <span class="badge">HELIX Weighted v1.6.1</span>
+        <span class="badge">HELIX Punch+Vocal v1.6.2</span>
         <span class="badge badge-save" id="saveBadge">💾 자동저장 대기</span>
       </div>
     </div>
@@ -471,7 +474,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       <div class="hint" style="margin-top:2px;">800Hz 중심으로 중저역 바디(100~400Hz)와 고역 기울기를 부드럽게 조절합니다. (T3 플랫 제외)</div>
     </div>
 
-    <label class="label" style="margin-top:8px;">타겟 커브 선택 (12종 — 무게감 보정 반영 · 선택 즉시 갱신)</label>
+    <label class="label" style="margin-top:8px;">타겟 커브 선택 (13종 — T13 묵직·단단·타격감 베이스+명료 보컬 추가)</label>
     <div class="target-grid" id="targetGrid"></div>
   </section>
 
@@ -624,8 +627,8 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
 (function(){
   'use strict';
 
-  const STORAGE_KEY = 'audiostter_rta_helix_v161';
-  const LEGACY_KEYS = ['audiostter_rta_helix_v16', 'audiostter_rta_helix_v15', 'audiostter_rta_helix_v14'];
+  const STORAGE_KEY = 'audiostter_rta_helix_v162';
+  const LEGACY_KEYS = ['audiostter_rta_helix_v161', 'audiostter_rta_helix_v16', 'audiostter_rta_helix_v15', 'audiostter_rta_helix_v14'];
   const HELIX_30 = [
     25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200,
     250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000,
@@ -761,7 +764,9 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     { id: 'T11', name: 'T11. 재즈 · 타격감 (우드베이스)', desc: '콘트라베이스 묵직한 몸통 + 윤기 있는 심벌',
       vals: [4.8,6.0,7.2,8.0,8.5,8.2,7.0,5.2,3.2,1.8,0.9,0.5,0.4,0.4,0.4,0.4,0.3,0.2,0.0,-0.4,-1.0,-1.6,-2.3,-3.0,-3.7,-4.4,-5.1,-5.8,-6.4,-7.0] },
     { id: 'T12', name: 'T12. 묵직한 하이엔드 · 깊은 밀도', desc: '가벼움 완전 해소 · 중후한 저역과 고급 고역',
-      vals: [6.5,8.0,9.2,10.0,10.0,9.2,7.8,6.0,4.2,2.8,1.8,1.2,0.8,0.5,0.3,0.1,0.0,-0.2,-0.5,-1.0,-1.8,-2.6,-3.5,-4.4,-5.3,-6.2,-7.0,-7.8,-8.5,-9.2] }
+      vals: [6.5,8.0,9.2,10.0,10.0,9.2,7.8,6.0,4.2,2.8,1.8,1.2,0.8,0.5,0.3,0.1,0.0,-0.2,-0.5,-1.0,-1.8,-2.6,-3.5,-4.4,-5.3,-6.2,-7.0,-7.8,-8.5,-9.2] },
+    { id: 'T13', name: '★ T13. 묵직·단단·타격감 베이스 & 명료 보컬', desc: '31~125Hz 깊은 펀치 · 200~315Hz 군더더기 없는 밀도 · 1.25~2kHz 또렷한 보컬 · 차분한 고역', featured: true,
+      vals: [6.2,7.8,9.2,10.0,10.3,9.6,8.0,5.8,3.4,1.8,0.6,0.3,0.3,0.4,0.4,0.3,0.2,0.6,0.8,0.6,-0.2,-1.2,-2.4,-3.4,-4.4,-5.3,-6.1,-6.8,-7.5,-8.2] }
   ];
 
   const state = {
@@ -779,7 +784,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     customBands: {},
     measurements: {},
     snapshots: {},
-    targetId: 'T10',
+    targetId: 'T13',
     warmthTilt: 'std', // 'light' | 'std' | 'heavy'
     smoothIdx: 1,
     yScaleWide: false,
@@ -907,7 +912,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       if(d.customBands && typeof d.customBands === 'object') state.customBands = d.customBands;
       if(d.measurements && typeof d.measurements === 'object') state.measurements = d.measurements;
       if(d.snapshots && typeof d.snapshots === 'object') state.snapshots = d.snapshots;
-      if(d.targetId && TARGETS.some(t => t.id === d.targetId)) state.targetId = d.targetId;
+      if(!migrated && d.targetId && TARGETS.some(t => t.id === d.targetId)) state.targetId = d.targetId;
       if(typeof d.yScaleWide === 'boolean') state.yScaleWide = d.yScaleWide;
       if(d.checkedRows && typeof d.checkedRows === 'object') state.checkedRows = d.checkedRows;
 
@@ -1070,7 +1075,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       return;
     }
     const header = [
-      '* AudioStter RTA v1.6.1 Calibration File',
+      '* AudioStter RTA v1.6.2 Calibration File',
       '* Source: ' + (state.calFileName || 'Custom'),
       '* Format: Frequency(Hz)  Offset(dB) [Applied as -Cal]'
     ];
@@ -1906,7 +1911,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
 
   function renderTargetGrid(){
     $('targetGrid').innerHTML = TARGETS.map(t => {
-      const cls = 't-btn' + (t.id === state.targetId ? ' active' : '');
+      const cls = 't-btn' + (t.featured ? ' is-featured' : '') + (t.id === state.targetId ? ' active' : '');
       return `<button type="button" class="${cls}" data-target="${t.id}"><span class="tn">${t.name}</span><span class="td">${t.desc}</span></button>`;
     }).join('');
   }
@@ -2089,7 +2094,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     if(!res){ showToast('복사할 측정 데이터가 없습니다.'); return; }
 
     const lines = [
-      `[AudioStter RTA — HELIX Weighted v1.6.1 리포트]`,
+      `[AudioStter RTA — HELIX Punch+Vocal v1.6.2 리포트]`,
       `프리셋: ${PRESETS[state.presetKey].name} | 슬롯: ${slotDef.label}`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `오차 개선: 원본 ${res.rmseRaw.toFixed(2)} dB → 레벨후 ${res.rmseAfterLvl.toFixed(2)} dB → PEQ후 ${res.rmseAfterPeq.toFixed(2)} dB`
@@ -2126,7 +2131,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     state.presetKey = '2way_active_mycar';
     state.slotMode = 'single';
     state.activeSlotId = 'ALL';
-    state.targetId = 'T10';
+    state.targetId = 'T13';
     state.eqTab = 'peq';
     state.punchGuard = true;
     state.useStage1 = true;
@@ -2252,7 +2257,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `audiostter_rta_v161_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.href = url; a.download = `audiostter_rta_v162_backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('튜닝 세션 JSON 백업 완료');
     });
