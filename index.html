@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>AudioStter RTA — HELIX Calibrated v1.6</title>
+<title>AudioStter RTA — HELIX Weighted v1.6.1</title>
 <style>
 :root{
   --bg:#0b0f17;
@@ -249,7 +249,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     <div>
       <div class="brand-title">AudioStter RTA</div>
       <div class="brand-sub">
-        <span class="badge">HELIX Calibrated v1.6</span>
+        <span class="badge">HELIX Weighted v1.6.1</span>
         <span class="badge badge-save" id="saveBadge">💾 자동저장 대기</span>
       </div>
     </div>
@@ -458,7 +458,20 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
 
     <div class="phase-box" id="phaseBox"></div>
 
-    <label class="label" style="margin-top:10px;">타겟 커브 선택 (11종 — 선택 즉시 1단계 레벨 &amp; 2단계 PEQ 갱신)</label>
+    <div class="subbox" style="margin-top:10px;margin-bottom:8px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:12px;font-weight:800;color:#fde68a;">🎚 음색 무게감 틸트 (가벼움 방지 미세 조절)</span>
+        <span class="pill warn" id="warmthBadge">무게감 보정(권장)</span>
+      </div>
+      <div class="seg3" style="margin-bottom:4px;">
+        <button class="btn sm" id="btnTiltLight">기존 1.6 (가볍게)</button>
+        <button class="btn sm active" id="btnTiltStd">무게감 보정 (권장)</button>
+        <button class="btn sm" id="btnTiltHeavy">더 묵직하게 (+1.5)</button>
+      </div>
+      <div class="hint" style="margin-top:2px;">800Hz 중심으로 중저역 바디(100~400Hz)와 고역 기울기를 부드럽게 조절합니다. (T3 플랫 제외)</div>
+    </div>
+
+    <label class="label" style="margin-top:8px;">타겟 커브 선택 (12종 — 무게감 보정 반영 · 선택 즉시 갱신)</label>
     <div class="target-grid" id="targetGrid"></div>
   </section>
 
@@ -513,7 +526,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
 
       <div class="hint" style="margin-top:0;">
         • <strong>자동 제외 가드:</strong> <code>&lt;30Hz</code> 서브소닉 · <code>&ge;12.5kHz</code> 초고역 롤오프/16kHz 브릭월 부스트 차단 · <code>SBIR</code> 단일 반사 딥 보호.<br>
-        • <strong>펀치 보호:</strong> <code>63~160Hz</code> 최대 <code>-2.5dB</code>, <code>200~315Hz</code> 최대 <code>-3.5dB</code> 제한 + 인접 대역 핑퐁(부스트/컷 충돌) 금지.
+        • <strong>펀치 보호:</strong> <code>63~160Hz</code> 최대 <code>-2.5dB</code>, <code>200~315Hz</code> 최대 <code>-3.0dB</code> 제한 + 인접 대역 핑퐁(부스트/컷 충돌) 금지.
       </div>
     </div>
 
@@ -611,8 +624,8 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
 (function(){
   'use strict';
 
-  const STORAGE_KEY = 'audiostter_rta_helix_v16';
-  const LEGACY_KEYS = ['audiostter_rta_helix_v15', 'audiostter_rta_helix_v14'];
+  const STORAGE_KEY = 'audiostter_rta_helix_v161';
+  const LEGACY_KEYS = ['audiostter_rta_helix_v16', 'audiostter_rta_helix_v15', 'audiostter_rta_helix_v14'];
   const HELIX_30 = [
     25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200,
     250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000,
@@ -725,28 +738,30 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
   };
 
   const TARGETS = [
-    { id: 'T1',  name: 'T1. 하만 카오디오 표준', desc: '균형 저역 + 자연스러운 고역 감쇄',
-      vals: [5.0,6.2,7.2,7.5,7.2,6.5,5.5,3.8,1.8,0.2,-0.5,-0.5,-0.2,0.0,0.0,0.0,0.0,0.0,0.0,-0.2,-1.0,-1.8,-2.5,-3.2,-4.0,-4.8,-5.5,-6.2,-6.9,-7.5] },
-    { id: 'T2',  name: 'T2. 오디오프로그 하우스', desc: '따뜻한 중저역 · 장시간 편안함',
-      vals: [6.0,7.5,8.5,9.0,8.5,7.5,6.0,4.5,3.0,1.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,-0.3,-0.6,-1.0,-1.5,-2.2,-3.0,-3.8,-4.5,-5.2,-6.0,-6.8,-7.5,-8.2] },
-    { id: 'T3',  name: 'T3. 플랫 레퍼런스', desc: '전 대역 0dB 스튜디오 모니터링',
+    { id: 'T1',  name: 'T1. 하만 카오디오 (무게감 보정)', desc: '탄탄한 중저역 바디 + 자연스러운 고역 감쇄',
+      vals: [5.8,7.0,8.0,8.5,8.2,7.5,6.5,5.0,3.2,1.8,0.9,0.5,0.3,0.2,0.1,0.0,0.0,-0.2,-0.5,-0.9,-1.6,-2.4,-3.2,-4.0,-4.8,-5.6,-6.4,-7.1,-7.8,-8.4] },
+    { id: 'T2',  name: 'T2. 오디오프로그 하우스 (풍성함)', desc: '두툼하고 따뜻한 중저역 · 피로감 없는 고역',
+      vals: [6.8,8.2,9.2,9.8,9.4,8.5,7.2,5.8,4.2,2.8,1.8,1.2,0.8,0.5,0.3,0.1,0.0,-0.4,-0.8,-1.3,-2.0,-2.8,-3.6,-4.4,-5.2,-6.0,-6.8,-7.6,-8.3,-9.0] },
+    { id: 'T3',  name: 'T3. 플랫 레퍼런스', desc: '전 대역 0dB 스튜디오 기준 (틸트 미적용)',
       vals: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] },
-    { id: 'T4',  name: 'T4. 다이내믹 베이스', desc: '풍부한 서브 저음 강조 (+3dB)',
-      vals: [7.5,9.0,10.0,10.2,9.5,8.2,6.5,4.2,2.0,0.5,-0.3,-0.3,0.0,0.0,0.0,0.0,0.0,0.0,-0.2,-0.5,-1.0,-1.6,-2.2,-2.8,-3.5,-4.2,-5.0,-5.8,-6.5,-7.2] },
-    { id: 'T5',  name: 'T5. 보컬 포커스', desc: '1~3kHz 명료도 향상 · 군더더기 축소',
-      vals: [3.5,4.5,5.2,5.5,5.0,4.2,3.0,1.8,0.5,-0.3,-0.8,-0.6,-0.2,0.2,0.6,1.0,1.2,1.5,1.5,1.2,0.8,0.0,-1.0,-1.8,-2.8,-3.6,-4.4,-5.2,-6.0,-6.8] },
-    { id: 'T6',  name: 'T6. 부드러운 고음', desc: '2~6kHz 치찰음 억제 · 실키한 고역',
-      vals: [5.0,6.2,7.0,7.2,6.8,6.0,5.0,3.5,1.8,0.4,-0.4,-0.4,0.0,0.0,0.0,0.0,-0.2,-0.5,-1.0,-1.6,-2.4,-3.2,-4.0,-4.8,-5.6,-6.4,-7.2,-8.0,-8.8,-9.5] },
-    { id: 'T7',  name: 'T7. 클래식 · 오케스트라', desc: '넓은 스테이지 · 정교한 배음 보존',
-      vals: [4.5,5.5,6.0,6.0,5.5,4.8,3.8,2.5,1.2,0.2,-0.3,-0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2,-0.5,-0.9,-1.3,-1.8,-2.3,-2.8,-3.4,-4.0,-4.6,-5.2] },
-    { id: 'T8',  name: 'T8. 락 · 메탈 펀치', desc: '63~125Hz 킥드럼 타격 + 선명한 기타',
-      vals: [4.5,5.8,7.0,8.0,8.5,8.2,7.0,5.0,2.4,0.2,-0.6,-0.6,-0.2,0.0,0.2,0.5,0.6,0.8,1.0,0.8,0.2,-0.6,-1.2,-1.8,-2.5,-3.2,-4.0,-4.8,-5.5,-6.2] },
-    { id: 'T9',  name: 'T9. EDM · 클럽 서브', desc: '31~63Hz 초저역 임팩트 + 화려한 고역',
-      vals: [8.5,10.0,11.0,10.8,9.8,8.2,6.2,3.8,1.5,-0.2,-0.8,-0.8,-0.4,-0.1,0.0,0.0,0.0,0.2,0.5,0.5,0.0,-0.5,-1.0,-1.5,-2.0,-2.5,-3.0,-3.6,-4.2,-4.8] },
-    { id: 'T10', name: 'T10. 단단한 베이스·명료 보컬', desc: '타격감 보존 + 부밍 정리 + 또렷한 보컬',
-      vals: [4.5,6.0,7.2,8.0,8.2,7.4,5.8,3.8,1.5,0.0,-0.8,-0.6,-0.2,0.2,0.5,0.8,1.0,1.2,1.2,0.8,0.0,-0.8,-1.6,-2.3,-3.0,-3.7,-4.4,-5.0,-5.7,-6.4] },
-    { id: 'T11', name: 'T11. 재즈 · 타격감', desc: '콘트라베이스 펀치 + 심벌 질감',
-      vals: [4.0,5.2,6.5,7.2,7.6,7.2,6.0,4.0,1.8,0.0,-0.6,-0.5,-0.1,0.3,0.6,0.8,0.8,0.6,0.5,0.3,-0.2,-0.8,-1.4,-2.0,-2.6,-3.2,-3.8,-4.4,-5.0,-5.6] }
+    { id: 'T4',  name: 'T4. 다이내믹 베이스 (중저음 강화)', desc: '풍부한 서브 저음 + 두꺼운 미드베이스',
+      vals: [8.2,9.6,10.6,11.0,10.4,9.2,7.6,5.5,3.5,2.0,1.0,0.6,0.4,0.2,0.1,0.0,0.0,-0.2,-0.5,-0.9,-1.5,-2.2,-2.9,-3.6,-4.3,-5.1,-5.9,-6.6,-7.3,-8.0] },
+    { id: 'T5',  name: 'T5. 보컬 포커스 (밀도 보강)', desc: '가볍지 않은 보컬 두께감 + 또렷한 발음',
+      vals: [4.5,5.6,6.4,6.8,6.4,5.6,4.5,3.2,2.0,1.0,0.4,0.2,0.2,0.3,0.5,0.6,0.6,0.7,0.6,0.2,-0.5,-1.3,-2.2,-3.1,-4.0,-4.8,-5.6,-6.4,-7.1,-7.8] },
+    { id: 'T6',  name: 'T6. 부드러운 고음 (실키 웜)', desc: '고역 자극 억제 · 따뜻하고 편안한 톤',
+      vals: [5.8,7.0,7.8,8.2,7.8,7.0,6.0,4.6,3.0,1.8,1.0,0.6,0.4,0.2,0.1,0.0,-0.2,-0.6,-1.1,-1.8,-2.7,-3.6,-4.5,-5.4,-6.3,-7.2,-8.0,-8.8,-9.5,-10.2] },
+    { id: 'T7',  name: 'T7. 클래식 · 오케스트라 (홀 울림)', desc: '현악기·저음부 무게감 + 자연스러운 배음',
+      vals: [5.2,6.2,6.8,7.0,6.6,6.0,5.0,3.8,2.5,1.4,0.7,0.4,0.3,0.2,0.1,0.0,0.0,-0.1,-0.3,-0.6,-1.0,-1.5,-2.0,-2.6,-3.2,-3.8,-4.4,-5.0,-5.6,-6.2] },
+    { id: 'T8',  name: 'T8. 락 · 메탈 펀치 (두툼한 킥)', desc: '63~160Hz 강한 타격감 + 두꺼운 기타 바디',
+      vals: [5.2,6.6,7.8,8.8,9.4,9.2,8.0,6.2,3.8,2.0,0.8,0.4,0.2,0.2,0.2,0.3,0.3,0.4,0.4,0.0,-0.7,-1.5,-2.2,-2.9,-3.6,-4.4,-5.2,-6.0,-6.7,-7.4] },
+    { id: 'T9',  name: 'T9. EDM · 클럽 서브 (초중저역)', desc: '강력한 초저역 압력 + 밀도 있는 중저역',
+      vals: [9.0,10.5,11.5,11.4,10.5,9.0,7.2,5.0,2.8,1.2,0.4,0.2,0.1,0.0,0.0,0.0,0.0,0.0,0.0,-0.3,-0.8,-1.4,-2.0,-2.6,-3.2,-3.8,-4.5,-5.1,-5.8,-6.4] },
+    { id: 'T10', name: 'T10. 단단한 베이스·명료 보컬 ★', desc: '200~400Hz 바디 복구 + 펀치 + 묵직한 보컬',
+      vals: [5.5,7.0,8.2,9.0,9.2,8.5,7.2,5.4,3.4,2.0,1.0,0.6,0.4,0.3,0.2,0.1,0.0,0.2,0.2,-0.2,-1.0,-1.8,-2.7,-3.5,-4.4,-5.2,-6.0,-6.7,-7.4,-8.0] },
+    { id: 'T11', name: 'T11. 재즈 · 타격감 (우드베이스)', desc: '콘트라베이스 묵직한 몸통 + 윤기 있는 심벌',
+      vals: [4.8,6.0,7.2,8.0,8.5,8.2,7.0,5.2,3.2,1.8,0.9,0.5,0.4,0.4,0.4,0.4,0.3,0.2,0.0,-0.4,-1.0,-1.6,-2.3,-3.0,-3.7,-4.4,-5.1,-5.8,-6.4,-7.0] },
+    { id: 'T12', name: 'T12. 묵직한 하이엔드 · 깊은 밀도', desc: '가벼움 완전 해소 · 중후한 저역과 고급 고역',
+      vals: [6.5,8.0,9.2,10.0,10.0,9.2,7.8,6.0,4.2,2.8,1.8,1.2,0.8,0.5,0.3,0.1,0.0,-0.2,-0.5,-1.0,-1.8,-2.6,-3.5,-4.4,-5.3,-6.2,-7.0,-7.8,-8.5,-9.2] }
   ];
 
   const state = {
@@ -765,6 +780,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     measurements: {},
     snapshots: {},
     targetId: 'T10',
+    warmthTilt: 'std', // 'light' | 'std' | 'heavy'
     smoothIdx: 1,
     yScaleWide: false,
     yLock: false,
@@ -854,7 +870,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
         showRefCurve: state.showRefCurve, presetKey: state.presetKey, slotMode: state.slotMode,
         activeSlotId: state.activeSlotId, customBands: state.customBands,
         measurements: state.measurements, snapshots: state.snapshots,
-        targetId: state.targetId, smoothIdx: state.smoothIdx,
+        targetId: state.targetId, warmthTilt: state.warmthTilt, smoothIdx: state.smoothIdx,
         yScaleWide: state.yScaleWide, yLock: state.yLock, yLockedCenter: state.yLockedCenter,
         eqTab: state.eqTab, punchGuard: state.punchGuard, useStage1: state.useStage1,
         maxPeqCount: state.maxPeqCount, limits: state.limits, checkedRows: state.checkedRows
@@ -898,6 +914,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       if(!migrated){
         if(d.presetKey && PRESETS[d.presetKey]) state.presetKey = d.presetKey;
         if(typeof d.showRefCurve === 'boolean') state.showRefCurve = d.showRefCurve;
+        if(d.warmthTilt === 'light' || d.warmthTilt === 'std' || d.warmthTilt === 'heavy') state.warmthTilt = d.warmthTilt;
         if(typeof d.smoothIdx === 'number' && SMOOTH_MODES[d.smoothIdx]) state.smoothIdx = d.smoothIdx;
         if(typeof d.yLock === 'boolean') state.yLock = d.yLock;
         if(typeof d.yLockedCenter === 'number') state.yLockedCenter = d.yLockedCenter;
@@ -1053,7 +1070,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       return;
     }
     const header = [
-      '* AudioStter RTA v1.6 Calibration File',
+      '* AudioStter RTA v1.6.1 Calibration File',
       '* Source: ' + (state.calFileName || 'Custom'),
       '* Format: Frequency(Hz)  Offset(dB) [Applied as -Cal]'
     ];
@@ -1462,6 +1479,19 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     return lo === hi ? sortedArr[lo] : sortedArr[lo] + (sortedArr[hi] - sortedArr[lo]) * (pos - lo);
   }
 
+  function getEffectiveTargetVals(){
+    const tObj = TARGETS.find(t => t.id === state.targetId) || TARGETS[9];
+    if(tObj.id === 'T3' || state.warmthTilt === 'std') return tObj.vals.slice();
+    const sign = state.warmthTilt === 'heavy' ? 1 : -1;
+    return tObj.vals.map((v, i) => {
+      const logDist = Math.log10(HELIX_30[i] / 800);
+      const delta = logDist < 0
+        ? Math.min(1.6, Math.max(0, -logDist * 2.1))
+        : Math.max(-1.3, Math.min(0, -logDist * 1.3));
+      return v + sign * delta;
+    });
+  }
+
   function solveEqForSlot(slotId){
     const raw = state.measurements[slotId];
     if(!raw) return null;
@@ -1469,8 +1499,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     const preset = PRESETS[state.presetKey];
     const slotDef = getActiveSlotDef();
     const band = getSlotBand(slotId);
-    const targetObj = TARGETS.find(t => t.id === state.targetId) || TARGETS[0];
-    const target = targetObj.vals;
+    const target = getEffectiveTargetVals();
 
     const activeIdx = [];
     for(let i = 0; i < 30; i++){
@@ -1505,7 +1534,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
         const errs = subIdx.map(i => targetShifted[i] - workMeas[i]).sort((a,b) => a - b);
         const subErr = percentile(errs, 0.5);
         if(Math.abs(subErr) >= 1.25){
-          const g = Math.round(Math.max(-3.5, Math.min(3.0, subErr * 0.72)) * 4) / 4;
+          const g = Math.round(Math.max(-3.0, Math.min(3.0, subErr * 0.65)) * 4) / 4;
           chLevels.SUB = g;
           for(let i = 0; i < 30; i++){
             workMeas[i] += g / (1 + Math.pow(HELIX_30[i] / preset.xoSub, 4));
@@ -1516,7 +1545,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
         const errs = hiIdx.map(i => targetShifted[i] - workMeas[i]).sort((a,b) => a - b);
         const hiErr = percentile(errs, 0.5);
         if(Math.abs(hiErr) >= 1.25){
-          const g = Math.round(Math.max(-2.5, Math.min(2.0, hiErr * 0.65)) * 4) / 4;
+          const g = Math.round(Math.max(-3.0, Math.min(2.0, hiErr * 0.68)) * 4) / 4;
           chLevels.HIGH = g;
           for(let i = 0; i < 30; i++){
             workMeas[i] += g / (1 + Math.pow(preset.xoTw / HELIX_30[i], 4));
@@ -1538,13 +1567,13 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       if(f >= 12500) bandMaxBoost[i] = 0.0; // Never boost >=12.5kHz roll-off/codec cut
       if(state.punchGuard){
         if(f >= 63 && f <= 160){ bandMinCut[i] = Math.max(maxCut, -2.5); punchProtected[i] = true; }
-        else if(f >= 200 && f <= 315){ bandMinCut[i] = Math.max(maxCut, -3.5); punchProtected[i] = true; }
+        else if(f >= 200 && f <= 315){ bandMinCut[i] = Math.max(maxCut, -3.0); punchProtected[i] = true; }
       }
       if(activeIdx.includes(i)){
         if(guardFlags[i]){ dipFlag[i] = true; continue; }
         const lE = i > 0 ? initErrAfterLvl[i-1] : initErrAfterLvl[i];
         const rE = i < 29 ? initErrAfterLvl[i+1] : initErrAfterLvl[i];
-        if(initErrAfterLvl[i] > 2.0 && lE < -1.0 && rE < -1.0){
+        if(f <= 500 && ((initErrAfterLvl[i] > 2.0 && lE < -1.0 && rE < -1.0) || (initErrAfterLvl[i] > 2.5 && (initErrAfterLvl[i] - 0.5*(lE + rE)) > 3.0))){
           dipFlag[i] = true; guardFlags[i] = 'sbir';
         } else if(initErrAfterLvl[i] > dipGuard + 1.5){
           dipFlag[i] = true;
@@ -1833,8 +1862,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       drawCurve(activePred,                    '#facc15', 2.0, [3, 3]);
       drawCurve(currentEqResult.meas,          '#22c55e', 2.4, null);
     } else {
-      const tObj = TARGETS.find(t => t.id === state.targetId) || TARGETS[0];
-      drawCurve(tObj.vals.map(v => v + centerDb), '#a855f7', 1.5, [6, 4]);
+      drawCurve(getEffectiveTargetVals().map(v => v + centerDb), '#a855f7', 1.5, [6, 4]);
     }
 
     if(isMicRunning || isSimRunning){
@@ -2061,9 +2089,9 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     if(!res){ showToast('복사할 측정 데이터가 없습니다.'); return; }
 
     const lines = [
-      `[AudioStter RTA — HELIX Calibrated v1.6 리포트]`,
+      `[AudioStter RTA — HELIX Weighted v1.6.1 리포트]`,
       `프리셋: ${PRESETS[state.presetKey].name} | 슬롯: ${slotDef.label}`,
-      `타겟 커브: ${tObj.name} | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
+      `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `오차 개선: 원본 ${res.rmseRaw.toFixed(2)} dB → 레벨후 ${res.rmseAfterLvl.toFixed(2)} dB → PEQ후 ${res.rmseAfterPeq.toFixed(2)} dB`
     ];
     if(res.applyStage1){
@@ -2224,7 +2252,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `audiostter_rta_v16_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.href = url; a.download = `audiostter_rta_v161_backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('튜닝 세션 JSON 백업 완료');
     });
@@ -2268,6 +2296,14 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     $('targetGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-target]'); if(!btn) return;
       state.targetId = btn.dataset.target; renderTargetGrid(); recomputeAll(); saveState();
+    });
+    [['btnTiltLight','light'],['btnTiltStd','std'],['btnTiltHeavy','heavy']].forEach(([id, mode]) => {
+      $(id).addEventListener('click', () => {
+        state.warmthTilt = mode;
+        syncTiltUi();
+        recomputeAll();
+        saveState();
+      });
     });
 
     // Section 5
@@ -2323,6 +2359,14 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     window.addEventListener('resize', () => { drawCalCanvas(); drawRtaCanvas(); });
   }
 
+  function syncTiltUi(){
+    $('btnTiltLight').classList.toggle('active', state.warmthTilt === 'light');
+    $('btnTiltStd').classList.toggle('active', state.warmthTilt === 'std');
+    $('btnTiltHeavy').classList.toggle('active', state.warmthTilt === 'heavy');
+    const lbl = state.warmthTilt === 'heavy' ? '더 묵직하게 (+1.5)' : (state.warmthTilt === 'light' ? '기존 1.6 (가볍게)' : '무게감 보정(권장)');
+    setPill('warmthBadge', lbl, state.warmthTilt === 'light' ? 'info' : 'warn');
+  }
+
   function syncUiFromState(){
     $('btnModeRaw').classList.toggle('active', state.micMode === 'raw');
     $('btnModeCompat').classList.toggle('active', state.micMode === 'compat');
@@ -2346,7 +2390,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     $('btnTabFine').classList.toggle('active', state.eqTab === 'fine');
     $('smartPeqWrap').style.display = state.eqTab === 'peq' ? 'block' : 'none';
     $('fineEqWrap').style.display = state.eqTab === 'fine' ? 'block' : 'none';
-    updateCalUi(); renderSlotGrid(); renderTargetGrid();
+    syncTiltUi(); updateCalUi(); renderSlotGrid(); renderTargetGrid();
   }
 
   function loop(){

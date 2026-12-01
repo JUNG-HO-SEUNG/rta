@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX Calibrated v1.6",
+  "name": "AudioStter RTA — HELIX Weighted v1.6.1",
   "short_name": "AudioStter",
-  "description": "Calibrated Car Audio 1/3-Octave RTA & HELIX DSP 2-Stage Output Level + Smart PEQ Analyzer",
+  "description": "Weighted Warm-Body Target Curve & HELIX DSP 2-Stage Output Level + Smart PEQ Analyzer (v1.6.1)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
