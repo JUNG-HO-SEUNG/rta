@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>AudioStter RTA — HELIX Phase Rx v1.6.3.6</title>
+<title>AudioStter RTA — HELIX Auto-Seq v1.6.3.7</title>
 <style>
 :root{
   --bg:#0b0f17;
@@ -331,6 +331,35 @@ canvas.phase-canvas{
   border:1px dashed #38bdf8;font-size:11px;color:#bae6fd;line-height:1.45;
 }
 
+
+.auto-seq-box{
+  background:linear-gradient(135deg,#0d1f33,#131b2e);
+  border:1px solid #22c55e;border-radius:11px;padding:9px 10px;margin:8px 0 10px;display:none;
+}
+.auto-seq-box.show{display:block;}
+.auto-queue-flow{
+  display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0;font-size:11px;
+}
+.aq-pill{
+  padding:2px 7px;border-radius:999px;background:#111a2c;border:1px solid #334155;
+  color:var(--muted);font-weight:700;
+}
+.aq-pill.done{border-color:#22c55e;color:#86efac;background:#0b2a19;}
+.aq-pill.cur{border-color:#38bdf8;color:#e0f2fe;background:#0c2d48;box-shadow:0 0 0 1px rgba(56,189,248,0.45);}
+.aq-pill.wait{border-color:#f59e0b;color:#fde68a;background:#2d1f07;}
+.aq-arr{color:#475569;font-size:10px;}
+.slot-btn.is-auto-measuring{
+  border-color:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,0.45);
+}
+.slot-btn.is-auto-waiting{
+  border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,0.45);
+}
+.slot-step-badge{
+  position:absolute;top:5px;left:6px;font-size:9px;font-weight:800;
+  color:#bae6fd;background:rgba(12,38,59,0.9);border:1px solid #38bdf8;
+  border-radius:4px;padding:0 4px;line-height:14px;
+}
+
 .toast{
   position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
   background:#0f172a;border:1px solid var(--cyan);color:#e0f2fe;
@@ -351,7 +380,7 @@ canvas.phase-canvas{
     <div>
       <div class="brand-title">AudioStter RTA</div>
       <div class="brand-sub">
-        <span class="badge">HELIX Phase Rx v1.6.3.6</span>
+        <span class="badge">HELIX Auto-Seq v1.6.3.7</span>
         <span class="badge badge-save" id="saveBadge">💾 자동저장 대기</span>
       </div>
     </div>
@@ -474,9 +503,42 @@ canvas.phase-canvas{
       <option value="2way_passive">2-Way 패시브 — SUB 30~80 / FRONT 80~20k</option>
     </select>
 
-    <div class="seg">
-      <button class="btn active" id="btnSlotSingle">단일 (1ch / ALL)</button>
-      <button class="btn" id="btnSlotDual">듀얼 (2ch 위상 합산)</button>
+    <div class="seg3">
+      <button class="btn sm active" id="btnSlotSingle">단일 (1ch/ALL)</button>
+      <button class="btn sm" id="btnSlotDual">듀얼 (2ch 위상)</button>
+      <button class="btn sm" id="btnSlotAuto">🔄 자동 (연속)</button>
+    </div>
+
+    <!-- v1.6.3.7 AUTO SEQUENTIAL MEASUREMENT PANEL -->
+    <div class="auto-seq-box" id="autoSeqBox">
+      <div class="row" style="justify-content:space-between;gap:6px;">
+        <span style="font-size:12px;font-weight:800;color:#86efac;">🔄 자동 연속 측정 (HIGH L → SUB 순차)</span>
+        <span class="pill ok" id="autoSeqStatusPill">대기 중</span>
+      </div>
+      <div class="auto-queue-flow" id="autoQueueFlow"></div>
+      <div class="row-nowrap" style="margin-top:6px;gap:8px;">
+        <div style="flex:1;">
+          <label class="label" style="font-size:10px;margin-bottom:2px;">다음 채널 전환 대기</label>
+          <select id="autoGapSelect" style="padding:6px 8px;font-size:12px;">
+            <option value="3">3초 대기</option>
+            <option value="5">5초 대기</option>
+            <option value="8" selected>8초 대기 (PC-Tool 전환 권장)</option>
+            <option value="12">12초 대기</option>
+          </select>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;padding-top:12px;">
+          <label class="chk-inline" style="font-size:11px;">
+            <input type="checkbox" id="chkAutoBeep" checked> 🔔 전환 알림음
+          </label>
+          <label class="chk-inline" style="font-size:11px;">
+            <input type="checkbox" id="chkAutoIncludeAll"> ALL까지 포함
+          </label>
+        </div>
+      </div>
+      <div class="hint" style="color:#cbd5e1;margin-top:5px;">
+        • 슬롯 측정 완료 시 알림음이 울리고, 설정한 대기 시간 동안 <strong>PC-Tool에서 다음 채널 Mute 해제</strong> 후 자동으로 다음 슬롯이 측정됩니다.<br>
+        • 중간 슬롯(예: <code>MID L</code>)을 누르고 시작하면 해당 슬롯부터 <code>SUB</code>까지 이어서 측정합니다.
+      </div>
     </div>
 
     <div class="slot-grid cols3" id="slotGrid"></div>
@@ -606,11 +668,14 @@ canvas.phase-canvas{
       <span class="pill info" id="eqSlotBadge">ALL</span>
     </div>
 
-    <!-- v1.6.3+ QUICK SLOT SWITCHER FOR CORRECTION VALUES -->
+    <!-- v1.6.3.7 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
     <div class="eq-slot-bar-wrap">
-      <div class="row" style="justify-content:space-between;">
+      <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#bae6fd;">🎚 슬롯별 보정값 바로 보기</span>
-        <span class="pill" id="eqMeasuredCountPill">측정 0개</span>
+        <div class="row" style="gap:5px;">
+          <button type="button" class="btn sm" id="btnEqAutoQuick" style="padding:3px 8px;font-size:11px;">🔄 자동</button>
+          <span class="pill" id="eqMeasuredCountPill">측정 0개</span>
+        </div>
       </div>
       <div class="eq-slot-grid cols3" id="eqSlotBar"></div>
     </div>
@@ -802,7 +867,7 @@ canvas.phase-canvas{
       </div>
     </div>
 
-    <!-- v1.6.3.6 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
+    <!-- v1.6.3.7 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
     <div class="phase-rx-box" id="phaseRxBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#bae6fd;">🎯 슬롯별 위상 조정 처방 (HELIX PC-Tool 입력값)</strong>
@@ -984,6 +1049,10 @@ canvas.phase-canvas{
     showRefCurve: true,
     presetKey: '2way_active_mycar',
     slotMode: 'single',
+    autoSeqEnabled: false,
+    autoGapSec: 8,
+    autoBeep: true,
+    autoIncludeAll: false,
     activeSlotId: 'ALL',
     customBands: {},
     measurements: {},
@@ -1020,6 +1089,7 @@ canvas.phase-canvas{
   let lastRmsDb = -100, lastPeakDb = -100, peakHoldDb = -100, peakHoldTs = 0;
 
   let isMmmActive = false, mmmCountdownTimer = null, mmmTargetSlotId = null;
+  let isAutoSeqRunning = false, autoSeqQueue = [], autoSeqIdx = 0, isAutoGapWaiting = false;
   let mmmStartTime = 0, mmmDurationSec = 8, mmmFrames = 0;
   let mmmPowerAcc = new Float64Array(30);
   let currentEqResult = null;
@@ -1083,6 +1153,7 @@ canvas.phase-canvas{
         micMode: state.micMode, trimDb: state.trimDb,
         calFileName: state.calFileName, calPoints: state.calPoints, calPolarity: state.calPolarity,
         showRefCurve: state.showRefCurve, presetKey: state.presetKey, slotMode: state.slotMode,
+        autoSeqEnabled: state.autoSeqEnabled, autoGapSec: state.autoGapSec, autoBeep: state.autoBeep, autoIncludeAll: state.autoIncludeAll,
         activeSlotId: state.activeSlotId, customBands: state.customBands,
         measurements: state.measurements, snapshots: state.snapshots,
         targetId: state.targetId, warmthTilt: state.warmthTilt, smoothIdx: state.smoothIdx,
@@ -1119,6 +1190,10 @@ canvas.phase-canvas{
       if(Array.isArray(d.calPoints)) state.calPoints = d.calPoints;
       if(d.calPolarity) state.calPolarity = d.calPolarity;
       if(d.slotMode === 'single' || d.slotMode === 'dual') state.slotMode = d.slotMode;
+      if(typeof d.autoSeqEnabled === 'boolean') state.autoSeqEnabled = d.autoSeqEnabled;
+      if(typeof d.autoGapSec === 'number' && d.autoGapSec >= 2 && d.autoGapSec <= 20) state.autoGapSec = d.autoGapSec;
+      if(typeof d.autoBeep === 'boolean') state.autoBeep = d.autoBeep;
+      if(typeof d.autoIncludeAll === 'boolean') state.autoIncludeAll = d.autoIncludeAll;
       if(d.activeSlotId) state.activeSlotId = d.activeSlotId;
       if(d.customBands && typeof d.customBands === 'object') state.customBands = d.customBands;
       if(d.measurements && typeof d.measurements === 'object') state.measurements = d.measurements;
@@ -1292,7 +1367,7 @@ canvas.phase-canvas{
       return;
     }
     const header = [
-      '* AudioStter RTA v1.6.3.6 Calibration File',
+      '* AudioStter RTA v1.6.3.7 Calibration File',
       '* Source: ' + (state.calFileName || 'Custom'),
       '* Format: Frequency(Hz)  Offset(dB) [Applied as -Cal]'
     ];
@@ -1422,13 +1497,18 @@ canvas.phase-canvas{
   }
 
   async function stopMic(){
-    if(isMmmActive || mmmCountdownTimer){
+    if(isMmmActive || mmmCountdownTimer || isAutoSeqRunning){
       isMmmActive = false;
+      isAutoSeqRunning = false;
+      isAutoGapWaiting = false;
+      autoSeqQueue = [];
+      autoSeqIdx = 0;
       mmmTargetSlotId = null;
       if(mmmCountdownTimer){ clearInterval(mmmCountdownTimer); mmmCountdownTimer = null; }
-      $('btnMmmStart').textContent = '▶ 평균 측정 (MMM)';
+      syncAutoSeqUi();
       $('mmmStatusText').textContent = '중단됨 (마이크 정지)';
       $('mmmProg').style.width = '0%';
+      renderSlotGrid();
     }
     isMicRunning = false; isSimRunning = false;
     if(simTimer){ clearInterval(simTimer); simTimer = null; }
@@ -1647,10 +1727,200 @@ canvas.phase-canvas{
     }
   }
 
+  // --- Auto Sequential Queue & Clean Non-Intrusive Beep Cue ---
+  function getAutoSeqSlotList(){
+    const p = PRESETS[state.presetKey];
+    return p.single.filter(s => state.autoIncludeAll ? true : !s.isAll);
+  }
+
+  function playCueTone(kind){
+    if(!state.autoBeep) return;
+    try{
+      const ctx = ensureAudioCtx();
+      const now = ctx.currentTime;
+      const playTone = (freq, startOff, dur, gainPeak) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + startOff);
+        g.gain.setValueAtTime(0.0001, now + startOff);
+        g.gain.linearRampToValueAtTime(gainPeak, now + startOff + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + startOff + dur);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now + startOff);
+        osc.stop(now + startOff + dur + 0.02);
+      };
+      if(kind === 'done'){
+        // Rising 2-note chime right after slot save (while mic is NOT recording)
+        playTone(660, 0.00, 0.11, 0.12);
+        playTone(880, 0.12, 0.14, 0.12);
+      } else if(kind === 'all_done'){
+        // 3-note finish chord
+        playTone(587, 0.00, 0.10, 0.13);
+        playTone(784, 0.11, 0.10, 0.13);
+        playTone(1046, 0.22, 0.22, 0.14);
+      } else if(kind === 'ready'){
+        // Short cue played 2s before next slot starts (leaves ~1.9s total silence before recording)
+        playTone(988, 0.00, 0.08, 0.11);
+      }
+    }catch(_){}
+  }
+
+  function renderAutoQueueFlow(){
+    const flow = $('autoQueueFlow');
+    if(!flow) return;
+    const list = getAutoSeqSlotList();
+    flow.innerHTML = list.map((s, idx) => {
+      let cls = 'aq-pill';
+      if(isAutoSeqRunning && autoSeqQueue.length){
+        const curId = autoSeqQueue[autoSeqIdx];
+        const qPos = autoSeqQueue.indexOf(s.id);
+        if(s.id === curId) cls += isAutoGapWaiting ? ' wait' : ' cur';
+        else if(qPos >= 0 && qPos < autoSeqIdx) cls += ' done';
+        else if(state.measurements[s.id]) cls += ' done';
+      } else {
+        if(s.id === state.activeSlotId) cls += ' cur';
+        else if(state.measurements[s.id]) cls += ' done';
+      }
+      const sep = idx < list.length - 1 ? '<span class="aq-arr">→</span>' : '';
+      return `<span class="${cls}">${idx+1}.${s.label}</span>${sep}`;
+    }).join('');
+  }
+
+  function syncAutoSeqUi(){
+    const isAuto = state.slotMode === 'single' && state.autoSeqEnabled;
+    $('btnSlotSingle').classList.toggle('active', state.slotMode === 'single' && !state.autoSeqEnabled);
+    $('btnSlotDual').classList.toggle('active', state.slotMode === 'dual');
+    $('btnSlotAuto').classList.toggle('active', isAuto);
+    if($('btnEqAutoQuick')) $('btnEqAutoQuick').classList.toggle('active', isAuto);
+    if($('autoSeqBox')) $('autoSeqBox').classList.toggle('show', isAuto);
+    if($('autoGapSelect')) $('autoGapSelect').value = String(state.autoGapSec);
+    if($('chkAutoBeep')) $('chkAutoBeep').checked = state.autoBeep;
+    if($('chkAutoIncludeAll')) $('chkAutoIncludeAll').checked = state.autoIncludeAll;
+
+    if(isAutoSeqRunning){
+      const curDef = getSlotDefById(autoSeqQueue[autoSeqIdx]) || getActiveSlotDef();
+      setPill('autoSeqStatusPill', isAutoGapWaiting ? `전환 대기 (${autoSeqIdx+1}/${autoSeqQueue.length})` : `측정 중 (${autoSeqIdx+1}/${autoSeqQueue.length})`, isAutoGapWaiting ? 'warn' : 'ok');
+      $('btnMmmStart').textContent = isAutoGapWaiting ? `⏳ ${curDef.label} 대기 중...` : `⏺ ${curDef.label} (${autoSeqIdx+1}/${autoSeqQueue.length})`;
+      $('btnMmmStop').textContent = '■ 중단';
+    } else {
+      setPill('autoSeqStatusPill', '대기 중', 'info');
+      if(!isMmmActive){
+        if(isAuto){
+          const q = getAutoSeqSlotList();
+          const startPos = q.findIndex(s => s.id === state.activeSlotId);
+          const firstLbl = startPos >= 0 ? q[startPos].label : (q[0] ? q[0].label : 'HIGH L');
+          const lastLbl = q.length ? q[q.length - 1].label : 'SUB';
+          $('btnMmmStart').textContent = `▶ 자동 시작 (${firstLbl}→${lastLbl})`;
+        } else {
+          $('btnMmmStart').textContent = '▶ 평균 측정 (MMM)';
+        }
+      }
+      $('btnMmmStop').textContent = '■ 완료';
+    }
+    renderAutoQueueFlow();
+  }
+
+  function abortAutoSeq(reasonMsg){
+    if(mmmCountdownTimer){ clearInterval(mmmCountdownTimer); mmmCountdownTimer = null; }
+    isAutoSeqRunning = false;
+    isAutoGapWaiting = false;
+    isMmmActive = false;
+    applyAnalyserSmoothing();
+    autoSeqQueue = [];
+    autoSeqIdx = 0;
+    mmmTargetSlotId = null;
+    $('mmmProg').style.width = '0%';
+    $('mmmStatusText').textContent = reasonMsg || '자동 연속 측정이 중단되었습니다.';
+    syncAutoSeqUi();
+    renderSlotGrid();
+    showToast(reasonMsg || '자동 연속 측정 중단됨');
+  }
+
+  function runCurrentAutoStep(useGapWait){
+    if(!isAutoSeqRunning || autoSeqIdx >= autoSeqQueue.length){
+      isAutoSeqRunning = false;
+      isAutoGapWaiting = false;
+      autoSeqQueue = [];
+      autoSeqIdx = 0;
+      playCueTone('all_done');
+      syncAutoSeqUi();
+      renderSlotGrid();
+      $('mmmStatusText').textContent = '🎉 자동 연속 측정 전체 완료! (4번 RTA · 5번 보정값 · 6번 위상 갱신됨)';
+      showToast('🎉 HIGH L ~ SUB 전체 자동 측정 완료!');
+      return;
+    }
+
+    const slotId = autoSeqQueue[autoSeqIdx];
+    state.activeSlotId = slotId;
+    mmmTargetSlotId = slotId;
+    const slotDef = getSlotDefById(slotId) || getActiveSlotDef();
+    renderSlotGrid();
+    recomputeAll();
+
+    const beginCapture = () => {
+      if(!isAutoSeqRunning) return;
+      isAutoGapWaiting = false;
+      mmmPowerAcc.fill(0); mmmFrames = 0; mmmStartTime = performance.now();
+      isMmmActive = true;
+      applyAnalyserSmoothing(); // Set analyser smoothingTimeConstant = 0.0 for unbiased power integration
+      $('mmmProg').style.width = '0%';
+      syncAutoSeqUi();
+      renderSlotGrid();
+      requestWakeLock();
+    };
+
+    const waitSec = useGapWait ? Math.max(2, state.autoGapSec || 8) : ($('chkCountdown').checked ? 3 : 0);
+    if(waitSec > 0){
+      isAutoGapWaiting = true;
+      let left = waitSec;
+      syncAutoSeqUi();
+      renderSlotGrid();
+      $('mmmProg').style.width = '0%';
+      $('mmmStatusText').textContent = `⏳ 다음 [${slotDef.label}] 준비 (PC-Tool 채널 전환) — ${left}초 후 자동 시작`;
+      mmmCountdownTimer = setInterval(() => {
+        if(!isAutoSeqRunning){
+          clearInterval(mmmCountdownTimer); mmmCountdownTimer = null; return;
+        }
+        left--;
+        if(left === 2) playCueTone('ready'); // 2s before capture -> clean silence before recording starts
+        if(left > 0){
+          $('mmmStatusText').textContent = `⏳ 다음 [${slotDef.label}] 준비 (PC-Tool 채널 전환) — ${left}초 후 자동 시작`;
+        } else {
+          clearInterval(mmmCountdownTimer); mmmCountdownTimer = null;
+          beginCapture();
+        }
+      }, 1000);
+    } else {
+      beginCapture();
+    }
+  }
+
   function startMmm(){
     if(!isMicRunning && !isSimRunning){ showToast('먼저 마이크(또는 가상 마이크)를 시작하세요.'); return; }
-    if(isMmmActive) return;
+    if(isMmmActive || isAutoSeqRunning) return;
     if(mmmCountdownTimer){ clearInterval(mmmCountdownTimer); mmmCountdownTimer = null; }
+
+    // Auto Sequential Mode (HIGH L -> HIGH R -> MID L -> MID R -> SUB)
+    if(state.slotMode === 'single' && state.autoSeqEnabled){
+      mmmDurationSec = parseFloat($('mmmDuration').value) || 0;
+      if(mmmDurationSec <= 0){
+        mmmDurationSec = 8;
+        $('mmmDuration').value = '8';
+        showToast('자동 연속 측정은 타이머가 필요해 8초로 자동 설정되었습니다.');
+      }
+      const fullList = getAutoSeqSlotList().map(s => s.id);
+      if(fullList.length === 0){ showToast('자동 측정할 슬롯이 없습니다.'); return; }
+      const curPos = fullList.indexOf(state.activeSlotId);
+      autoSeqQueue = curPos >= 0 ? fullList.slice(curPos) : fullList.slice();
+      autoSeqIdx = 0;
+      isAutoSeqRunning = true;
+      isAutoGapWaiting = false;
+      runCurrentAutoStep(false);
+      return;
+    }
+
+    // Single / Dual Manual MMM Mode
     mmmDurationSec = parseFloat($('mmmDuration').value) || 0;
     mmmTargetSlotId = state.activeSlotId; // Lock target slot at measurement start
     const targetDef = getSlotDefById(mmmTargetSlotId) || getActiveSlotDef();
@@ -1674,18 +1944,28 @@ canvas.phase-canvas{
     } else begin();
   }
 
-  function finishMmm(){
+  function finishMmm(userManualStop){
     if(mmmCountdownTimer){ clearInterval(mmmCountdownTimer); mmmCountdownTimer = null; }
+    // If user clicks Stop during Auto Sequence (either during wait gap or active capture), abort auto queue cleanly
+    if(userManualStop && isAutoSeqRunning){
+      abortAutoSeq('⏹ 자동 연속 측정이 사용자에 의해 중단되었습니다.');
+      return;
+    }
     if(!isMmmActive){
       mmmTargetSlotId = null;
       return;
     }
     isMmmActive = false;
     applyAnalyserSmoothing(); // Restore display smoothing after MMM
-    $('btnMmmStart').textContent = '▶ 평균 측정 (MMM)';
     const saveSlotId = mmmTargetSlotId || state.activeSlotId;
     mmmTargetSlotId = null;
-    if(mmmFrames < 3){ $('mmmStatusText').textContent = '취소됨 (프레임 부족)'; $('mmmProg').style.width = '0%'; return; }
+    if(mmmFrames < 3){
+      if(isAutoSeqRunning){ abortAutoSeq('자동 측정 중단됨 (프레임 부족)'); return; }
+      syncAutoSeqUi();
+      $('mmmStatusText').textContent = '취소됨 (프레임 부족)';
+      $('mmmProg').style.width = '0%';
+      return;
+    }
     const avg = new Array(30);
     for(let i = 0; i < 30; i++){
       const p = mmmPowerAcc[i] / mmmFrames;
@@ -1696,6 +1976,22 @@ canvas.phase-canvas{
     $('mmmStatusText').textContent = `✅ [${savedDef.label}] 완료 (${mmmFrames}프레임 · 원본 파워 저장)`;
     $('mmmProg').style.width = '100%';
     renderSlotGrid(); recomputeAll(); saveState();
+
+    // Advance automatically to next slot if Auto Sequential mode is running!
+    if(isAutoSeqRunning){
+      autoSeqIdx++;
+      if(autoSeqIdx < autoSeqQueue.length){
+        const nextDef = getSlotDefById(autoSeqQueue[autoSeqIdx]);
+        playCueTone('done');
+        showToast(`✅ ${savedDef.label} 완료 → ${state.autoGapSec}초 후 ${nextDef ? nextDef.label : '다음 슬롯'} 자동 측정`);
+        runCurrentAutoStep(true);
+      } else {
+        runCurrentAutoStep(false); // Triggers final completion chime & summary
+      }
+      return;
+    }
+
+    syncAutoSeqUi();
     showToast(savedDef.label + ' MMM 측정 저장 완료');
   }
 
@@ -2411,10 +2707,21 @@ canvas.phase-canvas{
     grid.className = 'slot-grid ' + (state.slotMode === 'single' ? p.cols : 'cols2');
     const active = getActiveSlotDef();
 
+    const isAuto = state.slotMode === 'single' && state.autoSeqEnabled;
+    const autoList = isAuto ? getAutoSeqSlotList().map(x => x.id) : [];
     grid.innerHTML = list.map(s => {
       const hasData = !!state.measurements[s.id];
-      const cls = ['slot-btn', s.id === active.id ? 'active' : '', hasData ? 'has-data' : '', s.isAll ? 'is-all' : ''].join(' ');
-      return `<button type="button" class="${cls}" data-slot="${s.id}"><span class="sn">${s.label}</span><span class="sr">${s.range}</span></button>`;
+      const autoPos = autoList.indexOf(s.id);
+      const isCurAuto = isAutoSeqRunning && autoSeqQueue[autoSeqIdx] === s.id;
+      const cls = [
+        'slot-btn',
+        s.id === active.id ? 'active' : '',
+        hasData ? 'has-data' : '',
+        s.isAll ? 'is-all' : '',
+        isCurAuto ? (isAutoGapWaiting ? 'is-auto-waiting' : 'is-auto-measuring') : ''
+      ].join(' ');
+      const stepBadge = (isAuto && autoPos >= 0) ? `<span class="slot-step-badge">${autoPos + 1}</span>` : '';
+      return `<button type="button" class="${cls}" data-slot="${s.id}">${stepBadge}<span class="sn">${s.label}</span><span class="sr">${s.range}</span></button>`;
     }).join('');
 
     const band = getSlotBand(active.id);
@@ -2422,7 +2729,10 @@ canvas.phase-canvas{
     $('inputLpf').value = band.lpf;
     $('activeSlotPill').textContent = active.label;
     $('eqSlotBadge').textContent = active.label;
-    $('slotHint').textContent = active.isAll
+    if(isAuto && !active.isAll){
+      const qNames = getAutoSeqSlotList().map(x => x.label).join(' → ');
+      $('slotHint').textContent = `🔄 자동 연속 모드 (${qNames}) · 현재 선택: ${active.label} (${band.hpf}Hz ~ ${band.lpf}Hz)`;
+    } else $('slotHint').textContent = active.isAll
       ? `ALL(전채널) 슬롯: 1단계 채널 Output Level(SUB ${p.subsonicHz}~${p.xoSub}Hz / HIGH ${fmtFreq(p.xoTw)}Hz~) + 2단계 핵심 PEQ를 분리 산출합니다.`
       : (state.slotMode === 'dual'
           ? `${active.label} 듀얼 합산 슬롯: ${fmtFreq(active.xoHz)}Hz ±1/3옥타브 위상 합산·상쇄 자동 판정`
@@ -2541,7 +2851,7 @@ canvas.phase-canvas{
     }
     const tObj = TARGETS.find(t => t.id === state.targetId) || TARGETS[0];
     const lines = [
-      `[AudioStter RTA v1.6.3.6 — 전체 슬롯 통합 보정 리포트]`,
+      `[AudioStter RTA v1.6.3.7 — 전체 슬롯 통합 보정 리포트]`,
       `프리셋: ${p.name} | 측정 슬롯: ${measuredDefs.length}개`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `가드: 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치보호(${state.punchGuard?'ON':'OFF'})`
@@ -3533,7 +3843,7 @@ canvas.phase-canvas{
     const p = PRESETS[state.presetKey];
     const tObj = TARGETS.find(t => t.id === state.targetId) || TARGETS[0];
     const lines = [
-      `[AudioStter RTA v1.6.3.6 — 위상 영향 종합 점검 리포트]`,
+      `[AudioStter RTA v1.6.3.7 — 위상 영향 종합 점검 리포트]`,
       `프리셋: ${p.name} | 타겟: ${tObj.name} | EQ모드: ${audit.srcMode === 'fine' ? '30밴드 FineEQ' : '스마트 PEQ'}`,
       `종합 판정: ${audit.overallText} (안전 ${audit.okCount} · 주의 ${audit.warnCount} · 위험 ${audit.errCount})`,
       `최대 L-R EQ 위상차: ${audit.globalMaxLrDeg !== null ? audit.globalMaxLrDeg.toFixed(1) + '° @ ' + fmtFreq(audit.globalMaxLrFreq) + 'Hz' : 'N/A'}`,
@@ -3574,6 +3884,7 @@ canvas.phase-canvas{
     renderLrMatching();
     drawRtaCanvas();
     renderPhaseAuditSection();
+    renderAutoQueueFlow();
   }
 
   function copyReport(){
@@ -3583,7 +3894,7 @@ canvas.phase-canvas{
     if(!res){ showToast('복사할 측정 데이터가 없습니다.'); return; }
 
     const lines = [
-      `[AudioStter RTA — HELIX Verified v1.6.3.6 리포트]`,
+      `[AudioStter RTA — HELIX Verified v1.6.3.7 리포트]`,
       `프리셋: ${PRESETS[state.presetKey].name} | 슬롯: ${slotDef.label}`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `가드: 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치보호(${state.punchGuard?'ON':'OFF'})`,
@@ -3721,22 +4032,46 @@ canvas.phase-canvas{
 
     // Section 3
     $('presetSelect').addEventListener('change', (e) => {
+      if(isAutoSeqRunning) abortAutoSeq('프리셋 변경으로 자동 측정 중단됨');
       state.presetKey = e.target.value;
       const list = state.slotMode === 'single' ? PRESETS[state.presetKey].single : PRESETS[state.presetKey].dual;
-      state.activeSlotId = list[list.length - 1].id;
-      renderSlotGrid(); recomputeAll(); saveState();
+      state.activeSlotId = (state.slotMode === 'single' && state.autoSeqEnabled) ? list[0].id : list[list.length - 1].id;
+      syncAutoSeqUi(); renderSlotGrid(); recomputeAll(); saveState();
     });
     $('btnSlotSingle').addEventListener('click', () => {
-      state.slotMode = 'single'; $('btnSlotSingle').classList.add('active'); $('btnSlotDual').classList.remove('active');
-      renderSlotGrid(); recomputeAll(); saveState();
+      if(isAutoSeqRunning) abortAutoSeq('단일 모드로 전환되어 자동 측정 중단됨');
+      state.slotMode = 'single'; state.autoSeqEnabled = false;
+      syncAutoSeqUi(); renderSlotGrid(); recomputeAll(); saveState();
     });
     $('btnSlotDual').addEventListener('click', () => {
-      state.slotMode = 'dual'; $('btnSlotDual').classList.add('active'); $('btnSlotSingle').classList.remove('active');
-      renderSlotGrid(); recomputeAll(); saveState();
+      if(isAutoSeqRunning) abortAutoSeq('듀얼 모드로 전환되어 자동 측정 중단됨');
+      state.slotMode = 'dual'; state.autoSeqEnabled = false;
+      syncAutoSeqUi(); renderSlotGrid(); recomputeAll(); saveState();
+    });
+    $('btnSlotAuto').addEventListener('click', () => {
+      state.slotMode = 'single';
+      state.autoSeqEnabled = true;
+      const q = getAutoSeqSlotList();
+      if(q.length && !isAutoSeqRunning) state.activeSlotId = q[0].id;
+      syncAutoSeqUi(); renderSlotGrid(); recomputeAll(); saveState();
+      showToast(`🔄 자동 연속 모드 (${q.map(s=>s.label).join(' → ')})`);
+    });
+    $('autoGapSelect').addEventListener('change', (e) => {
+      state.autoGapSec = parseInt(e.target.value, 10) || 8;
+      saveState();
+    });
+    $('chkAutoBeep').addEventListener('change', (e) => {
+      state.autoBeep = e.target.checked;
+      saveState();
+    });
+    $('chkAutoIncludeAll').addEventListener('change', (e) => {
+      state.autoIncludeAll = e.target.checked;
+      syncAutoSeqUi(); renderSlotGrid(); saveState();
     });
     $('slotGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-slot]'); if(!btn) return;
-      state.activeSlotId = btn.dataset.slot; renderSlotGrid(); recomputeAll(); saveState();
+      if(isAutoSeqRunning){ showToast('자동 연속 측정 진행 중에는 슬롯을 변경할 수 없습니다. 먼저 중단하세요.'); return; }
+      state.activeSlotId = btn.dataset.slot; syncAutoSeqUi(); renderSlotGrid(); recomputeAll(); saveState();
     });
     $('btnApplyBand').addEventListener('click', () => {
       const hpf = Math.max(20, Math.min(20000, parseFloat($('inputHpf').value) || 30));
@@ -3745,7 +4080,7 @@ canvas.phase-canvas{
       renderSlotGrid(); recomputeAll(); saveState(); showToast(`유효 대역 ${hpf}Hz ~ ${lpf}Hz 적용`);
     });
     $('btnMmmStart').addEventListener('click', () => safeRun('MMM 시작', startMmm));
-    $('btnMmmStop').addEventListener('click', () => safeRun('MMM 완료', finishMmm));
+    $('btnMmmStop').addEventListener('click', () => safeRun('MMM 완료/중단', () => finishMmm(true)));
     $('btnSaveBefore').addEventListener('click', () => {
       const cur = state.measurements[state.activeSlotId];
       if(!cur){ showToast('먼저 현재 슬롯을 측정하세요.'); return; }
@@ -3910,11 +4245,20 @@ canvas.phase-canvas{
       $('allSlotsWrap').style.display = state.eqTab === 'allslots' ? 'block' : 'none';
     }
 
+    $('btnEqAutoQuick').addEventListener('click', () => {
+      state.slotMode = 'single';
+      state.autoSeqEnabled = true;
+      const q = getAutoSeqSlotList();
+      if(q.length && !isAutoSeqRunning) state.activeSlotId = q[0].id;
+      syncAutoSeqUi(); renderSlotGrid(); recomputeAll(); saveState();
+      $('sec3').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast(`🔄 자동 연속 모드 (${q.map(s=>s.label).join(' → ')}) — ▶ 버튼을 눌러 시작하세요`);
+    });
     $('eqSlotBar').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-eq-slot]'); if(!btn) return;
       state.activeSlotId = btn.dataset.eqSlot;
       if(state.eqTab === 'allslots'){ state.eqTab = 'peq'; syncEqTabUi(); }
-      renderSlotGrid(); recomputeAll(); saveState();
+      syncAutoSeqUi(); renderSlotGrid(); recomputeAll(); saveState();
     });
 
     [['btnTabPeq','peq'],['btnTabFine','fine'],['btnTabAllSlots','allslots']].forEach(([id, tab]) => {
@@ -3996,8 +4340,7 @@ canvas.phase-canvas{
     $('trimVal').textContent = state.trimDb + ' dB';
     $('chkShowRef').checked = state.showRefCurve;
     $('presetSelect').value = state.presetKey;
-    $('btnSlotSingle').classList.toggle('active', state.slotMode === 'single');
-    $('btnSlotDual').classList.toggle('active', state.slotMode === 'dual');
+    syncAutoSeqUi();
     $('btnRtaSmooth').textContent = SMOOTH_MODES[state.smoothIdx].label;
     $('btnYLock').textContent = state.yLock ? 'Y축: 고정' : 'Y축: 자동';
     $('btnYLock').classList.toggle('active', state.yLock);
@@ -4009,6 +4352,12 @@ canvas.phase-canvas{
     $('limBoost').value = state.limits.maxBoost;
     $('limCut').value = state.limits.maxCut;
     $('limDip').value = state.limits.dipGuard;
+    const isPunchPre = state.limits.maxBoost === 2.5 && state.limits.maxCut === -6 && state.maxPeqCount === 6 && state.cabinGuard && state.punchGuard;
+    const isSafePre  = state.limits.maxBoost === 0   && state.limits.maxCut === -6 && state.maxPeqCount === 4 && state.cabinGuard && state.punchGuard;
+    const isFullPre  = state.limits.maxBoost === 4   && state.limits.maxCut === -10 && state.maxPeqCount === 8 && !state.cabinGuard && !state.punchGuard;
+    $('btnLimPunch').classList.toggle('active', isPunchPre);
+    $('btnLimSafe').classList.toggle('active', isSafePre);
+    $('btnLimFull').classList.toggle('active', isFullPre);
     $('btnTabPeq').classList.toggle('active', state.eqTab === 'peq');
     $('btnTabFine').classList.toggle('active', state.eqTab === 'fine');
     $('btnTabAllSlots').classList.toggle('active', state.eqTab === 'allslots');
