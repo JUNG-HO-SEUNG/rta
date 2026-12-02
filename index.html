@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>AudioStter RTA — HELIX Cabin-Tuned v1.6.3+</title>
+<title>AudioStter RTA — HELIX Multi-Graph v1.6.3+</title>
 <style>
 :root{
   --bg:#0b0f17;
@@ -265,6 +265,22 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
   border-radius:7px;padding:5px 8px;margin-bottom:6px;
 }
 
+
+.graph-all-panel{
+  background:var(--sub2);border:1px solid #2a3d5c;border-radius:11px;padding:8px 9px;margin:8px 0 4px;display:none;
+}
+.graph-all-panel.show{display:block;}
+.graph-chip-grid{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.g-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;
+  font-size:11px;font-weight:700;cursor:pointer;border:1px solid #334155;
+  background:#111a2c;color:var(--text);font-family:inherit;transition:opacity 0.15s,border-color 0.15s;
+}
+.g-chip .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.g-chip.is-cur{border-color:#38bdf8;box-shadow:0 0 0 1px rgba(56,189,248,0.4);}
+.g-chip.is-off{opacity:0.35;text-decoration:line-through;}
+.g-chip.no-data{opacity:0.25;cursor:default;}
+
 .toast{
   position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
   background:#0f172a;border:1px solid var(--cyan);color:#e0f2fe;
@@ -285,7 +301,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     <div>
       <div class="brand-title">AudioStter RTA</div>
       <div class="brand-sub">
-        <span class="badge">HELIX Cabin-Tuned v1.6.3+</span>
+        <span class="badge">HELIX Multi-Graph v1.6.3+</span>
         <span class="badge badge-save" id="saveBadge">💾 자동저장 대기</span>
       </div>
     </div>
@@ -478,6 +494,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     <div class="card-head">
       <div class="card-title"><span class="num-dot">4</span> 실시간 1/3옥타브 RTA &amp; 타겟</div>
       <div class="row" style="gap:5px;">
+        <button class="btn sm" id="btnGraphAllSlots">전체슬롯: OFF</button>
         <button class="btn sm" id="btnRtaSmooth">스무딩: 보통</button>
         <button class="btn sm" id="btnYLock">Y축: 자동</button>
         <button class="btn sm" id="btnYScale">±18dB</button>
@@ -486,7 +503,24 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
 
     <canvas class="rta-canvas" id="rtaCanvas"></canvas>
 
-    <div class="legend">
+    <div class="graph-all-panel" id="graphAllPanel">
+      <div class="row" style="justify-content:space-between;gap:6px;">
+        <div class="row" style="gap:5px;">
+          <button class="btn sm active" id="btnGraphSrcMeas" style="padding:4px 8px;font-size:11px;">📈 실측값 전체</button>
+          <button class="btn sm" id="btnGraphSrcPred" style="padding:4px 8px;font-size:11px;">✨ 보정 예측 전체</button>
+        </div>
+        <div class="row" style="gap:6px;">
+          <label class="chk-inline" style="font-size:11px;">
+            <input type="checkbox" id="chkGraphAllTarget" checked> 타겟선
+          </label>
+          <button class="btn sm" id="btnGraphShowAll" style="padding:3px 7px;font-size:10px;">모두켜기</button>
+        </div>
+      </div>
+      <div class="graph-chip-grid" id="graphSlotChips"></div>
+      <div class="hint" style="margin-top:5px;">채널 칩을 탭하면 그래프에서 개별 숨김/표시할 수 있습니다. (색상: HELIX PC-Tool 채널 색상 기준)</div>
+    </div>
+
+    <div class="legend" id="singleLegend">
       <span class="leg-item"><span class="leg-sw" style="background:#38bdf8;"></span>실시간</span>
       <span class="leg-item"><span class="leg-sw" style="background:#22c55e;"></span>저장 평균(MMM)</span>
       <span class="leg-item"><span class="leg-sw" style="background:#a855f7;"></span>타겟 커브</span>
@@ -845,6 +879,10 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     yScaleWide: false,
     yLock: false,
     yLockedCenter: -30,
+    graphAllSlots: false,
+    graphAllSource: 'meas', // 'meas' | 'pred'
+    graphAllShowTarget: true,
+    graphHiddenSlots: {},
     eqTab: 'peq',
     cabinGuard: true,
     punchGuard: true,
@@ -933,6 +971,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
         measurements: state.measurements, snapshots: state.snapshots,
         targetId: state.targetId, warmthTilt: state.warmthTilt, smoothIdx: state.smoothIdx,
         yScaleWide: state.yScaleWide, yLock: state.yLock, yLockedCenter: state.yLockedCenter,
+        graphAllSlots: state.graphAllSlots, graphAllSource: state.graphAllSource, graphAllShowTarget: state.graphAllShowTarget, graphHiddenSlots: state.graphHiddenSlots,
         eqTab: state.eqTab, cabinGuard: state.cabinGuard, punchGuard: state.punchGuard, useStage1: state.useStage1,
         maxPeqCount: state.maxPeqCount, limits: state.limits, checkedRows: state.checkedRows
       };
@@ -979,6 +1018,10 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
         if(typeof d.smoothIdx === 'number' && SMOOTH_MODES[d.smoothIdx]) state.smoothIdx = d.smoothIdx;
         if(typeof d.yLock === 'boolean') state.yLock = d.yLock;
         if(typeof d.yLockedCenter === 'number') state.yLockedCenter = d.yLockedCenter;
+        if(typeof d.graphAllSlots === 'boolean') state.graphAllSlots = d.graphAllSlots;
+        if(d.graphAllSource === 'meas' || d.graphAllSource === 'pred') state.graphAllSource = d.graphAllSource;
+        if(typeof d.graphAllShowTarget === 'boolean') state.graphAllShowTarget = d.graphAllShowTarget;
+        if(d.graphHiddenSlots && typeof d.graphHiddenSlots === 'object') state.graphHiddenSlots = d.graphHiddenSlots;
         if(d.eqTab === 'fine' || d.eqTab === 'peq' || d.eqTab === 'allslots') state.eqTab = d.eqTab;
         if(typeof d.cabinGuard === 'boolean') state.cabinGuard = d.cabinGuard;
         if(typeof d.punchGuard === 'boolean') state.punchGuard = d.punchGuard;
@@ -1898,6 +1941,77 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     }
   }
 
+  // --- HELIX PC-Tool Channel Color Map & Multi-Slot Graph Cache ---
+  const SLOT_COLORS = {
+    'TW_L': '#ef4444',   // Ch A: Red (Front L High)
+    'TW_R': '#3b82f6',   // Ch B: Blue (Front R High)
+    'MID_L': '#22c55e',  // Ch C: Green (Front L Mid)
+    'MID_R': '#facc15',  // Ch D: Yellow (Front R Mid)
+    'SUB': '#e2e8f0',    // Ch E: White/Silver (Subwoofer)
+    'WF_L': '#06b6d4',   // Cyan
+    'WF_R': '#f97316',   // Orange
+    'FR_L': '#22c55e',   // Green
+    'FR_R': '#facc15',   // Yellow
+    'ALL': '#c084fc'     // Purple/Magenta (Full System)
+  };
+  const DUAL_PALETTE = ['#f472b6', '#2dd4bf', '#fb923c', '#60a5fa', '#a3e635', '#fb7185'];
+  let allSlotsGraphCache = []; // [{ id, label, color, isAll, meas, pred, levelOffset }]
+
+  function getSlotColor(slotId, idxFallback){
+    if(SLOT_COLORS[slotId]) return SLOT_COLORS[slotId];
+    return DUAL_PALETTE[(idxFallback || 0) % DUAL_PALETTE.length];
+  }
+
+  function rebuildAllSlotsGraphCache(){
+    const p = PRESETS[state.presetKey];
+    const singleDefs = p.single;
+    const dualDefs = p.dual.filter(s => !!state.measurements[s.id]);
+    const list = singleDefs.concat(dualDefs);
+    allSlotsGraphCache = list.map((s, idx) => {
+      const raw = state.measurements[s.id];
+      if(!raw) return { id: s.id, label: s.label, color: getSlotColor(s.id, idx), isAll: !!s.isAll, hasData: false };
+      const meas = applyCalToBands(raw);
+      const solved = solveEqForSlot(s.id);
+      const pred = solved ? (state.eqTab === 'fine' ? solved.finePred : solved.peqPred) : meas;
+      return {
+        id: s.id, label: s.label, color: getSlotColor(s.id, idx), isAll: !!s.isAll, hasData: true,
+        meas, pred, levelOffset: solved ? solved.levelOffset : null
+      };
+    });
+  }
+
+  function renderGraphAllPanel(){
+    const panel = $('graphAllPanel');
+    const singleLeg = $('singleLegend');
+    const btn = $('btnGraphAllSlots');
+    if(!panel || !btn) return;
+
+    btn.textContent = state.graphAllSlots ? '전체슬롯: ON' : '전체슬롯: OFF';
+    btn.classList.toggle('active', state.graphAllSlots);
+    panel.classList.toggle('show', state.graphAllSlots);
+    if(singleLeg) singleLeg.style.display = state.graphAllSlots ? 'none' : 'flex';
+
+    $('btnGraphSrcMeas').classList.toggle('active', state.graphAllSource === 'meas');
+    $('btnGraphSrcPred').classList.toggle('active', state.graphAllSource === 'pred');
+    $('chkGraphAllTarget').checked = state.graphAllShowTarget;
+
+    const chips = $('graphSlotChips');
+    if(!chips) return;
+    const activeId = getActiveSlotDef().id;
+    chips.innerHTML = allSlotsGraphCache.map(item => {
+      const isHidden = !!state.graphHiddenSlots[item.id];
+      const cls = [
+        'g-chip',
+        item.id === activeId ? 'is-cur' : '',
+        !item.hasData ? 'no-data' : (isHidden ? 'is-off' : '')
+      ].join(' ');
+      const suffix = item.hasData ? '' : ' (미측정)';
+      return `<button type="button" class="${cls}" data-gchip="${item.id}" ${item.hasData ? '' : 'disabled'}>
+        <span class="dot" style="background:${item.color};"></span>${item.label}${suffix}
+      </button>`;
+    }).join('');
+  }
+
   // --- RTA Canvas ---
   function drawRtaCanvas(){
     const canvas = $('rtaCanvas');
@@ -1915,9 +2029,19 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     const slotDef = getActiveSlotDef();
     const band = getSlotBand(slotDef.id);
     const halfSpan = state.yScaleWide ? 30 : 18;
+    const isMulti = state.graphAllSlots;
 
     if(state.yLock){
       smoothCenterDb = state.yLockedCenter;
+    } else if(isMulti){
+      const visItems = allSlotsGraphCache.filter(it => it.hasData && !state.graphHiddenSlots[it.id]);
+      const allItem = visItems.find(it => it.isAll);
+      if(allItem && isFinite(allItem.levelOffset)){
+        smoothCenterDb = allItem.levelOffset;
+      } else if(visItems.length > 0){
+        const offs = visItems.map(it => it.levelOffset).filter(v => isFinite(v)).sort((a,b) => a - b);
+        if(offs.length) smoothCenterDb = offs[Math.floor(offs.length / 2)];
+      }
     } else if(currentEqResult){
       smoothCenterDb = currentEqResult.levelOffset;
     } else if(isMicRunning || isSimRunning){
@@ -1930,13 +2054,15 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     const xOfIdx = (i) => padL + (i / 29) * pw;
     const yOfDb = (db) => padT + (1 - (db - yMin) / (yMax - yMin)) * ph;
 
-    // Inactive & brickwall band shading
-    ctx.fillStyle = 'rgba(15,23,42,0.72)';
-    for(let i = 0; i < 30; i++){
-      if(HELIX_30[i] < band.hpf * 0.94 || HELIX_30[i] > band.lpf * 1.06){
-        const x0 = i === 0 ? padL : (xOfIdx(i-1) + xOfIdx(i)) / 2;
-        const x1 = i === 29 ? padL + pw : (xOfIdx(i) + xOfIdx(i+1)) / 2;
-        ctx.fillRect(x0, padT, x1 - x0, ph);
+    // Inactive band shading (skip in Multi-Slot mode so full 25Hz~20kHz spectrum stays bright)
+    if(!isMulti){
+      ctx.fillStyle = 'rgba(15,23,42,0.72)';
+      for(let i = 0; i < 30; i++){
+        if(HELIX_30[i] < band.hpf * 0.94 || HELIX_30[i] > band.lpf * 1.06){
+          const x0 = i === 0 ? padL : (xOfIdx(i-1) + xOfIdx(i)) / 2;
+          const x1 = i === 29 ? padL + pw : (xOfIdx(i) + xOfIdx(i+1)) / 2;
+          ctx.fillRect(x0, padT, x1 - x0, ph);
+        }
       }
     }
     // Brickwall air-band hint (>=16kHz)
@@ -1948,7 +2074,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       ctx.fillRect(xOfIdx(4), padT, xOfIdx(8) - xOfIdx(4), ph);
     }
 
-    if(state.slotMode === 'dual' && slotDef.xoHz){
+    if(!isMulti && state.slotMode === 'dual' && slotDef.xoHz){
       const fLo = slotDef.xoHz / Math.pow(2, 1/3), fHi = slotDef.xoHz * Math.pow(2, 1/3);
       let iLo = 0, iHi = 29;
       for(let i = 0; i < 30; i++) if(HELIX_30[i] <= fLo) iLo = i;
@@ -1987,31 +2113,62 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       ctx.stroke(); ctx.restore();
     }
 
-    // AudioTool Reference (on ALL) OR Opposite Channel L/R Comparison Overlay (on L/R slots)
-    const oppId = getOppositeSlotId(slotDef.id);
-    if(state.showRefCurve && slotDef.isAll){
-      const refAnchor = currentEqResult ? currentEqResult.meas[16] : centerDb;
-      drawCurve(AUDIOTOOL_REF_REL_1K.map(v => v + refAnchor), 'rgba(244,114,182,0.55)', 1.5, [2, 3]);
-    } else if(state.showRefCurve && oppId && state.measurements[oppId]){
-      drawCurve(applyCalToBands(state.measurements[oppId]), 'rgba(244,114,182,0.72)', 1.6, [4, 3]);
-    }
-
-    const snap = state.snapshots[slotDef.id];
-    if(snap && snap.before) drawCurve(applyCalToBands(snap.before), '#fb923c', 1.6, [5, 4]);
-    if(snap && snap.after)  drawCurve(applyCalToBands(snap.after),  '#60a5fa', 1.8, null);
-
-    if(currentEqResult){
-      const activePred = state.eqTab === 'fine' ? currentEqResult.finePred : currentEqResult.peqPred;
-      drawCurve(currentEqResult.targetShifted, '#a855f7', 1.8, [6, 4]);
-      drawCurve(activePred,                    '#facc15', 2.0, [3, 3]);
-      drawCurve(currentEqResult.meas,          '#22c55e', 2.4, null);
+    if(isMulti){
+      // MULTI-SLOT OVERLAY MODE (HELIX PC-Tool Style)
+      if(state.graphAllShowTarget){
+        drawCurve(getEffectiveTargetVals().map(v => v + centerDb), 'rgba(168,85,247,0.75)', 1.6, [6, 4]);
+      }
+      const visItems = allSlotsGraphCache.filter(it => it.hasData && !state.graphHiddenSlots[it.id]);
+      if(visItems.length === 0){
+        ctx.fillStyle = '#64748b'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('표시할 슬롯 데이터가 없습니다 (3번 측정 또는 ⚡ 실측 로드)', padL + pw / 2, padT + ph / 2);
+      } else {
+        // Draw non-active slots first, then active slot on top so it's clearly highlighted
+        const ordered = visItems.filter(it => it.id !== slotDef.id).concat(visItems.filter(it => it.id === slotDef.id));
+        ordered.forEach(it => {
+          const arr = state.graphAllSource === 'pred' ? it.pred : it.meas;
+          const isCur = it.id === slotDef.id;
+          const lw = isCur ? 2.8 : (it.isAll ? 2.2 : 1.8);
+          const dash = it.isAll ? [5, 3] : null;
+          drawCurve(arr, it.color, lw, dash);
+        });
+      }
+      if(isMicRunning || isSimRunning){
+        const calDisp = applyCalToBands(displayLiveDb).map(v => v + state.trimDb);
+        drawCurve(calDisp, 'rgba(56,189,248,0.65)', 1.4, [2, 2]);
+      }
+      // Small mode badge inside top-left of graph
+      ctx.fillStyle = 'rgba(15,23,42,0.82)';
+      ctx.fillRect(padL + 6, padT + 4, 152, 18);
+      ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(`전체슬롯 (${state.graphAllSource === 'pred' ? '보정 예측' : '실측'}) · ${visItems.length}ch`, padL + 11, padT + 16);
     } else {
-      drawCurve(getEffectiveTargetVals().map(v => v + centerDb), '#a855f7', 1.5, [6, 4]);
-    }
+      // SINGLE-SLOT DETAIL MODE
+      const oppId = getOppositeSlotId(slotDef.id);
+      if(state.showRefCurve && slotDef.isAll){
+        const refAnchor = currentEqResult ? currentEqResult.meas[16] : centerDb;
+        drawCurve(AUDIOTOOL_REF_REL_1K.map(v => v + refAnchor), 'rgba(244,114,182,0.55)', 1.5, [2, 3]);
+      } else if(state.showRefCurve && oppId && state.measurements[oppId]){
+        drawCurve(applyCalToBands(state.measurements[oppId]), 'rgba(244,114,182,0.72)', 1.6, [4, 3]);
+      }
 
-    if(isMicRunning || isSimRunning){
-      const calDisp = applyCalToBands(displayLiveDb).map(v => v + state.trimDb);
-      drawCurve(calDisp, 'rgba(56,189,248,0.9)', 1.8, null);
+      const snap = state.snapshots[slotDef.id];
+      if(snap && snap.before) drawCurve(applyCalToBands(snap.before), '#fb923c', 1.6, [5, 4]);
+      if(snap && snap.after)  drawCurve(applyCalToBands(snap.after),  '#60a5fa', 1.8, null);
+
+      if(currentEqResult){
+        const activePred = state.eqTab === 'fine' ? currentEqResult.finePred : currentEqResult.peqPred;
+        drawCurve(currentEqResult.targetShifted, '#a855f7', 1.8, [6, 4]);
+        drawCurve(activePred,                    '#facc15', 2.0, [3, 3]);
+        drawCurve(currentEqResult.meas,          '#22c55e', 2.4, null);
+      } else {
+        drawCurve(getEffectiveTargetVals().map(v => v + centerDb), '#a855f7', 1.5, [6, 4]);
+      }
+
+      if(isMicRunning || isSimRunning){
+        const calDisp = applyCalToBands(displayLiveDb).map(v => v + state.trimDb);
+        drawCurve(calDisp, 'rgba(56,189,248,0.9)', 1.8, null);
+      }
     }
   }
 
@@ -2370,6 +2527,8 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
   function recomputeAll(){
     const slotDef = getActiveSlotDef();
     currentEqResult = solveEqForSlot(slotDef.id);
+    rebuildAllSlotsGraphCache();
+    renderGraphAllPanel();
     renderEqSlotBar();
     evaluateDualPhase(slotDef);
     renderEqTables();
@@ -2597,12 +2756,44 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       if(!confirm('저장된 모든 측정값과 캘리브레이션, 체크 내역을 초기화할까요?')) return;
       localStorage.removeItem(STORAGE_KEY);
       state.measurements = {}; state.snapshots = {}; state.customBands = {};
-      state.checkedRows = {}; state.calFileName = ''; state.calPoints = [];
+      state.checkedRows = {}; state.graphHiddenSlots = {}; state.calFileName = ''; state.calPoints = [];
       recomputeCalBands(); syncUiFromState(); recomputeAll();
       showToast('전체 데이터가 초기화되었습니다.');
     });
 
     // Section 4
+    $('btnGraphAllSlots').addEventListener('click', () => {
+      state.graphAllSlots = !state.graphAllSlots;
+      renderGraphAllPanel();
+      drawRtaCanvas();
+      saveState();
+      showToast(state.graphAllSlots ? '📈 전체 슬롯 동시 그래프 ON' : '단일 슬롯 상세 그래프 모드');
+    });
+    $('btnGraphSrcMeas').addEventListener('click', () => {
+      state.graphAllSource = 'meas';
+      renderGraphAllPanel(); drawRtaCanvas(); saveState();
+    });
+    $('btnGraphSrcPred').addEventListener('click', () => {
+      state.graphAllSource = 'pred';
+      renderGraphAllPanel(); drawRtaCanvas(); saveState();
+    });
+    $('chkGraphAllTarget').addEventListener('change', (e) => {
+      state.graphAllShowTarget = e.target.checked;
+      drawRtaCanvas(); saveState();
+    });
+    $('btnGraphShowAll').addEventListener('click', () => {
+      state.graphHiddenSlots = {};
+      renderGraphAllPanel(); drawRtaCanvas(); saveState();
+      showToast('모든 측정 슬롯 그래프 표시');
+    });
+    $('graphSlotChips').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-gchip]');
+      if(!btn || btn.disabled) return;
+      const id = btn.dataset.gchip;
+      state.graphHiddenSlots[id] = !state.graphHiddenSlots[id];
+      renderGraphAllPanel(); drawRtaCanvas(); saveState();
+    });
+
     $('btnRtaSmooth').addEventListener('click', () => {
       state.smoothIdx = (state.smoothIdx + 1) % SMOOTH_MODES.length;
       $('btnRtaSmooth').textContent = SMOOTH_MODES[state.smoothIdx].label;
