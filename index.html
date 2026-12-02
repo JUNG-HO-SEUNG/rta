@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>AudioStter RTA — HELIX Punch+Vocal v1.6.2</title>
+<title>AudioStter RTA — HELIX Cabin-Tuned v1.6.3</title>
 <style>
 :root{
   --bg:#0b0f17;
@@ -218,6 +218,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
 .tag-lim{background:#3f1221;color:#fda4af;border:1px solid #be123c;}
 .tag-punch{background:#0f2922;color:#86efac;border:1px solid #15803d;}
 .tag-guard{background:#1e293b;color:#94a3b8;border:1px solid #475569;}
+.tag-sym{background:#3b2606;color:#fde68a;border:1px solid #d97706;}
 
 .stat-grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;}
 @media(min-width:440px){.stat-grid4{grid-template-columns:repeat(4,1fr);}}
@@ -252,7 +253,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     <div>
       <div class="brand-title">AudioStter RTA</div>
       <div class="brand-sub">
-        <span class="badge">HELIX Punch+Vocal v1.6.2</span>
+        <span class="badge">HELIX Cabin-Tuned v1.6.3</span>
         <span class="badge badge-save" id="saveBadge">💾 자동저장 대기</span>
       </div>
     </div>
@@ -455,7 +456,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       <span class="leg-item"><span class="leg-sw" style="background:#22c55e;"></span>저장 평균(MMM)</span>
       <span class="leg-item"><span class="leg-sw" style="background:#a855f7;"></span>타겟 커브</span>
       <span class="leg-item"><span class="leg-sw" style="background:#facc15;"></span>2단계 보정 예측</span>
-      <span class="leg-item"><span class="leg-sw" style="background:#f472b6;"></span>AudioTool 실측 기준</span>
+      <span class="leg-item"><span class="leg-sw" style="background:#f472b6;"></span>기준/반대채널(L↔R)</span>
       <span class="leg-item"><span class="leg-sw" style="background:#fb923c;"></span>Before</span>
     </div>
 
@@ -488,7 +489,10 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     <div class="subbox">
       <div class="row" style="justify-content:space-between;margin-bottom:8px;">
         <span style="font-size:12px;font-weight:800;">실측 기반 보호 가드 설정</span>
-        <div class="row" style="gap:10px;">
+        <div class="row" style="gap:8px;">
+          <label class="chk-inline" style="font-weight:700;color:#fde68a;font-size:11px;">
+            <input type="checkbox" id="chkCabinGuard" checked> 🚗 차량 대칭 가드
+          </label>
           <label class="chk-inline" style="font-weight:700;color:#86efac;font-size:11px;">
             <input type="checkbox" id="chkPunchGuard" checked> 🥊 펀치 보호
           </label>
@@ -528,8 +532,9 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       </div>
 
       <div class="hint" style="margin-top:0;">
-        • <strong>자동 제외 가드:</strong> <code>&lt;30Hz</code> 서브소닉 · <code>&ge;12.5kHz</code> 초고역 롤오프/16kHz 브릭월 부스트 차단 · <code>SBIR</code> 단일 반사 딥 보호.<br>
-        • <strong>펀치 보호:</strong> <code>63~160Hz</code> 최대 <code>-2.5dB</code>, <code>200~315Hz</code> 최대 <code>-3.0dB</code> 제한 + 인접 대역 핑퐁(부스트/컷 충돌) 금지.
+        • <strong>🚗 차량 대칭 가드:</strong> 운전석(<code>L</code>) 도어 부밍 과컷 제한(<code>-4.0dB</code>), 조수석(<code>R</code>) 콘솔 회절 <code>160~500Hz</code> 헛부스트 차단(<code>0dB</code>) 및 <code>1~2kHz</code> 반사 노치 완화(<code>-3.5dB</code>), 트위터 <code>4kHz+</code> 피크 부스트 억제(<code>+0.5dB</code>).<br>
+        • <strong>좌우 편차 제한:</strong> <code>&lt;160Hz</code> <code>≤1.5dB</code> · 미드 <code>≤4.0dB</code> · 트위터 <code>≤3.0dB</code> + 반대극성(컷↔부스트) 충돌 자동 차단.<br>
+        • <strong>펀치·제외 가드:</strong> <code>&lt;30Hz</code>/<code>&ge;12.5kHz</code>/<code>SBIR</code> 보호 · <code>63~160Hz</code> 최대 <code>-2.5dB</code>, <code>200~315Hz</code> 최대 <code>-3.0dB</code>.
       </div>
     </div>
 
@@ -610,7 +615,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     </div>
 
     <div class="subbox" style="margin-top:10px;" id="lrMatchBox">
-      <div style="font-size:12px;font-weight:800;margin-bottom:4px;">⚖️ L / R 레벨 매칭 비교 (HELIX Output Level)</div>
+      <div style="font-size:12px;font-weight:800;margin-bottom:4px;">⚖️ L / R 레벨 매칭 &amp; 좌우 EQ 대칭 편차 진단</div>
       <div class="diag-box" id="lrMatchText">좌/우 페어(예: MID L &amp; MID R, HIGH L &amp; HIGH R)를 동일 볼륨으로 측정하면 레벨 편차를 자동 계산합니다.</div>
     </div>
 
@@ -627,8 +632,8 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
 (function(){
   'use strict';
 
-  const STORAGE_KEY = 'audiostter_rta_helix_v162';
-  const LEGACY_KEYS = ['audiostter_rta_helix_v161', 'audiostter_rta_helix_v16', 'audiostter_rta_helix_v15', 'audiostter_rta_helix_v14'];
+  const STORAGE_KEY = 'audiostter_rta_helix_v163';
+  const LEGACY_KEYS = ['audiostter_rta_helix_v162', 'audiostter_rta_helix_v161', 'audiostter_rta_helix_v16', 'audiostter_rta_helix_v15', 'audiostter_rta_helix_v14'];
   const HELIX_30 = [
     25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200,
     250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000,
@@ -791,6 +796,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     yLock: false,
     yLockedCenter: -30,
     eqTab: 'peq',
+    cabinGuard: true,
     punchGuard: true,
     useStage1: true,
     maxPeqCount: 6,
@@ -877,7 +883,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
         measurements: state.measurements, snapshots: state.snapshots,
         targetId: state.targetId, warmthTilt: state.warmthTilt, smoothIdx: state.smoothIdx,
         yScaleWide: state.yScaleWide, yLock: state.yLock, yLockedCenter: state.yLockedCenter,
-        eqTab: state.eqTab, punchGuard: state.punchGuard, useStage1: state.useStage1,
+        eqTab: state.eqTab, cabinGuard: state.cabinGuard, punchGuard: state.punchGuard, useStage1: state.useStage1,
         maxPeqCount: state.maxPeqCount, limits: state.limits, checkedRows: state.checkedRows
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -924,6 +930,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
         if(typeof d.yLock === 'boolean') state.yLock = d.yLock;
         if(typeof d.yLockedCenter === 'number') state.yLockedCenter = d.yLockedCenter;
         if(d.eqTab === 'fine' || d.eqTab === 'peq') state.eqTab = d.eqTab;
+        if(typeof d.cabinGuard === 'boolean') state.cabinGuard = d.cabinGuard;
         if(typeof d.punchGuard === 'boolean') state.punchGuard = d.punchGuard;
         if(typeof d.useStage1 === 'boolean') state.useStage1 = d.useStage1;
         if(typeof d.maxPeqCount === 'number') state.maxPeqCount = d.maxPeqCount;
@@ -1075,7 +1082,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       return;
     }
     const header = [
-      '* AudioStter RTA v1.6.2 Calibration File',
+      '* AudioStter RTA v1.6.3 Calibration File',
       '* Source: ' + (state.calFileName || 'Custom'),
       '* Format: Frequency(Hz)  Offset(dB) [Applied as -Cal]'
     ];
@@ -1497,12 +1504,26 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     });
   }
 
-  function solveEqForSlot(slotId){
+  function getOppositeSlotId(slotId){
+    const pairs = PRESETS[state.presetKey].lrPairs || [];
+    for(let i = 0; i < pairs.length; i++){
+      if(pairs[i][0] === slotId) return pairs[i][1];
+      if(pairs[i][1] === slotId) return pairs[i][0];
+    }
+    return null;
+  }
+
+  function getSlotDefById(slotId){
+    const p = PRESETS[state.presetKey];
+    return p.single.concat(p.dual).find(s => s.id === slotId) || null;
+  }
+
+  function solveEqInternal(slotId, oppEqCurve){
     const raw = state.measurements[slotId];
     if(!raw) return null;
     const meas = applyCalToBands(raw);
     const preset = PRESETS[state.presetKey];
-    const slotDef = getActiveSlotDef();
+    const slotDef = getSlotDefById(slotId) || getActiveSlotDef();
     const band = getSlotBand(slotId);
     const target = getEffectiveTargetVals();
 
@@ -1512,7 +1533,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     }
     if(activeIdx.length === 0) return null;
 
-    // 1. Anchor Alignment (65th percentile over 250Hz~4kHz so vocal dips don't drag target down)
+    // 1. Anchor Alignment (65th percentile over passband core so cabin dips don't drag target down)
     let alignIdx = activeIdx.filter(i => HELIX_30[i] >= 250 && HELIX_30[i] <= 4000);
     if(alignIdx.length < 4) alignIdx = activeIdx.slice();
     const diffs = alignIdx.map(i => meas[i] - target[i]).sort((a,b) => a - b);
@@ -1559,13 +1580,18 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       }
     }
 
-    // 4. SBIR & Dip Guard + Punch Guard + Air-Band No-Boost (>=12.5kHz)
+    // 4. SBIR & Dip Guard + Punch Guard + Vehicle Cabin Asymmetry & L/R Symmetry Guard
     const { maxBoost, maxCut, deadband, dipGuard } = state.limits;
     const initErrAfterLvl = targetShifted.map((t, i) => t - workMeas[i]);
     const dipFlag = new Array(30).fill(false);
     const bandMinCut = new Array(30).fill(maxCut);
     const bandMaxBoost = new Array(30).fill(maxBoost);
     const punchProtected = new Array(30).fill(false);
+    const cabinConstrained = new Array(30).fill(false);
+
+    const isLeftMid  = (slotId === 'MID_L' || slotId === 'WF_L' || slotId === 'FR_L');
+    const isRightMid = (slotId === 'MID_R' || slotId === 'WF_R' || slotId === 'FR_R');
+    const isTweeter  = (slotId === 'TW_L'  || slotId === 'TW_R');
 
     for(let i = 0; i < 30; i++){
       const f = HELIX_30[i];
@@ -1574,6 +1600,50 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
         if(f >= 63 && f <= 160){ bandMinCut[i] = Math.max(maxCut, -2.5); punchProtected[i] = true; }
         else if(f >= 200 && f <= 315){ bandMinCut[i] = Math.max(maxCut, -3.0); punchProtected[i] = true; }
       }
+
+      // Vehicle Cabin Asymmetric Acoustic Guard (LHD Car Cabin Physics)
+      if(state.cabinGuard){
+        if(isLeftMid){
+          // Driver door near-field boundary: prevent -7dB over-cut & block boost in 160~400Hz boom zone
+          if(f >= 160 && f <= 400){
+            bandMinCut[i] = Math.max(bandMinCut[i], -4.0);
+            bandMaxBoost[i] = Math.min(bandMaxBoost[i], 0.0);
+            cabinConstrained[i] = true;
+          }
+        } else if(isRightMid){
+          // Passenger door console diffraction: NEVER boost 160~500Hz diffraction shadow; tame 1~2kHz dash reflection gently
+          if(f >= 160 && f <= 500){
+            bandMaxBoost[i] = 0.0;
+            cabinConstrained[i] = true;
+          }
+          if(f >= 800 && f <= 2000){
+            bandMinCut[i] = Math.max(bandMinCut[i], -3.5);
+            cabinConstrained[i] = true;
+          }
+        } else if(isTweeter){
+          // A-pillar / dash tweeter: prevent sharp 8kHz spike boost while allowing clean cut
+          if(f >= 4000){
+            bandMaxBoost[i] = Math.min(bandMaxBoost[i], 0.5);
+            cabinConstrained[i] = true;
+          }
+        }
+
+        // Cross-channel L/R Symmetry Guard (limits divergence & prevents opposite-polarity boost/cut fight)
+        if(oppEqCurve && isFinite(oppEqCurve[i])){
+          const oppG = oppEqCurve[i];
+          const maxDiv = f < 160 ? 1.5 : (f >= 3500 ? 3.0 : 4.0);
+          bandMinCut[i] = Math.max(bandMinCut[i], oppG - maxDiv);
+          bandMaxBoost[i] = Math.min(bandMaxBoost[i], oppG + maxDiv);
+          if(oppG <= -1.25) bandMaxBoost[i] = Math.min(bandMaxBoost[i], 0.0);
+          else if(oppG >= 1.25) bandMinCut[i] = Math.max(bandMinCut[i], 0.0);
+          if(bandMinCut[i] > bandMaxBoost[i]){
+            const midB = 0.5 * (bandMinCut[i] + bandMaxBoost[i]);
+            bandMinCut[i] = midB; bandMaxBoost[i] = midB;
+          }
+          cabinConstrained[i] = true;
+        }
+      }
+
       if(activeIdx.includes(i)){
         if(guardFlags[i]){ dipFlag[i] = true; continue; }
         const lE = i > 0 ? initErrAfterLvl[i-1] : initErrAfterLvl[i];
@@ -1626,7 +1696,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
         const idx = activeIdx[k];
         if(dipFlag[idx] || guardFlags[idx] || usedIdx.has(idx)) continue;
         if(Math.abs(curErr[idx]) < 1.25) continue;
-        if(peqFilters.some(flt => Math.abs(idx - flt.idx) <= 1)) continue; // Anti ping-pong spacing
+        if(peqFilters.some(flt => Math.abs(idx - flt.idx) <= 1)) continue;
 
         const sign = curErr[idx] > 0 ? 1 : -1;
         const f0 = HELIX_30[idx];
@@ -1648,7 +1718,11 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
           const score = calcWeightedRmse(newErr) + (q >= 3.5 ? 0.03 : 0);
           if(score < bestScore){
             bestScore = score;
-            bestCand = { idx, freq: f0, q, gain: gQ, punchCapped: punchProtected[idx] && gOpt < bandMinCut[idx] - 0.25 };
+            bestCand = {
+              idx, freq: f0, q, gain: gQ,
+              punchCapped: punchProtected[idx] && gOpt < bandMinCut[idx] - 0.25,
+              symCapped: cabinConstrained[idx] && (gOpt < bandMinCut[idx] - 0.25 || gOpt > bandMaxBoost[idx] + 0.25)
+            };
           }
         }
       }
@@ -1682,12 +1756,13 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     }
     peqFilters.sort((a,b) => a.freq - b.freq);
 
+    const peqEqCurve = peqPred.map((v, i) => v - workMeas[i]);
     const rmseAfterPeq = calcWeightedRmse(targetShifted.map((t, i) => t - peqPred[i]));
     let peqEDiff = 0, peqCnt = 0;
     activeIdx.forEach(i => { if(!guardFlags[i]){ peqEDiff += (peqPred[i] - workMeas[i]); peqCnt++; } });
     const peqMakeupDb = peqCnt ? Math.round((-(peqEDiff / peqCnt)) * 4) / 4 : 0;
 
-    // 6. Secondary 30-Band FineEQ (on level-balanced curve with all guards active)
+    // 6. Secondary 30-Band FineEQ (with all guards + cabin symmetry active)
     const fineGains = new Array(30).fill(0);
     const limFlag = new Array(30).fill(false);
     const resWork = initErrAfterLvl.slice();
@@ -1722,10 +1797,21 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
 
     return {
       slotId, meas, workMeas, targetShifted, activeIdx, dipFlag, limFlag, guardFlags, guardCount, punchProtected,
-      levelOffset, applyStage1, chLevels, rmseRaw, rmseAfterLvl,
-      peqFilters, peqPred, rmseAfterPeq, peqMakeupDb,
+      cabinConstrained, levelOffset, applyStage1, chLevels, rmseRaw, rmseAfterLvl,
+      peqFilters, peqPred, peqEqCurve, rmseAfterPeq, peqMakeupDb,
       fineGains, finePred, rmseAfterFine
     };
+  }
+
+  function solveEqForSlot(slotId){
+    if(!state.measurements[slotId]) return null;
+    const oppId = getOppositeSlotId(slotId);
+    if(state.cabinGuard && oppId && state.measurements[oppId]){
+      // Base pass on opposite channel (using cabin side rules), then constrain current slot for L/R symmetry
+      const oppBase = solveEqInternal(oppId, null);
+      return solveEqInternal(slotId, oppBase ? oppBase.peqEqCurve : null);
+    }
+    return solveEqInternal(slotId, null);
   }
 
   // --- Dual XO Phase Evaluation ---
@@ -1851,10 +1937,13 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       ctx.stroke(); ctx.restore();
     }
 
-    // AudioTool Real-Car Reference Overlay (aligned at 1kHz to current measurement/center)
+    // AudioTool Reference (on ALL) OR Opposite Channel L/R Comparison Overlay (on L/R slots)
+    const oppId = getOppositeSlotId(slotDef.id);
     if(state.showRefCurve && slotDef.isAll){
       const refAnchor = currentEqResult ? currentEqResult.meas[16] : centerDb;
       drawCurve(AUDIOTOOL_REF_REL_1K.map(v => v + refAnchor), 'rgba(244,114,182,0.55)', 1.5, [2, 3]);
+    } else if(state.showRefCurve && oppId && state.measurements[oppId]){
+      drawCurve(applyCalToBands(state.measurements[oppId]), 'rgba(244,114,182,0.72)', 1.6, [4, 3]);
     }
 
     const snap = state.snapshots[slotDef.id];
@@ -1991,6 +2080,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
         const ct = getChannelTagForFreq(p.freq);
         let tags = slotDef.isAll ? `<span class="tag ${ct.cls}">${ct.text}</span>` : '';
         if(p.punchCapped) tags += '<span class="tag tag-punch">펀치</span>';
+        if(p.symCapped) tags += '<span class="tag tag-sym">대칭보호</span>';
         return `<tr class="eq-row ${isChk ? 'checked' : ''}" data-chk="${key}">
           <td><strong>PEQ ${idx+1}</strong>${tags}</td>
           <td><strong>${fmtFreq(p.freq)} Hz</strong></td>
@@ -2050,16 +2140,30 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
         if(cnt > 0){
           const diff = (sL / cnt) - (sR / cnt);
           const absD = Math.abs(diff);
+          const trimStep = Math.round(absD * 4) / 4;
           const action = absD < 0.3
-            ? '✅ 균형 양호'
-            : (diff > 0 ? `→ L 출력 ${(-absD).toFixed(1)} dB 감소 권장` : `→ R 출력 ${(-absD).toFixed(1)} dB 감소 권장`);
-          lines.push(`${title}: L-R = ${diff >= 0 ? '+' : ''}${diff.toFixed(2)} dB  ${action}`);
+            ? '✅ 출력 균형 양호'
+            : (diff > 0 ? `→ L Output ${(-trimStep).toFixed(2)} dB 권장` : `→ R Output ${(-trimStep).toFixed(2)} dB 권장`);
+          lines.push(`[${title}] 레벨 L-R = ${diff >= 0 ? '+' : ''}${diff.toFixed(2)} dB ${action}`);
+
+          // Calculate max L/R EQ curve divergence within active passband
+          const resL = solveEqForSlot(idL);
+          const resR = solveEqForSlot(idR);
+          if(resL && resR){
+            let maxDiv = 0, maxF = 0, gAtL = 0, gAtR = 0;
+            resL.activeIdx.forEach(i => {
+              const d = Math.abs(resL.peqEqCurve[i] - resR.peqEqCurve[i]);
+              if(d > maxDiv){ maxDiv = d; maxF = HELIX_30[i]; gAtL = resL.peqEqCurve[i]; gAtR = resR.peqEqCurve[i]; }
+            });
+            const symStatus = maxDiv <= 4.2 ? '✅ 대칭 양호' : '⚠️ 편차 과다 (차량 대칭 가드 ON 권장)';
+            lines.push(`   └ 좌우 EQ 최대 편차: ${maxDiv.toFixed(2)} dB @ ${fmtFreq(maxF)}Hz (L ${gAtL>=0?'+':''}${gAtL.toFixed(1)} / R ${gAtR>=0?'+':''}${gAtR.toFixed(1)}) ${symStatus}`);
+          }
         }
       }
     });
     $('lrMatchText').textContent = lines.length
       ? lines.join('\n')
-      : '좌/우 페어(예: MID L & MID R, HIGH L & HIGH R)를 동일 볼륨으로 측정하면 레벨 편차를 자동 계산합니다.';
+      : '좌/우 페어(예: MID L & MID R, HIGH L & HIGH R)를 동일 볼륨으로 측정하면 출력 레벨 및 좌우 EQ 편차를 자동 진단합니다.';
   }
 
   function updateCalUi(){
@@ -2094,9 +2198,10 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     if(!res){ showToast('복사할 측정 데이터가 없습니다.'); return; }
 
     const lines = [
-      `[AudioStter RTA — HELIX Punch+Vocal v1.6.2 리포트]`,
+      `[AudioStter RTA — HELIX Cabin-Tuned v1.6.3 리포트]`,
       `프리셋: ${PRESETS[state.presetKey].name} | 슬롯: ${slotDef.label}`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
+      `가드: 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치보호(${state.punchGuard?'ON':'OFF'})`,
       `오차 개선: 원본 ${res.rmseRaw.toFixed(2)} dB → 레벨후 ${res.rmseAfterLvl.toFixed(2)} dB → PEQ후 ${res.rmseAfterPeq.toFixed(2)} dB`
     ];
     if(res.applyStage1){
@@ -2149,11 +2254,21 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       if(f > lpf) out -= 24 * Math.log2(f / lpf);
       return out;
     });
-    state.measurements['SUB']   = makeBand(30, 65, 0);
-    state.measurements['MID_L'] = makeBand(65, 3500, 0.3);
-    state.measurements['MID_R'] = makeBand(65, 3500, -0.3);
-    state.measurements['TW_L']  = makeBand(3500, 20000, 0.2);
-    state.measurements['TW_R']  = makeBand(3500, 20000, -0.2);
+    // Model realistic LHD car cabin asymmetry (driver door boom vs passenger console dip & dash peak)
+    const makeCabinBand = (hpf, lpf, delta, peakF, peakDb, dipF, dipDb) => baseAll.map((v, i) => {
+      const f = HELIX_30[i];
+      let out = v + delta;
+      if(peakDb) out += peakDb * Math.exp(-Math.pow((Math.log10(f) - Math.log10(peakF)) / 0.12, 2));
+      if(dipDb)  out += dipDb  * Math.exp(-Math.pow((Math.log10(f) - Math.log10(dipF))  / 0.13, 2));
+      if(f < hpf) out -= 24 * Math.log2(hpf / f);
+      if(f > lpf) out -= 24 * Math.log2(f / lpf);
+      return out;
+    });
+    state.measurements['SUB']   = makeCabinBand(30, 65, 0, 50, 0, 100, 0);
+    state.measurements['MID_L'] = makeCabinBand(65, 3500, 0.9, 250, 3.2, 630, -1.2);
+    state.measurements['MID_R'] = makeCabinBand(65, 3500, -0.4, 1250, 3.8, 250, -3.8);
+    state.measurements['TW_L']  = makeCabinBand(3500, 20000, 0.4, 8000, 1.8, 4000, -1.8);
+    state.measurements['TW_R']  = makeCabinBand(3500, 20000, -0.3, 8000, 0.4, 4000, 0.0);
 
     syncUiFromState();
     recomputeAll();
@@ -2257,7 +2372,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `audiostter_rta_v162_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.href = url; a.download = `audiostter_rta_v163_backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('튜닝 세션 JSON 백업 완료');
     });
@@ -2312,18 +2427,19 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     });
 
     // Section 5
-    function applyLimitPreset(boost, cut, dead, dip, punchOn, stage1On, maxPeq, activeBtnId){
+    function applyLimitPreset(boost, cut, dead, dip, cabinOn, punchOn, stage1On, maxPeq, activeBtnId){
       state.limits = { maxBoost: boost, maxCut: cut, deadband: dead, dipGuard: dip };
-      state.punchGuard = punchOn; state.useStage1 = stage1On; state.maxPeqCount = maxPeq;
+      state.cabinGuard = cabinOn; state.punchGuard = punchOn; state.useStage1 = stage1On; state.maxPeqCount = maxPeq;
       $('limBoost').value = boost; $('limCut').value = cut; $('limDip').value = dip;
-      $('chkPunchGuard').checked = punchOn; $('chkStage1').checked = stage1On; $('selMaxPeq').value = String(maxPeq);
+      $('chkCabinGuard').checked = cabinOn; $('chkPunchGuard').checked = punchOn; $('chkStage1').checked = stage1On; $('selMaxPeq').value = String(maxPeq);
       ['btnLimPunch','btnLimSafe','btnLimFull'].forEach(id => $(id).classList.toggle('active', id === activeBtnId));
       recomputeAll(); saveState();
     }
-    $('btnLimPunch').addEventListener('click', () => applyLimitPreset(2.5, -6.0, 1.25, 5.0, true,  true, 6, 'btnLimPunch'));
-    $('btnLimSafe').addEventListener('click',  () => applyLimitPreset(0.0, -6.0, 1.25, 5.0, true,  true, 4, 'btnLimSafe'));
-    $('btnLimFull').addEventListener('click',  () => applyLimitPreset(4.0, -10.0, 0.75, 6.0, false, true, 8, 'btnLimFull'));
+    $('btnLimPunch').addEventListener('click', () => applyLimitPreset(2.5, -6.0, 1.25, 5.0, true,  true,  true, 6, 'btnLimPunch'));
+    $('btnLimSafe').addEventListener('click',  () => applyLimitPreset(0.0, -6.0, 1.25, 5.0, true,  true,  true, 4, 'btnLimSafe'));
+    $('btnLimFull').addEventListener('click',  () => applyLimitPreset(4.0, -10.0, 0.75, 6.0, false, false, true, 8, 'btnLimFull'));
 
+    $('chkCabinGuard').addEventListener('change', (e) => { state.cabinGuard = e.target.checked; recomputeAll(); saveState(); });
     $('chkPunchGuard').addEventListener('change', (e) => { state.punchGuard = e.target.checked; recomputeAll(); saveState(); });
     $('chkStage1').addEventListener('change', (e) => { state.useStage1 = e.target.checked; recomputeAll(); saveState(); });
     $('selMaxPeq').addEventListener('change', (e) => { state.maxPeqCount = parseInt(e.target.value, 10) || 6; recomputeAll(); saveState(); });
@@ -2385,6 +2501,7 @@ table.eq-table tr.eq-row.checked td.chk-cell{text-decoration:none;color:#4ade80;
     $('btnYLock').textContent = state.yLock ? 'Y축: 고정' : 'Y축: 자동';
     $('btnYLock').classList.toggle('active', state.yLock);
     $('btnYScale').textContent = state.yScaleWide ? '±30dB' : '±18dB';
+    $('chkCabinGuard').checked = state.cabinGuard;
     $('chkPunchGuard').checked = state.punchGuard;
     $('chkStage1').checked = state.useStage1;
     $('selMaxPeq').value = String(state.maxPeqCount);

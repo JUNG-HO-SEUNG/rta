@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX Punch+Vocal v1.6.2",
+  "name": "AudioStter RTA — HELIX Cabin-Tuned v1.6.3",
   "short_name": "AudioStter",
-  "description": "Heavy Tight Punchy Bass & Clear Vocal Target Curve + HELIX DSP 2-Stage Analyzer (v1.6.2)",
+  "description": "Car Cabin Asymmetry & L/R Symmetry Guard + T13 Heavy Punch & Clear Vocal HELIX DSP Analyzer (v1.6.3)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
