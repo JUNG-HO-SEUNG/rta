@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX Phase Audit v1.6.3.4",
+  "name": "AudioStter RTA — HELIX Phase Rx v1.6.3.6",
   "short_name": "AudioStter",
-  "description": "Comprehensive Phase Impact Audit (Biquad Phase/GD + Acoustic Summation), Multi-Slot RTA & HELIX DSP Analyzer (v1.6.3.4)",
+  "description": "Automatic Per-Slot Phase Prescription (Polarity / ±ms / Phase Shift / EQ), Phase Audit & HELIX DSP Analyzer (v1.6.3.6)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
