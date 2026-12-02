@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX Deviation Opt v1.6.4",
+  "name": "AudioStter RTA — HELIX Cabin-Tuned v1.6.3+",
   "short_name": "AudioStter",
-  "description": "Per-Speaker Measured Value Viewer & Multi-Channel Deviation-Based Optimizer for HELIX DSP (v1.6.4)",
+  "description": "Per-Slot Correction Viewer, Clear All Slots & Car Cabin Symmetry Guard for HELIX DSP (v1.6.3+)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
