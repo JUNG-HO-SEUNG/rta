@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX Auto-Seq v1.6.3.7",
+  "name": "AudioStter RTA — HELIX Precision v1.6.3.8",
   "short_name": "AudioStter",
-  "description": "Auto Sequential Multi-Slot Measurement (HIGH L to SUB), Phase Prescription & HELIX DSP Analyzer (v1.6.3.7)",
+  "description": "LR24 Acoustic Target, Unified Multi-Channel Output Level, MMM Quality Gate & 1/12-Oct 1Hz Precision PEQ (v1.6.3.8)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
