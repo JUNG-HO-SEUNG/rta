@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX SQ Pro v1.6.3.10",
+  "name": "AudioStter RTA — HELIX LM+Shelf v1.7",
   "short_name": "AudioStter",
-  "description": "Unified Stage1/2 Anchor, -12dB Output Level Range, SQ High-End Tonal Audit & HELIX DSP Analyzer (v1.6.3.10)",
+  "description": "Pure JS Levenberg-Marquardt Joint Nonlinear Peak + Low/High-Shelf PEQ Engine, LR24 Target & Phase Audit (v1.7)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

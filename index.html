@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>AudioStter RTA — HELIX SQ Pro v1.6.3.10</title>
+<title>AudioStter RTA — HELIX LM+Shelf v1.7</title>
 <style>
 :root{
   --bg:#0b0f17;
@@ -370,6 +370,9 @@ canvas.phase-canvas{
 .s1-card.is-cur{border-color:#38bdf8;background:rgba(12,42,66,0.85);box-shadow:0 0 0 1px rgba(56,189,248,0.4);}
 .tag-hr{background:#172554;color:#93c5fd;border:1px solid #2563eb;}
 .tag-lvl{background:#3b0764;color:#e9d5ff;border:1px solid #9333ea;}
+.tag-lm{background:#083344;color:#67e8f9;border:1px solid #06b6d4;}
+.tag-ls{background:#1e1b4b;color:#a5b4fc;border:1px solid #6366f1;}
+.tag-hs{background:#422006;color:#fcd34d;border:1px solid #f59e0b;}
 .stage1-box.is-eq-absorb{
   background:linear-gradient(135deg,#1d1233,#101d30);
   border-color:#a855f7;
@@ -422,7 +425,7 @@ canvas.phase-canvas{
     <div>
       <div class="brand-title">AudioStter RTA</div>
       <div class="brand-sub">
-        <span class="badge">HELIX SQ Pro v1.6.3.10</span>
+        <span class="badge">HELIX LM+Shelf v1.7</span>
         <span class="badge badge-save" id="saveBadge">💾 자동저장 대기</span>
       </div>
     </div>
@@ -551,7 +554,7 @@ canvas.phase-canvas{
       <button class="btn sm" id="btnSlotAuto">🔄 자동 (연속)</button>
     </div>
 
-    <!-- v1.6.3.10 AUTO SEQUENTIAL MEASUREMENT PANEL -->
+    <!-- v1.7 AUTO SEQUENTIAL MEASUREMENT PANEL -->
     <div class="auto-seq-box" id="autoSeqBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#86efac;">🔄 자동 연속 측정 (HIGH L → SUB 순차)</span>
@@ -718,7 +721,7 @@ canvas.phase-canvas{
       <span class="pill info" id="eqSlotBadge">ALL</span>
     </div>
 
-    <!-- v1.6.3.10 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
+    <!-- v1.7 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
     <div class="eq-slot-bar-wrap">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#bae6fd;">🎚 슬롯별 보정값 바로 보기</span>
@@ -736,6 +739,12 @@ canvas.phase-canvas{
         <div class="row" style="gap:7px;">
           <label class="chk-inline" style="font-weight:700;color:#c4b5fd;font-size:11px;">
             <input type="checkbox" id="chkLr24Target" checked> 📐 LR24 음향 타겟
+          </label>
+          <label class="chk-inline" style="font-weight:700;color:#67e8f9;font-size:11px;">
+            <input type="checkbox" id="chkLmOpt" checked> ⚡ LM 비선형 최적화
+          </label>
+          <label class="chk-inline" style="font-weight:700;color:#a5b4fc;font-size:11px;">
+            <input type="checkbox" id="chkShelfMode" checked> 🎚 Shelf 필터
           </label>
           <label class="chk-inline" style="font-weight:700;color:#93c5fd;font-size:11px;">
             <input type="checkbox" id="chkHrPeq" checked> 🎯 1Hz 정밀 PEQ
@@ -782,7 +791,7 @@ canvas.phase-canvas{
       </div>
 
       <div class="hint" style="margin-top:0;">
-        • <strong>📐 LR24 음향 타겟 &amp; 🎯 1Hz 정밀 PEQ:</strong> 개별 슬롯의 크로스오버 자연 감쇄(<code>-6dB @ XO</code>)를 타겟에 반영해 경계 헛부스트를 차단하고, <code>25~500Hz</code>는 1/12옥타브 고해상도 <code>1Hz</code> 단위로 Freq·Q·Gain을 동시 정밀 최적화합니다.<br>
+        • <strong>⚡ LM 비선형 + 🎚 Low/High-Shelf 연동:</strong> Greedy 초기값 위에 Levenberg-Marquardt로 <code>Peak · Low-Shelf · High-Shelf</code>의 <code>Freq·Q·Gain</code>을 동시 최적화합니다. 광대역 레벨·기울기는 부드러운 <code>Shelf (Q 0.5~1.0)</code>로 처리해 필터 소모와 위상 회전을 최소화합니다.<br>
         • <strong>🎚 1단계 통합 레벨(-12~+4dB) ON/OFF:</strong> 1·2단계가 <strong>동일 패스밴드 기준선</strong>을 공유해 단차 없이 정렬됩니다. <strong>ON</strong>이면 Output Level(고감도 트위터 최대 <code>-12dB</code> 지원)을 먼저 산출하고, <strong>OFF</strong>이면 EQ(광대역 <code>Q0.7~</code>)가 자동 흡수합니다.<br>
         • <strong>🚗 대칭·펀치 가드:</strong> <code>L</code> 도어 과컷(<code>-4dB</code>) · <code>R</code> 콘솔 회절 부스트(<code>0dB</code>) · <code>&lt;160Hz ≤1.5dB</code> 좌우 제한 · <code>63~160Hz -2.5dB</code> 보호.
       </div>
@@ -826,7 +835,7 @@ canvas.phase-canvas{
     </div>
 
     <div class="hint" style="margin-bottom:6px;margin-top:0;">
-      💡 PC-Tool에 <strong>Freq / Gain / Q</strong> 입력 후 행을 탭하면 <strong>✓ 완료 체크</strong>됩니다.
+      💡 PC-Tool에 필터 타입(<strong>Peak / Low-Shelf / High-Shelf</strong>)과 <strong>Freq / Gain / Q</strong> 입력 후 행을 탭하면 <strong>✓ 완료 체크</strong>됩니다.
     </div>
 
     <div class="eq-table-wrap" id="smartPeqWrap">
@@ -869,7 +878,7 @@ canvas.phase-canvas{
       <div style="text-align:center;padding:18px;color:var(--muted);border:1px solid var(--border);border-radius:10px;background:#0a101b;">측정된 슬롯이 없습니다.</div>
     </div>
 
-    <!-- v1.6.3.10 SQ HIGH-END TUNING GUIDE & TONAL BALANCE AUDIT -->
+    <!-- v1.7 SQ HIGH-END TUNING GUIDE & TONAL BALANCE AUDIT -->
     <div class="sq-guide-box" id="sqGuideBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#fde68a;">🎼 SQ 하이엔드 전용 튜닝 가이드 &amp; 음색 진단</strong>
@@ -938,7 +947,7 @@ canvas.phase-canvas{
       </div>
     </div>
 
-    <!-- v1.6.3.10 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
+    <!-- v1.7 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
     <div class="phase-rx-box" id="phaseRxBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#bae6fd;">🎯 슬롯별 위상 조정 처방 (HELIX PC-Tool 입력값)</strong>
@@ -1155,6 +1164,8 @@ canvas.phase-canvas{
     phaseAuditSrc: 'peq', // 'peq' | 'fine'
     mmmQualityGate: true,
     lr24Target: true,
+    lmOptMode: true,
+    shelfMode: true,
     hrPeqMode: true,
     cabinGuard: true,
     punchGuard: true,
@@ -1251,7 +1262,7 @@ canvas.phase-canvas{
         targetId: state.targetId, warmthTilt: state.warmthTilt, smoothIdx: state.smoothIdx,
         yScaleWide: state.yScaleWide, yLock: state.yLock, yLockedCenter: state.yLockedCenter,
         graphAllSlots: state.graphAllSlots, graphAllSource: state.graphAllSource, graphAllShowTarget: state.graphAllShowTarget, graphHiddenSlots: state.graphHiddenSlots,
-        eqTab: state.eqTab, phaseAuditSrc: state.phaseAuditSrc, mmmQualityGate: state.mmmQualityGate, lr24Target: state.lr24Target, hrPeqMode: state.hrPeqMode, cabinGuard: state.cabinGuard, punchGuard: state.punchGuard, useStage1: state.useStage1,
+        eqTab: state.eqTab, phaseAuditSrc: state.phaseAuditSrc, mmmQualityGate: state.mmmQualityGate, lr24Target: state.lr24Target, lmOptMode: state.lmOptMode, shelfMode: state.shelfMode, hrPeqMode: state.hrPeqMode, cabinGuard: state.cabinGuard, punchGuard: state.punchGuard, useStage1: state.useStage1,
         maxPeqCount: state.maxPeqCount, limits: state.limits, checkedRows: state.checkedRows
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -1311,6 +1322,8 @@ canvas.phase-canvas{
         if(d.phaseAuditSrc === 'peq' || d.phaseAuditSrc === 'fine') state.phaseAuditSrc = d.phaseAuditSrc;
         if(typeof d.mmmQualityGate === 'boolean') state.mmmQualityGate = d.mmmQualityGate;
         if(typeof d.lr24Target === 'boolean') state.lr24Target = d.lr24Target;
+        if(typeof d.lmOptMode === 'boolean') state.lmOptMode = d.lmOptMode;
+        if(typeof d.shelfMode === 'boolean') state.shelfMode = d.shelfMode;
         if(typeof d.hrPeqMode === 'boolean') state.hrPeqMode = d.hrPeqMode;
         if(typeof d.cabinGuard === 'boolean') state.cabinGuard = d.cabinGuard;
         if(typeof d.punchGuard === 'boolean') state.punchGuard = d.punchGuard;
@@ -1366,7 +1379,9 @@ canvas.phase-canvas{
     return { text: 'HIGH', cls: 'tag-tw' };
   }
 
-  function getBandRoleText(f, gain){
+  function getBandRoleText(f, gain, type){
+    if(type === 'lowshelf') return gain < 0 ? '저역 셸프 감쇄/정리' : '저역 셸프 무게감';
+    if(type === 'highshelf') return gain < 0 ? '고역 셸프 감쇄/차분' : '고역 셸프 개방감';
     if(gain < 0){
       if(f <= 65) return '서브 부밍 정리';
       if(f <= 160) return '저역 뭉침 완화';
@@ -1464,7 +1479,7 @@ canvas.phase-canvas{
       return;
     }
     const header = [
-      '* AudioStter RTA v1.6.3.10 Calibration File',
+      '* AudioStter RTA v1.7 Calibration File',
       '* Source: ' + (state.calFileName || 'Custom'),
       '* Format: Frequency(Hz)  Offset(dB) [Applied as -Cal]'
     ];
@@ -2204,14 +2219,33 @@ canvas.phase-canvas{
     showToast(savedDef.label + ' MMM 측정 저장 완료');
   }
 
-  // --- v1.6 2-Stage HELIX Calibration Solver ---
-  function peakingMagDb(freq, f0, gainDb, Q, fs){
+  // --- v1.7 Unified RBJ Biquad Engine (Peak + Low-Shelf + High-Shelf) ---
+  function filterBiquadMagDb(freq, type, f0, gainDb, Q, fs){
     if(Math.abs(gainDb) < 1e-4) return 0;
     const A = Math.pow(10, gainDb / 40);
     const w0 = (2 * Math.PI * f0) / fs;
     const cosW0 = Math.cos(w0), alpha = Math.sin(w0) / (2 * Q);
-    const b0 = 1 + alpha * A, b1 = -2 * cosW0, b2 = 1 - alpha * A;
-    const a0 = 1 + alpha / A, a1 = -2 * cosW0, a2 = 1 - alpha / A;
+    let b0, b1, b2, a0, a1, a2;
+    if(type === 'lowshelf'){
+      const t = 2 * Math.sqrt(A) * alpha;
+      b0 = A * ((A + 1) - (A - 1) * cosW0 + t);
+      b1 = 2 * A * ((A - 1) - (A + 1) * cosW0);
+      b2 = A * ((A + 1) - (A - 1) * cosW0 - t);
+      a0 = (A + 1) + (A - 1) * cosW0 + t;
+      a1 = -2 * ((A - 1) + (A + 1) * cosW0);
+      a2 = (A + 1) + (A - 1) * cosW0 - t;
+    } else if(type === 'highshelf'){
+      const t = 2 * Math.sqrt(A) * alpha;
+      b0 = A * ((A + 1) + (A - 1) * cosW0 + t);
+      b1 = -2 * A * ((A - 1) + (A + 1) * cosW0);
+      b2 = A * ((A + 1) + (A - 1) * cosW0 - t);
+      a0 = (A + 1) - (A - 1) * cosW0 + t;
+      a1 = 2 * ((A - 1) - (A + 1) * cosW0);
+      a2 = (A + 1) - (A - 1) * cosW0 - t;
+    } else {
+      b0 = 1 + alpha * A; b1 = -2 * cosW0; b2 = 1 - alpha * A;
+      a0 = 1 + alpha / A; a1 = -2 * cosW0; a2 = 1 - alpha / A;
+    }
     const w = (2 * Math.PI * freq) / fs;
     const c1 = Math.cos(w), s1 = -Math.sin(w), c2 = Math.cos(2 * w), s2 = -Math.sin(2 * w);
     const nr = b0 + b1 * c1 + b2 * c2, ni = b1 * s1 + b2 * s2;
@@ -2219,13 +2253,32 @@ canvas.phase-canvas{
     return 20 * Math.log10(Math.max(Math.sqrt((nr*nr + ni*ni) / (dr*dr + di*di)), 1e-8));
   }
 
-  function peakingPhaseDeg(freq, f0, gainDb, Q, fs){
+  function filterBiquadPhaseDeg(freq, type, f0, gainDb, Q, fs){
     if(Math.abs(gainDb) < 1e-4) return 0;
     const A = Math.pow(10, gainDb / 40);
     const w0 = (2 * Math.PI * f0) / fs;
     const cosW0 = Math.cos(w0), alpha = Math.sin(w0) / (2 * Q);
-    const b0 = 1 + alpha * A, b1 = -2 * cosW0, b2 = 1 - alpha * A;
-    const a0 = 1 + alpha / A, a1 = -2 * cosW0, a2 = 1 - alpha / A;
+    let b0, b1, b2, a0, a1, a2;
+    if(type === 'lowshelf'){
+      const t = 2 * Math.sqrt(A) * alpha;
+      b0 = A * ((A + 1) - (A - 1) * cosW0 + t);
+      b1 = 2 * A * ((A - 1) - (A + 1) * cosW0);
+      b2 = A * ((A + 1) - (A - 1) * cosW0 - t);
+      a0 = (A + 1) + (A - 1) * cosW0 + t;
+      a1 = -2 * ((A - 1) + (A + 1) * cosW0);
+      a2 = (A + 1) + (A - 1) * cosW0 - t;
+    } else if(type === 'highshelf'){
+      const t = 2 * Math.sqrt(A) * alpha;
+      b0 = A * ((A + 1) + (A - 1) * cosW0 + t);
+      b1 = -2 * A * ((A - 1) + (A + 1) * cosW0);
+      b2 = A * ((A + 1) + (A - 1) * cosW0 - t);
+      a0 = (A + 1) - (A - 1) * cosW0 + t;
+      a1 = 2 * ((A - 1) - (A + 1) * cosW0);
+      a2 = (A + 1) - (A - 1) * cosW0 - t;
+    } else {
+      b0 = 1 + alpha * A; b1 = -2 * cosW0; b2 = 1 - alpha * A;
+      a0 = 1 + alpha / A; a1 = -2 * cosW0; a2 = 1 - alpha / A;
+    }
     const w = (2 * Math.PI * freq) / fs;
     const c1 = Math.cos(w), s1 = -Math.sin(w), c2 = Math.cos(2 * w), s2 = -Math.sin(2 * w);
     const nr = b0 + b1 * c1 + b2 * c2, ni = b1 * s1 + b2 * s2;
@@ -2235,16 +2288,24 @@ canvas.phase-canvas{
     return Math.atan2(im, re) * (180 / Math.PI);
   }
 
+  function peakingMagDb(freq, f0, gainDb, Q, fs){
+    return filterBiquadMagDb(freq, 'peak', f0, gainDb, Q, fs);
+  }
+
+  function peakingPhaseDeg(freq, f0, gainDb, Q, fs){
+    return filterBiquadPhaseDeg(freq, 'peak', f0, gainDb, Q, fs);
+  }
+
   function getEqFilterListForPhase(res, srcMode){
     if(!res) return [];
     if(srcMode === 'fine'){
       const list = [];
       for(let i = 0; i < 30; i++){
-        if(Math.abs(res.fineGains[i]) >= 0.25) list.push({ freq: HELIX_30[i], gain: res.fineGains[i], q: 4.3 });
+        if(Math.abs(res.fineGains[i]) >= 0.25) list.push({ type: 'peak', freq: HELIX_30[i], gain: res.fineGains[i], q: 4.3 });
       }
       return list;
     }
-    return res.peqFilters.map(f => ({ freq: f.freq, gain: f.gain, q: f.q }));
+    return res.peqFilters.map(f => ({ type: f.type || 'peak', freq: f.freq, gain: f.gain, q: f.q }));
   }
 
   function computeEqPhaseCurve(filters){
@@ -2254,7 +2315,7 @@ canvas.phase-canvas{
       let s = 0;
       const f = HELIX_30[i];
       for(let k = 0; k < filters.length; k++){
-        s += peakingPhaseDeg(f, filters[k].freq, filters[k].gain, filters[k].q, 48000);
+        s += filterBiquadPhaseDeg(f, filters[k].type || 'peak', filters[k].freq, filters[k].gain, filters[k].q, 48000);
       }
       arr[i] = s;
     }
@@ -2267,8 +2328,9 @@ canvas.phase-canvas{
     let pHi = 0, pLo = 0;
     const fLo = Math.max(5, f - df);
     for(let k = 0; k < filters.length; k++){
-      pHi += peakingPhaseDeg(f + df, filters[k].freq, filters[k].gain, filters[k].q, 48000);
-      pLo += peakingPhaseDeg(fLo,    filters[k].freq, filters[k].gain, filters[k].q, 48000);
+      const tp = filters[k].type || 'peak';
+      pHi += filterBiquadPhaseDeg(f + df, tp, filters[k].freq, filters[k].gain, filters[k].q, 48000);
+      pLo += filterBiquadPhaseDeg(fLo,    tp, filters[k].freq, filters[k].gain, filters[k].q, 48000);
     }
     return -(1000 / 360) * (pHi - pLo) / (2 * df);
   }
@@ -2363,7 +2425,7 @@ canvas.phase-canvas{
     return p.single.concat(p.dual).find(s => s.id === slotId) || null;
   }
 
-  // --- Patch 2 + v1.6.3.10: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
+  // --- Patch 2 + v1.7: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
   let unifiedLevelsCache = null;
 
   // Single-source-of-truth passband anchor calculation shared identically by Stage 1 & Stage 2 (0.00 dB mismatch)
@@ -2439,7 +2501,7 @@ canvas.phase-canvas{
       const monoSubBonus = (s.id === 'SUB' && hasStereoAnchor) ? 3.0 : 0.0;
       const val = rawNeeds[s.id] - normShift;
       rawAbsorbNeeds[s.id] = Math.round(val * 4) / 4;
-      // v1.6.3.10: Expanded Output Level attenuation clamp to -12.0 dB (handles high-sensitivity tweeters cleanly)
+      // v1.7: Expanded Output Level attenuation clamp to -12.0 dB (handles high-sensitivity tweeters cleanly)
       if(val < -12.25) clampedDownIds.push(s.label);
       recLevels[s.id] = Math.round(Math.max(-12.0, Math.min(4.0, val)) * 4) / 4;
       targetOffsets[s.id] = sysAnchorOffset + monoSubBonus;
@@ -2467,7 +2529,358 @@ canvas.phase-canvas{
     return computeUnifiedAnchorInfo();
   }
 
-  function solveEqInternal(slotId, oppEqCurve){
+  // --- v1.7: Pure JS Box-Projected Levenberg-Marquardt (LM) Joint Nonlinear PEQ Engine ---
+  function solveLinearSystem(A, b){
+    const n = b.length;
+    const M = new Array(n);
+    for(let i = 0; i < n; i++){
+      const row = new Float64Array(n + 1);
+      for(let j = 0; j < n; j++) row[j] = A[i][j];
+      row[n] = b[i];
+      M[i] = row;
+    }
+    for(let col = 0; col < n; col++){
+      let piv = col, maxV = Math.abs(M[col][col]);
+      for(let r = col + 1; r < n; r++){
+        const av = Math.abs(M[r][col]);
+        if(av > maxV){ maxV = av; piv = r; }
+      }
+      if(maxV < 1e-12) return null;
+      if(piv !== col){ const tmp = M[col]; M[col] = M[piv]; M[piv] = tmp; }
+      const diag = M[col][col];
+      for(let r = col + 1; r < n; r++){
+        const f = M[r][col] / diag;
+        if(Math.abs(f) < 1e-15) continue;
+        for(let c = col; c <= n; c++) M[r][c] -= f * M[col][c];
+      }
+    }
+    const x = new Float64Array(n);
+    for(let i = n - 1; i >= 0; i--){
+      let s = M[i][n];
+      for(let j = i + 1; j < n; j++) s -= M[i][j] * x[j];
+      x[i] = s / M[i][i];
+    }
+    return x;
+  }
+
+  function runLmJointOptimize(initFilters, optFreqs, optMeas, optTgt, optW, optWSum, cfg){
+    const K = initFilters.length;
+    if(K === 0) return { filters: [], iters: 0, improved: false, pruned: 0, initRmse: 0, finalRmse: 0 };
+
+    const M = optFreqs.length;
+    const nP = 3 * K;
+    const types = initFilters.map(f => f.type || 'peak');
+    const sqrtW = new Float64Array(M);
+    const baseErr = new Float64Array(M);
+    const invWSum = 1 / Math.max(optWSum, 1e-9);
+    for(let i = 0; i < M; i++){
+      sqrtW[i] = optW[i] > 0 ? Math.sqrt(optW[i] * invWSum) : 0;
+      baseErr[i] = optTgt[i] - optMeas[i];
+    }
+
+    // Parameter scaling so Jacobian columns have balanced norms:
+    // u_f = log2(f) * 3.0 (1/3 oct = 1.0), u_q = Q / 1.5, u_g = Gain / 3.0
+    const SF = 3.0, SQ = 1.5, SG = 3.0;
+    const fMinLog = Math.log2(Math.max(25, cfg.fLoBound));
+    const fMaxLog = Math.log2(Math.min(10500, cfg.fHiBound));
+    const lsRange = cfg.lsRange || [50, 350];
+    const hsRange = cfg.hsRange || [1800, 8000];
+    const lsMinLog = Math.log2(Math.max(25, lsRange[0])), lsMaxLog = Math.log2(Math.min(1000, lsRange[1]));
+    const hsMinLog = Math.log2(Math.max(800, hsRange[0])), hsMaxLog = Math.log2(Math.min(10500, hsRange[1]));
+    const qMin = cfg.qMin, qMax = cfg.qMax;
+    const regQw = 0.08;     // Soft high-Q ringing penalty above Q=2.8 (peak filters only)
+    const sepW  = 0.35;     // Soft anti-collision penalty if same-type peak filters drift < 0.22 oct apart
+    const xoFreqs = cfg.xoCheckFreqs || [];
+    const nPairs = (K * (K - 1)) >> 1;
+    const nRes = M + K + nPairs + xoFreqs.length;
+
+    function getParamBounds(k, f){
+      const tp = types[k];
+      if(tp === 'lowshelf') return cfg.getShelfBounds('lowshelf', f);
+      if(tp === 'highshelf') return cfg.getShelfBounds('highshelf', f);
+      return cfg.getBoundsAtFreq(f);
+    }
+
+    function project(th){
+      const out = new Float64Array(nP);
+      for(let k = 0; k < K; k++){
+        const tp = types[k];
+        const loL = tp === 'lowshelf' ? lsMinLog : (tp === 'highshelf' ? hsMinLog : fMinLog);
+        const hiL = tp === 'lowshelf' ? lsMaxLog : (tp === 'highshelf' ? hsMaxLog : fMaxLog);
+        const qLo = (tp === 'lowshelf' || tp === 'highshelf') ? 0.5 : qMin;
+        const qHi = (tp === 'lowshelf' || tp === 'highshelf') ? 1.0 : qMax;
+        const lf = Math.max(loL, Math.min(hiL, th[3*k] / SF));
+        const f = Math.pow(2, lf);
+        const q = Math.max(qLo, Math.min(qHi, th[3*k+1] * SQ));
+        const bnd = getParamBounds(k, f);
+        const g = Math.max(bnd.minC, Math.min(bnd.maxB, th[3*k+2] * SG));
+        out[3*k]   = lf * SF;
+        out[3*k+1] = q / SQ;
+        out[3*k+2] = g / SG;
+      }
+      return out;
+    }
+
+    function evalFilterResp(type, f, q, g, dst){
+      for(let i = 0; i < M; i++) dst[i] = filterBiquadMagDb(optFreqs[i], type, f, g, q, 48000);
+    }
+
+    function evalResiduals(th){
+      const res = new Float64Array(nRes);
+      const eq = new Float64Array(M);
+      const fs = new Float64Array(K), qs = new Float64Array(K), gs = new Float64Array(K), lfs = new Float64Array(K);
+      for(let k = 0; k < K; k++){
+        const tp = types[k];
+        lfs[k] = th[3*k] / SF;
+        fs[k]  = Math.pow(2, lfs[k]);
+        qs[k]  = th[3*k+1] * SQ;
+        gs[k]  = th[3*k+2] * SG;
+        for(let i = 0; i < M; i++){
+          if(sqrtW[i] > 0) eq[i] += filterBiquadMagDb(optFreqs[i], tp, fs[k], gs[k], qs[k], 48000);
+        }
+      }
+      for(let i = 0; i < M; i++){
+        res[i] = sqrtW[i] > 0 ? sqrtW[i] * (baseErr[i] - eq[i]) : 0;
+      }
+      let off = M;
+      for(let k = 0; k < K; k++){
+        res[off++] = types[k] === 'peak' ? regQw * Math.max(0, qs[k] - 2.8) : 0;
+      }
+      for(let a = 0; a < K; a++){
+        for(let b = a + 1; b < K; b++){
+          if(types[a] === 'peak' && types[b] === 'peak'){
+            const octD = Math.abs(lfs[a] - lfs[b]);
+            res[off++] = octD < 0.22 ? sepW * ((0.22 - octD) / 0.22) : 0;
+          } else {
+            res[off++] = 0;
+          }
+        }
+      }
+      // Gentle XO boundary phase rotation regularization (keeps |phi_xo| <= 18 deg when possible)
+      for(let xi = 0; xi < xoFreqs.length; xi++){
+        const xf = xoFreqs[xi];
+        let ph = 0;
+        for(let k = 0; k < K; k++) ph += filterBiquadPhaseDeg(xf, types[k], fs[k], gs[k], qs[k], 48000);
+        res[off++] = 0.012 * Math.max(0, Math.abs(ph) - 18.0);
+      }
+      let cost = 0, ampSq = 0;
+      for(let i = 0; i < M; i++) ampSq += res[i] * res[i];
+      for(let i = 0; i < nRes; i++) cost += res[i] * res[i];
+      return { res, cost: 0.5 * cost, rmse: Math.sqrt(ampSq) };
+    }
+
+    // Warm-start parameter pack
+    let th = new Float64Array(nP);
+    for(let k = 0; k < K; k++){
+      th[3*k]   = Math.log2(initFilters[k].freq) * SF;
+      th[3*k+1] = initFilters[k].q / SQ;
+      th[3*k+2] = initFilters[k].gain / SG;
+    }
+    th = project(th);
+    let cur = evalResiduals(th);
+    const initRmse = cur.rmse;
+    const initCost = cur.cost;
+
+    const maxIters = cfg.maxIters || 22;
+    const epsStep = [0.008, 0.012, 0.012];
+    let lam = 1e-2;
+    let itersDone = 0;
+
+    // Pre-allocate Jacobian (nRes x nP) & scratch buffers
+    const J = new Array(nP);
+    for(let c = 0; c < nP; c++) J[c] = new Float64Array(nRes);
+    const baseResp = new Array(K);
+    for(let k = 0; k < K; k++) baseResp[k] = new Float64Array(M);
+    const pertResp = new Float64Array(M);
+    const JTJ = new Array(nP);
+    for(let i = 0; i < nP; i++) JTJ[i] = new Float64Array(nP);
+    const A = new Array(nP);
+    for(let i = 0; i < nP; i++) A[i] = new Float64Array(nP);
+    const gVec = new Float64Array(nP);
+
+    for(let it = 0; it < maxIters; it++){
+      itersDone = it + 1;
+
+      const lfs = new Float64Array(K), fs = new Float64Array(K), qs = new Float64Array(K), gs = new Float64Array(K);
+      for(let k = 0; k < K; k++){
+        lfs[k] = th[3*k] / SF;
+        fs[k]  = Math.pow(2, lfs[k]);
+        qs[k]  = th[3*k+1] * SQ;
+        gs[k]  = th[3*k+2] * SG;
+        evalFilterResp(types[k], fs[k], qs[k], gs[k], baseResp[k]);
+      }
+      const baseXoPh = new Float64Array(xoFreqs.length);
+      for(let xi = 0; xi < xoFreqs.length; xi++){
+        let ph = 0;
+        for(let k = 0; k < K; k++) ph += filterBiquadPhaseDeg(xoFreqs[xi], types[k], fs[k], gs[k], qs[k], 48000);
+        baseXoPh[xi] = ph;
+      }
+
+      // Compute column-major Jacobian J (only 1 filter evaluated per column!)
+      for(let k = 0; k < K; k++){
+        const tp = types[k];
+        for(let jOff = 0; jOff < 3; jOff++){
+          const col = 3*k + jOff;
+          const h = epsStep[jOff];
+          const jCol = J[col];
+          jCol.fill(0);
+
+          const lfP = jOff === 0 ? (th[3*k] + h) / SF : lfs[k];
+          const fP  = jOff === 0 ? Math.pow(2, lfP) : fs[k];
+          const qP  = jOff === 1 ? Math.max(0.3, (th[3*k+1] + h) * SQ) : qs[k];
+          const gP  = jOff === 2 ? (th[3*k+2] + h) * SG : gs[k];
+
+          evalFilterResp(tp, fP, qP, gP, pertResp);
+          const invH = 1 / h;
+          for(let i = 0; i < M; i++){
+            if(sqrtW[i] > 0) jCol[i] = -sqrtW[i] * (pertResp[i] - baseResp[k][i]) * invH;
+          }
+          if(jOff === 1 && tp === 'peak'){
+            jCol[M + k] = (regQw * Math.max(0, qP - 2.8) - regQw * Math.max(0, qs[k] - 2.8)) * invH;
+          }
+          if(jOff === 0 && tp === 'peak' && nPairs > 0){
+            let pOff = M + K;
+            for(let a = 0; a < K; a++){
+              for(let b = a + 1; b < K; b++){
+                if((a === k || b === k) && types[a] === 'peak' && types[b] === 'peak'){
+                  const d0 = Math.abs(lfs[a] - lfs[b]);
+                  const d1 = Math.abs((a === k ? lfP : lfs[a]) - (b === k ? lfP : lfs[b]));
+                  const r0 = d0 < 0.22 ? sepW * ((0.22 - d0) / 0.22) : 0;
+                  const r1 = d1 < 0.22 ? sepW * ((0.22 - d1) / 0.22) : 0;
+                  jCol[pOff] = (r1 - r0) * invH;
+                }
+                pOff++;
+              }
+            }
+          }
+          for(let xi = 0; xi < xoFreqs.length; xi++){
+            const xf = xoFreqs[xi];
+            const ph0 = filterBiquadPhaseDeg(xf, tp, fs[k], gs[k], qs[k], 48000);
+            const ph1 = filterBiquadPhaseDeg(xf, tp, fP, gP, qP, 48000);
+            const tot0 = baseXoPh[xi];
+            const tot1 = tot0 + (ph1 - ph0);
+            const r0 = 0.012 * Math.max(0, Math.abs(tot0) - 18.0);
+            const r1 = 0.012 * Math.max(0, Math.abs(tot1) - 18.0);
+            jCol[M + K + nPairs + xi] = (r1 - r0) * invH;
+          }
+        }
+      }
+
+      // Compute JTJ (symmetric) and gradient gVec = J^T r
+      let maxGrad = 0;
+      for(let c1 = 0; c1 < nP; c1++){
+        const col1 = J[c1];
+        let gSum = 0;
+        for(let r = 0; r < nRes; r++) gSum += col1[r] * cur.res[r];
+        gVec[c1] = gSum;
+        if(Math.abs(gSum) > maxGrad) maxGrad = Math.abs(gSum);
+        for(let c2 = c1; c2 < nP; c2++){
+          const col2 = J[c2];
+          let s = 0;
+          for(let r = 0; r < nRes; r++) s += col1[r] * col2[r];
+          JTJ[c1][c2] = s;
+          JTJ[c2][c1] = s;
+        }
+      }
+      if(maxGrad < 1e-5) break;
+
+      // Damped LM step search with Box-Projection
+      let accepted = false;
+      for(let tr = 0; tr < 6; tr++){
+        for(let i = 0; i < nP; i++){
+          for(let j = 0; j < nP; j++) A[i][j] = JTJ[i][j];
+          A[i][i] += lam * Math.max(JTJ[i][i], 1e-4);
+        }
+        const negG = new Float64Array(nP);
+        for(let i = 0; i < nP; i++) negG[i] = -gVec[i];
+        const step = solveLinearSystem(A, negG);
+        if(!step){ lam = Math.min(1e4, lam * 10); continue; }
+
+        const candTh = new Float64Array(nP);
+        for(let i = 0; i < nP; i++) candTh[i] = th[i] + step[i];
+        const projTh = project(candTh);
+        const nxt = evalResiduals(projTh);
+        if(nxt.cost < cur.cost - 1e-7){
+          const relImp = (cur.cost - nxt.cost) / Math.max(cur.cost, 1e-9);
+          th = projTh; cur = nxt;
+          lam = Math.max(1e-5, lam * 0.35);
+          accepted = true;
+          if(relImp < 1e-4) it = maxIters;
+          break;
+        } else {
+          lam = Math.min(1e4, lam * 5);
+        }
+      }
+      if(!accepted) break;
+    }
+
+    // Quantize to HELIX DSP resolution (1 Hz < 1000 Hz, 10 Hz >= 1000 Hz, Q 0.1, Gain 0.25 dB) + prune redundant (<0.5 dB)
+    let qFilters = [];
+    for(let k = 0; k < K; k++){
+      const tp = types[k];
+      const isShelf = (tp === 'lowshelf' || tp === 'highshelf');
+      const fRaw = Math.pow(2, th[3*k] / SF);
+      const fQ = fRaw < 1000 ? Math.round(fRaw) : Math.round(fRaw / 10) * 10;
+      const qLo = isShelf ? 0.5 : qMin;
+      const qHi = isShelf ? 1.0 : qMax;
+      const qQ = Math.round(Math.max(qLo, Math.min(qHi, th[3*k+1] * SQ)) * 10) / 10;
+      const bnd = getParamBounds(k, fQ);
+      const gRaw = th[3*k+2] * SG;
+      const gQ = Math.round(Math.max(bnd.minC, Math.min(bnd.maxB, gRaw)) * 4) / 4;
+      if(Math.abs(gQ) < 0.5) continue;
+      qFilters.push({
+        type: tp,
+        freq: fQ, q: qQ, gain: gQ,
+        isHrPrecise: !isShelf && cfg.useHrGrid && fQ <= 520,
+        isBroadLevel: !isShelf && cfg.useBroadQ && qQ <= 0.95,
+        isLmOpt: true,
+        punchCapped: bnd.pProt && gRaw < bnd.minC - 0.15,
+        symCapped: bnd.cCon && (gRaw < bnd.minC - 0.15 || gRaw > bnd.maxB + 0.15)
+      });
+    }
+    qFilters.sort((a,b) => a.freq - b.freq);
+
+    // Final quantized RMSE check + micro +/-0.25dB discrete polish
+    function evalDiscreteRmse(flts){
+      let sq = 0;
+      for(let i = 0; i < M; i++){
+        if(sqrtW[i] <= 0) continue;
+        let eq = 0;
+        for(let k = 0; k < flts.length; k++) eq += filterBiquadMagDb(optFreqs[i], flts[k].type || 'peak', flts[k].freq, flts[k].gain, flts[k].q, 48000);
+        const r = sqrtW[i] * (baseErr[i] - eq);
+        sq += r * r;
+      }
+      return Math.sqrt(sq);
+    }
+
+    let bestDiscRmse = evalDiscreteRmse(qFilters);
+    for(let k = 0; k < qFilters.length; k++){
+      const flt = qFilters[k];
+      const bnd = (flt.type === 'lowshelf' || flt.type === 'highshelf') ? cfg.getShelfBounds(flt.type, flt.freq) : cfg.getBoundsAtFreq(flt.freq);
+      const origG = flt.gain;
+      for(const dg of [-0.25, 0.25]){
+        const tryG = Math.round((origG + dg) * 4) / 4;
+        if(tryG < bnd.minC - 1e-4 || tryG > bnd.maxB + 1e-4 || Math.abs(tryG) < 0.5) continue;
+        flt.gain = tryG;
+        const r = evalDiscreteRmse(qFilters);
+        if(r < bestDiscRmse - 1e-4){ bestDiscRmse = r; break; }
+        else flt.gain = origG;
+      }
+    }
+
+    // Strict Monotonic Safety Guard: if quantized LM isn't at least as good as init, signal fallback
+    const improved = qFilters.length > 0 && (bestDiscRmse <= initRmse + 0.015 || (cur.cost < initCost && qFilters.length < K));
+    return {
+      filters: qFilters,
+      iters: itersDone,
+      improved,
+      pruned: Math.max(0, K - qFilters.length),
+      initRmse,
+      finalRmse: bestDiscRmse
+    };
+  }
+
+  function solveEqInternal(slotId, oppEqCurve, isBasePass){
     const raw = state.measurements[slotId];
     if(!raw) return null;
     const meas = applyCalToBands(raw);
@@ -2686,11 +3099,50 @@ canvas.phase-canvas{
       return Math.sqrt(sq / optWSum);
     }
 
+    // Shelf frequency ranges & guard-compliant bounds (strictest active passband bound across affected zone)
+    const allowLowShelf  = state.shelfMode && !isTweeter && band.hpf <= 250;
+    const allowHighShelf = state.shelfMode && slotId !== 'SUB' && band.lpf >= 2500;
+    const lsRange = (slotId === 'SUB' || band.lpf <= 120)
+      ? [Math.max(45, Math.round(band.lpf * 0.8)), Math.min(180, Math.round(band.lpf * 2.2))]
+      : [Math.max(50, Math.round(band.hpf * 1.1)), Math.min(350, Math.round(band.lpf * 0.45))];
+    const hsRange = isTweeter
+      ? [Math.max(1800, Math.round(band.hpf * 0.55)), Math.min(8000, Math.round(band.hpf * 2.2))]
+      : [Math.max(1600, Math.round(band.hpf * 2.5)), Math.min(8000, Math.round(band.lpf * 0.85))];
+
+    function getShelfBounds(type, f0){
+      let minC = maxCut, maxB = maxBoost, pProt = false, cCon = false;
+      let hit = false;
+      for(let i = 0; i < optFreqs.length; i++){
+        if(optW[i] <= 0) continue;
+        const f = optFreqs[i];
+        if((type === 'lowshelf' && f <= f0 * 1.15) || (type === 'highshelf' && f >= f0 * 0.85 && f < 12500)){
+          const b = getBoundsAtFreq(f);
+          minC = Math.max(minC, b.minC);
+          maxB = Math.min(maxB, b.maxB);
+          if(b.pProt) pProt = true;
+          if(b.cCon) cCon = true;
+          hit = true;
+        }
+      }
+      if(!hit){
+        const b = getBoundsAtFreq(f0);
+        minC = b.minC; maxB = b.maxB; pProt = b.pProt; cCon = b.cCon;
+      }
+      // Keep non-absorb high-shelf boost gentle so treble never turns bright/harsh
+      if(type === 'highshelf' && !(isEqAbsorbMode && absorbOffsetDb > 0.5)){
+        maxB = Math.min(maxB, state.cabinGuard ? 1.0 : 1.5);
+      }
+      if(minC > maxB){ const m = 0.5 * (minC + maxB); minC = m; maxB = m; }
+      return { minC, maxB, pProt, cCon };
+    }
+
     const useBroadQ = isEqAbsorbMode && Math.abs(absorbOffsetDb) >= 1.0;
     const qCandidates = useBroadQ ? [0.7, 0.9, 1.2, 1.5, 2.0, 2.5, 3.5] : [1.2, 1.5, 2.0, 2.5, 3.5];
+    const shelfQCands = [0.6, 0.7, 0.9];
     const maxFilters = state.maxPeqCount || 6;
     const peqFilters = [];
     let optPred = optMeas.slice();
+    let hasLowShelf = false, hasHighShelf = false;
 
     for(let s = 0; s < maxFilters; s++){
       const curErr = optTgt.map((t, i) => t - optPred[i]);
@@ -2700,12 +3152,58 @@ canvas.phase-canvas{
       let bestCand = null;
       let bestScore = baseCost - 0.065;
 
+      // 5c. Candidate Low-Shelf / High-Shelf evaluation (early steps s <= 1; max 1 LS + 1 HS per slot)
+      if(state.shelfMode && s <= 1){
+        const shelfJobs = [];
+        if(allowLowShelf && !hasLowShelf && lsRange[1] > lsRange[0] + 5) shelfJobs.push(['lowshelf', lsRange[0], lsRange[1]]);
+        if(allowHighShelf && !hasHighShelf && hsRange[1] > hsRange[0] + 100) shelfJobs.push(['highshelf', hsRange[0], hsRange[1]]);
+        for(let ji = 0; ji < shelfJobs.length; ji++){
+          const [sType, fLoS, fHiS] = shelfJobs[ji];
+          const l0 = Math.log2(fLoS), l1 = Math.log2(fHiS);
+          for(let fi = 0; fi < 5; fi++){
+            const fRaw = Math.pow(2, l0 + (fi / 4) * (l1 - l0));
+            const f0 = fRaw < 1000 ? Math.round(fRaw) : Math.round(fRaw / 10) * 10;
+            const bnd = getShelfBounds(sType, f0);
+            for(let qi = 0; qi < shelfQCands.length; qi++){
+              const q = shelfQCands[qi];
+              // Evaluate both +1 and -1 linear projection directions (shelf response is slightly asymmetric in A)
+              let num = 0, den = 0;
+              for(let j = 0; j < optFreqs.length; j++){
+                if(optW[j] <= 0) continue;
+                const u = filterBiquadMagDb(optFreqs[j], sType, f0, 1.0, q, 48000);
+                num += optW[j] * curErr[j] * u;
+                den += optW[j] * u * u;
+              }
+              if(den < 1e-6) continue;
+              const gOpt = num / den;
+              const gQ = Math.round(Math.max(bnd.minC, Math.min(bnd.maxB, gOpt)) * 4) / 4;
+              if(Math.abs(gQ) < 1.0) continue;
+
+              const newErr = curErr.map((e, j) => e - filterBiquadMagDb(optFreqs[j], sType, f0, gQ, q, 48000));
+              // Slight structural preference for Shelf over stacking broad Peaking filters
+              const shelfBonus = isEqAbsorbMode ? 0.04 : 0.015;
+              const score = calcOptRmse(newErr) - shelfBonus;
+              if(score < bestScore){
+                bestScore = score;
+                bestCand = {
+                  type: sType, freq: f0, q, gain: gQ,
+                  isHrPrecise: false, isBroadLevel: false,
+                  punchCapped: bnd.pProt && gOpt < bnd.minC - 0.25,
+                  symCapped: bnd.cCon && (gOpt < bnd.minC - 0.25 || gOpt > bnd.maxB + 0.25)
+                };
+              }
+            }
+          }
+        }
+      }
+
+      // 5d. Candidate Peaking filters
       for(let i = 0; i < optFreqs.length; i++){
         if(optSkip[i] || optW[i] <= 0) continue;
         if(Math.abs(curErr[i]) < 1.25) continue;
         const f0 = optFreqs[i];
-        // Octave-based spacing (at least ~1/3 octave apart -> anti ping-pong even on 1/12-oct grid)
-        if(peqFilters.some(flt => Math.abs(Math.log2(f0 / flt.freq)) < 0.34)) continue;
+        // Octave-based spacing against other Peak filters (~1/3 octave apart; Peak may coexist cleanly with Shelf)
+        if(peqFilters.some(flt => (flt.type || 'peak') === 'peak' && Math.abs(Math.log2(f0 / flt.freq)) < 0.34)) continue;
 
         const bnd = getBoundsAtFreq(f0);
         const sign = curErr[i] > 0 ? 1 : -1;
@@ -2728,7 +3226,7 @@ canvas.phase-canvas{
           if(score < bestScore){
             bestScore = score;
             bestCand = {
-              freq: f0, q, gain: gQ,
+              type: 'peak', freq: f0, q, gain: gQ,
               isHrPrecise: useHrGrid && f0 <= 520,
               isBroadLevel: useBroadQ && q <= 0.95,
               punchCapped: bnd.pProt && gOpt < bnd.minC - 0.25,
@@ -2738,75 +3236,116 @@ canvas.phase-canvas{
         }
       }
       if(!bestCand) break;
+      if(bestCand.type === 'lowshelf') hasLowShelf = true;
+      if(bestCand.type === 'highshelf') hasHighShelf = true;
       peqFilters.push(bestCand);
       for(let j = 0; j < optFreqs.length; j++){
-        optPred[j] += peakingMagDb(optFreqs[j], bestCand.freq, bestCand.gain, bestCand.q, 48000);
+        optPred[j] += filterBiquadMagDb(optFreqs[j], bestCand.type || 'peak', bestCand.freq, bestCand.gain, bestCand.q, 48000);
       }
     }
 
-    // 2-Pass Coordinate Refinement (Simultaneous 1Hz Freq + Q + 0.25dB Gain refinement!)
-    for(let pass = 0; pass < 2; pass++){
-      for(let fi = 0; fi < peqFilters.length; fi++){
-        const flt = peqFilters[fi];
-        const predWo = optPred.map((v, j) => v - peakingMagDb(optFreqs[j], flt.freq, flt.gain, flt.q, 48000));
-        const errWo = optTgt.map((t, j) => t - predWo[j]);
-        let bestF = flt.freq, bestQ = flt.q, bestG = flt.gain;
-        let bestC = calcOptRmse(optTgt.map((t, j) => t - optPred[j]));
-
-        const fCands = [bestF];
-        if(useHrGrid && bestF <= 520){
-          const span = Math.max(2, Math.round(bestF * 0.05));
-          const step = bestF < 150 ? 1 : (bestF < 300 ? 2 : 3);
-          const loF = Math.max(Math.round(Math.max(25, band.hpf * 0.96)), Math.round(bestF) - span);
-          const hiF = Math.min(Math.round(Math.min(520, band.lpf * 1.04)), Math.round(bestF) + span);
-          for(let fc = loF; fc <= hiF; fc += step){
-            if(fc !== bestF && !peqFilters.some((o, oi) => oi !== fi && Math.abs(Math.log2(fc / o.freq)) < 0.30)){
-              fCands.push(fc);
-            }
-          }
-        }
-
-        const qCands = [];
-        const qMinRef = useBroadQ ? 0.6 : 1.0;
-        for(let qv = Math.max(qMinRef, bestQ - 0.6); qv <= Math.min(3.8, bestQ + 0.61); qv += 0.2){
-          qCands.push(Math.round(qv * 10) / 10);
-        }
-
-        const sign = bestG > 0 ? 1 : -1;
-        for(let fci = 0; fci < fCands.length; fci++){
-          const fc = fCands[fci];
-          const bnd = getBoundsAtFreq(fc);
-          for(let qci = 0; qci < qCands.length; qci++){
-            const qc = qCands[qci];
-            let num = 0, den = 0;
-            for(let j = 0; j < optFreqs.length; j++){
-              if(optW[j] <= 0) continue;
-              const u = peakingMagDb(optFreqs[j], fc, sign, qc, 48000);
-              num += optW[j] * errWo[j] * u;
-              den += optW[j] * u * u;
-            }
-            if(den < 1e-6) continue;
-            const gOpt = sign * (num / den);
-            const gR = Math.round(Math.max(bnd.minC, Math.min(bnd.maxB, gOpt)) * 4) / 4;
-            if(Math.abs(gR) < 0.5) continue;
-            const c = calcOptRmse(errWo.map((e, j) => e - peakingMagDb(optFreqs[j], fc, gR, qc, 48000))) + (qc >= 3.5 ? 0.028 : 0);
-            if(c < bestC - 1e-4){
-              bestC = c; bestF = fc; bestQ = qc; bestG = gR;
-            }
-          }
-        }
-        flt.freq = bestF; flt.q = bestQ; flt.gain = bestG; flt.isBroadLevel = useBroadQ && bestQ <= 0.95;
-        for(let j = 0; j < optFreqs.length; j++){
-          optPred[j] = predWo[j] + peakingMagDb(optFreqs[j], bestF, bestG, bestQ, 48000);
-        }
+    // Stage 2b: Joint Nonlinear Levenberg-Marquardt (Peak + Low-Shelf + High-Shelf) OR 2-Pass Coordinate Refinement
+    let lmMeta = { used: false, iters: 0, pruned: 0, gainDb: 0 };
+    if(state.lmOptMode && peqFilters.length > 0){
+      const xoChecks = [];
+      if(isSingleIndividualSlot(slotId)){
+        if(band.hpf > 35 && band.hpf <= 6000) xoChecks.push(band.hpf);
+        if(band.lpf < 18000 && band.lpf >= 50) xoChecks.push(band.lpf);
+      }
+      const lmRes = runLmJointOptimize(peqFilters, optFreqs, optMeas, optTgt, optW, optWSum, {
+        fLoBound: Math.max(sysSubsonicHz * 0.96, band.hpf * 0.96),
+        fHiBound: Math.min(10500, band.lpf * 1.04),
+        lsRange, hsRange,
+        qMin: useBroadQ ? 0.6 : 1.0,
+        qMax: 3.8,
+        useHrGrid,
+        useBroadQ,
+        xoCheckFreqs: xoChecks,
+        maxIters: isBasePass ? 12 : 24,
+        getBoundsAtFreq,
+        getShelfBounds
+      });
+      if(lmRes.improved){
+        peqFilters.length = 0;
+        lmRes.filters.forEach(f => peqFilters.push(f));
+        lmMeta = {
+          used: true, iters: lmRes.iters, pruned: lmRes.pruned,
+          gainDb: Math.max(0, lmRes.initRmse - lmRes.finalRmse)
+        };
       }
     }
-    peqFilters.sort((a,b) => a.freq - b.freq);
+
+    if(!lmMeta.used){
+      // Fallback / Classic 2-Pass Coordinate Refinement (supports Peak + Low-Shelf + High-Shelf)
+      for(let pass = 0; pass < 2; pass++){
+        for(let fi = 0; fi < peqFilters.length; fi++){
+          const flt = peqFilters[fi];
+          const tp = flt.type || 'peak';
+          const isShelf = (tp === 'lowshelf' || tp === 'highshelf');
+          const predWo = optPred.map((v, j) => v - filterBiquadMagDb(optFreqs[j], tp, flt.freq, flt.gain, flt.q, 48000));
+          const errWo = optTgt.map((t, j) => t - predWo[j]);
+          let bestF = flt.freq, bestQ = flt.q, bestG = flt.gain;
+          let bestC = calcOptRmse(optTgt.map((t, j) => t - optPred[j]));
+
+          const fCands = [bestF];
+          if(!isShelf && useHrGrid && bestF <= 520){
+            const span = Math.max(2, Math.round(bestF * 0.05));
+            const step = bestF < 150 ? 1 : (bestF < 300 ? 2 : 3);
+            const loF = Math.max(Math.round(Math.max(25, band.hpf * 0.96)), Math.round(bestF) - span);
+            const hiF = Math.min(Math.round(Math.min(520, band.lpf * 1.04)), Math.round(bestF) + span);
+            for(let fc = loF; fc <= hiF; fc += step){
+              if(fc !== bestF && !peqFilters.some((o, oi) => oi !== fi && (o.type||'peak') === 'peak' && Math.abs(Math.log2(fc / o.freq)) < 0.30)){
+                fCands.push(fc);
+              }
+            }
+          }
+
+          const qCands = [];
+          if(isShelf){
+            for(let qv = 0.5; qv <= 1.01; qv += 0.1) qCands.push(Math.round(qv * 10) / 10);
+          } else {
+            const qMinRef = useBroadQ ? 0.6 : 1.0;
+            for(let qv = Math.max(qMinRef, bestQ - 0.6); qv <= Math.min(3.8, bestQ + 0.61); qv += 0.2){
+              qCands.push(Math.round(qv * 10) / 10);
+            }
+          }
+
+          const sign = bestG > 0 ? 1 : -1;
+          for(let fci = 0; fci < fCands.length; fci++){
+            const fc = fCands[fci];
+            const bnd = isShelf ? getShelfBounds(tp, fc) : getBoundsAtFreq(fc);
+            for(let qci = 0; qci < qCands.length; qci++){
+              const qc = qCands[qci];
+              let num = 0, den = 0;
+              for(let j = 0; j < optFreqs.length; j++){
+                if(optW[j] <= 0) continue;
+                const u = filterBiquadMagDb(optFreqs[j], tp, fc, sign, qc, 48000);
+                num += optW[j] * errWo[j] * u;
+                den += optW[j] * u * u;
+              }
+              if(den < 1e-6) continue;
+              const gOpt = sign * (num / den);
+              const gR = Math.round(Math.max(bnd.minC, Math.min(bnd.maxB, gOpt)) * 4) / 4;
+              if(Math.abs(gR) < 0.5) continue;
+              const c = calcOptRmse(errWo.map((e, j) => e - filterBiquadMagDb(optFreqs[j], tp, fc, gR, qc, 48000))) + (!isShelf && qc >= 3.5 ? 0.028 : 0);
+              if(c < bestC - 1e-4){
+                bestC = c; bestF = fc; bestQ = qc; bestG = gR;
+              }
+            }
+          }
+          flt.freq = bestF; flt.q = bestQ; flt.gain = bestG; flt.isBroadLevel = !isShelf && useBroadQ && bestQ <= 0.95;
+          for(let j = 0; j < optFreqs.length; j++){
+            optPred[j] = predWo[j] + filterBiquadMagDb(optFreqs[j], tp, bestF, bestG, bestQ, 48000);
+          }
+        }
+      }
+      peqFilters.sort((a,b) => a.freq - b.freq);
+    }
 
     // Map final PEQ response cleanly onto 30-band HELIX_30 grid for RTA Graph, Symmetry Guard & Phase Audit
     const peqEqCurve = HELIX_30.map(f => {
       let s = 0;
-      for(let k = 0; k < peqFilters.length; k++) s += peakingMagDb(f, peqFilters[k].freq, peqFilters[k].gain, peqFilters[k].q, 48000);
+      for(let k = 0; k < peqFilters.length; k++) s += filterBiquadMagDb(f, peqFilters[k].type || 'peak', peqFilters[k].freq, peqFilters[k].gain, peqFilters[k].q, 48000);
       return s;
     });
     const peqPred = workMeas.map((m, i) => m + peqEqCurve[i]);
@@ -2854,7 +3393,7 @@ canvas.phase-canvas{
       cabinConstrained, levelOffset, ownLevelOffset, isEqAbsorbMode, absorbOffsetDb,
       applyStage1, chLevels, rmseRaw, rmseAfterLvl,
       peqFilters, peqPred, peqEqCurve, rmseAfterPeq, peqMakeupDb,
-      fineGains, finePred, rmseAfterFine, usedHrGrid: useHrGrid && !!rawHr
+      fineGains, finePred, rmseAfterFine, usedHrGrid: useHrGrid && !!rawHr, lmMeta
     };
   }
 
@@ -2873,8 +3412,8 @@ canvas.phase-canvas{
     const oppId = getOppositeSlotId(slotId);
     if(state.cabinGuard && oppId && state.measurements[oppId]){
       // Cut-Priority Pair Resolution: eliminates L/R mutual deadlock when one side wants cut & opposite wants boost
-      const baseCur = solveEqInternal(slotId, null);
-      const baseOpp = solveEqInternal(oppId, null);
+      const baseCur = solveEqInternal(slotId, null, true);
+      const baseOpp = solveEqInternal(oppId, null, true);
       if(baseCur && baseOpp){
         const refForCur = baseOpp.peqEqCurve.slice();
         const refForOpp = baseCur.peqEqCurve.slice();
@@ -3293,6 +3832,8 @@ canvas.phase-canvas{
           const gCls = flt.gain > 0 ? 'gain-pos' : 'gain-neg';
           const ct = getChannelTagForFreq(flt.freq);
           let tags = s.isAll ? `<span class="tag ${ct.cls}">${ct.text}</span>` : '';
+          if(flt.type === 'lowshelf') tags += '<span class="tag tag-ls">LS</span>';
+          else if(flt.type === 'highshelf') tags += '<span class="tag tag-hs">HS</span>';
           if(flt.punchCapped) tags += '<span class="tag tag-punch">펀치</span>';
           if(flt.symCapped) tags += '<span class="tag tag-sym">대칭</span>';
           return `<tr class="eq-row ${isChk ? 'checked' : ''}" data-chk="${key}">
@@ -3300,7 +3841,7 @@ canvas.phase-canvas{
             <td><strong>${fmtFreq(flt.freq)}Hz</strong></td>
             <td class="${gCls}">${flt.gain > 0 ? '+' : ''}${flt.gain.toFixed(2)}</td>
             <td>${flt.q.toFixed(1)}</td>
-            <td style="font-size:11px;color:#cbd5e1;">${getBandRoleText(flt.freq, flt.gain)}</td>
+            <td style="font-size:11px;color:#cbd5e1;">${getBandRoleText(flt.freq, flt.gain, flt.type)}</td>
             <td class="chk-cell">${isChk ? '✓' : '○'}</td>
           </tr>`;
         }).join('');
@@ -3333,10 +3874,10 @@ canvas.phase-canvas{
     }
     const tObj = TARGETS.find(t => t.id === state.targetId) || TARGETS[0];
     const lines = [
-      `[AudioStter RTA v1.6.3.10 — 전체 슬롯 통합 보정 리포트]`,
+      `[AudioStter RTA v1.7 — 전체 슬롯 통합 보정 리포트]`,
       `프리셋: ${p.name} | 측정 슬롯: ${measuredDefs.length}개`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
-      `정밀 옵션: LR24타겟(${state.lr24Target?'ON':'OFF'}) · 1Hz정밀PEQ(${state.hrPeqMode?'ON':'OFF'}) · 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치(${state.punchGuard?'ON':'OFF'})`
+      `정밀 옵션: LM비선형(${state.lmOptMode?'ON':'OFF'}) · Shelf(${state.shelfMode?'ON':'OFF'}) · LR24타겟(${state.lr24Target?'ON':'OFF'}) · 1Hz정밀PEQ(${state.hrPeqMode?'ON':'OFF'}) · 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치(${state.punchGuard?'ON':'OFF'})`
     ];
     const uniRep = computeUnifiedChannelLevels();
     const uniAnchorRep = computeUnifiedAnchorInfo();
@@ -3364,7 +3905,8 @@ canvas.phase-canvas{
       } else {
         res.peqFilters.forEach((flt, idx) => {
           const ch = s.isAll ? `[${getChannelTagForFreq(flt.freq).text}] ` : '';
-          lines.push(`  PEQ${idx+1}: ${ch}${fmtFreq(flt.freq)}Hz | Gain ${flt.gain>0?'+':''}${flt.gain.toFixed(2)}dB | Q ${flt.q.toFixed(1)} (${getBandRoleText(flt.freq, flt.gain)})`);
+          const tp = flt.type === 'lowshelf' ? '[Low-Shelf] ' : (flt.type === 'highshelf' ? '[High-Shelf] ' : '[Peak] ');
+          lines.push(`  PEQ${idx+1}: ${ch}${tp}${fmtFreq(flt.freq)}Hz | Gain ${flt.gain>0?'+':''}${flt.gain.toFixed(2)}dB | Q ${flt.q.toFixed(1)} (${getBandRoleText(flt.freq, flt.gain, flt.type)})`);
         });
       }
     });
@@ -3448,7 +3990,7 @@ canvas.phase-canvas{
         return `<div class="s1-card ${isCur ? 'is-cur' : ''}"><div class="k">${c.label}</div><div class="v" style="font-size:13px;">${c.rawNeedDb === 0 ? '<span class="gain-zero">기준 0.0</span>' : fmtLvl(c.rawNeedDb)}</div></div>`;
       }).join('');
       const clipCh = uniAll.channels.filter(c => c.rawNeedDb < state.limits.maxCut - 0.5 || c.rawNeedDb > state.limits.maxBoost + 0.5);
-      let descTxt = '※ Output Level은 0 dB로 고정하고, MID 기준선 대비 각 채널의 음량 편차(위 수치)를 아래 EQ(광대역 Q0.7~ 포함)가 자동 흡수합니다.';
+      let descTxt = '※ Output Level은 0 dB로 고정하고, MID 기준선 대비 각 채널의 음량 편차(위 수치)를 아래 EQ(Low/High-Shelf · 광대역 Q0.7~)가 자동 흡수합니다.';
       if(clipCh.length){
         descTxt += ` (⚠️ ${clipCh.map(c => `${c.label} ${c.rawNeedDb>0?'+':''}${c.rawNeedDb.toFixed(1)}dB`).join(', ')} 편차가 현재 최대 컷(${state.limits.maxCut}dB)/부스트(+${state.limits.maxBoost}dB)보다 커서 일부만 흡수될 수 있습니다 — '최대 컷'을 넓히거나 30밴드 FineEQ를 활용하세요.)`;
       }
@@ -3474,7 +4016,7 @@ canvas.phase-canvas{
 
     $('statRmseBefore').textContent = res.rmseRaw.toFixed(2) + ' dB';
     $('statRmseAfter').textContent = rmseAfter.toFixed(2) + ' dB';
-    $('statActiveBands').textContent = isPeq ? `${res.peqFilters.length}개 PEQ` : `${fineCount} / 30`;
+    $('statActiveBands').textContent = isPeq ? `${res.peqFilters.length}개${res.lmMeta && res.lmMeta.used ? ' (LM ' + res.lmMeta.iters + '회)' : ' PEQ'}` : `${fineCount} / 30`;
     $('statGuardCount').textContent = `${res.guardCount}개 보호`;
 
     const guardedList = [];
@@ -3505,6 +4047,9 @@ canvas.phase-canvas{
         const gCls = p.gain > 0 ? 'gain-pos' : 'gain-neg';
         const ct = getChannelTagForFreq(p.freq);
         let tags = slotDef.isAll ? `<span class="tag ${ct.cls}">${ct.text}</span>` : '';
+        if(p.type === 'lowshelf') tags += '<span class="tag tag-ls">Low-Shelf</span>';
+        else if(p.type === 'highshelf') tags += '<span class="tag tag-hs">High-Shelf</span>';
+        if(p.isLmOpt) tags += '<span class="tag tag-lm">LM</span>';
         if(p.isBroadLevel) tags += '<span class="tag tag-lvl">레벨흡수</span>';
         if(p.isHrPrecise) tags += '<span class="tag tag-hr">1Hz</span>';
         if(p.punchCapped) tags += '<span class="tag tag-punch">펀치</span>';
@@ -3514,7 +4059,7 @@ canvas.phase-canvas{
           <td><strong>${fmtFreq(p.freq)} Hz</strong></td>
           <td class="${gCls}">${p.gain > 0 ? '+' : ''}${p.gain.toFixed(2)}</td>
           <td><strong>${p.q.toFixed(1)}</strong></td>
-          <td style="font-size:11px;color:#cbd5e1;">${getBandRoleText(p.freq, p.gain)}</td>
+          <td style="font-size:11px;color:#cbd5e1;">${getBandRoleText(p.freq, p.gain, p.type)}</td>
           <td class="chk-cell">${isChk ? '✓' : '○'}</td>
         </tr>`;
       }).join('');
@@ -3553,7 +4098,7 @@ canvas.phase-canvas{
     fineBody.innerHTML = rows.join('');
   }
 
-  // --- v1.6.3.10: Target Tilt Slope Guard & SQ High-End Tonal Audit Engine ---
+  // --- v1.7: Target Tilt Slope Guard & SQ High-End Tonal Audit Engine ---
   let lastSqAudit = null;
 
   function updateTiltStatusBar(){
@@ -3772,6 +4317,8 @@ canvas.phase-canvas{
     state.warmthTilt = 'std';
     state.mmmQualityGate = true;
     state.lr24Target = true;
+    state.lmOptMode = true;
+    state.shelfMode = true;
     state.hrPeqMode = true;
     state.cabinGuard = true;
     state.punchGuard = true;
@@ -4615,7 +5162,7 @@ canvas.phase-canvas{
     const p = PRESETS[state.presetKey];
     const tObj = TARGETS.find(t => t.id === state.targetId) || TARGETS[0];
     const lines = [
-      `[AudioStter RTA v1.6.3.10 — 위상 영향 종합 점검 리포트]`,
+      `[AudioStter RTA v1.7 — 위상 영향 종합 점검 리포트]`,
       `프리셋: ${p.name} | 타겟: ${tObj.name} | EQ모드: ${audit.srcMode === 'fine' ? '30밴드 FineEQ' : '스마트 PEQ'}`,
       `종합 판정: ${audit.overallText} (안전 ${audit.okCount} · 주의 ${audit.warnCount} · 위험 ${audit.errCount})`,
       `최대 L-R EQ 위상차: ${audit.globalMaxLrDeg !== null ? audit.globalMaxLrDeg.toFixed(1) + '° @ ' + fmtFreq(audit.globalMaxLrFreq) + 'Hz' : 'N/A'}`,
@@ -4667,7 +5214,7 @@ canvas.phase-canvas{
     if(!res){ showToast('복사할 측정 데이터가 없습니다.'); return; }
 
     const lines = [
-      `[AudioStter RTA — HELIX Verified v1.6.3.10 리포트]`,
+      `[AudioStter RTA — HELIX Verified v1.7 리포트]`,
       `프리셋: ${PRESETS[state.presetKey].name} | 슬롯: ${slotDef.label}`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `가드: 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치보호(${state.punchGuard?'ON':'OFF'})`,
@@ -4682,7 +5229,8 @@ canvas.phase-canvas{
     lines.push(``, `--- 🎯 2단계: 스마트 PEQ (${res.peqFilters.length}개) ---`);
     res.peqFilters.forEach((p, idx) => {
       const ch = slotDef.isAll ? `[${getChannelTagForFreq(p.freq).text}] ` : '';
-      lines.push(`PEQ${idx+1}: ${ch}${fmtFreq(p.freq)}Hz | Gain ${p.gain>0?'+':''}${p.gain.toFixed(2)}dB | Q ${p.q.toFixed(1)} (${getBandRoleText(p.freq, p.gain)})`);
+      const tp = p.type === 'lowshelf' ? '[Low-Shelf] ' : (p.type === 'highshelf' ? '[High-Shelf] ' : '[Peak] ');
+      lines.push(`PEQ${idx+1}: ${ch}${tp}${fmtFreq(p.freq)}Hz | Gain ${p.gain>0?'+':''}${p.gain.toFixed(2)}dB | Q ${p.q.toFixed(1)} (${getBandRoleText(p.freq, p.gain, p.type)})`);
     });
     lines.push(``, `--- L/R 레벨 매칭 ---`, $('lrMatchText').textContent);
 
@@ -4915,7 +5463,7 @@ canvas.phase-canvas{
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `audiostter_rta_v163_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.href = url; a.download = `audiostter_rta_v17_backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('튜닝 세션 JSON 백업 완료');
     });
@@ -5016,6 +5564,8 @@ canvas.phase-canvas{
 
     $('chkQualityGate').addEventListener('change', (e) => { state.mmmQualityGate = e.target.checked; saveState(); });
     $('chkLr24Target').addEventListener('change', (e) => { state.lr24Target = e.target.checked; recomputeAll(); saveState(); });
+    $('chkLmOpt').addEventListener('change', (e) => { state.lmOptMode = e.target.checked; recomputeAll(); saveState(); showToast(state.lmOptMode ? '⚡ LM 동시 비선형 최적화 ON' : '기존 2-Pass 좌표 미세조정 모드'); });
+    $('chkShelfMode').addEventListener('change', (e) => { state.shelfMode = e.target.checked; recomputeAll(); saveState(); showToast(state.shelfMode ? '🎚 Low/High-Shelf 연동 ON' : 'Peak 전용 필터 모드'); });
     $('chkHrPeq').addEventListener('change', (e) => { state.hrPeqMode = e.target.checked; recomputeAll(); saveState(); });
     $('chkCabinGuard').addEventListener('change', (e) => { state.cabinGuard = e.target.checked; recomputeAll(); saveState(); });
     $('chkPunchGuard').addEventListener('change', (e) => { state.punchGuard = e.target.checked; recomputeAll(); saveState(); });
@@ -5144,6 +5694,8 @@ canvas.phase-canvas{
     $('btnYScale').textContent = state.yScaleWide ? '±30dB' : '±18dB';
     $('chkQualityGate').checked = state.mmmQualityGate;
     $('chkLr24Target').checked = state.lr24Target;
+    $('chkLmOpt').checked = state.lmOptMode;
+    $('chkShelfMode').checked = state.shelfMode;
     $('chkHrPeq').checked = state.hrPeqMode;
     $('chkCabinGuard').checked = state.cabinGuard;
     $('chkPunchGuard').checked = state.punchGuard;
