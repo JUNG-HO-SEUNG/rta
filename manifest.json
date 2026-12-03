@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX PhaseScan v1.8",
+  "name": "AudioStter RTA — HELIX PhaseScan v1.8.1",
   "short_name": "AudioStter",
-  "description": "Real-Time XO Summation Gauge & 22.5-deg Phase Step Scanner, Pure JS LM+Shelf PEQ Engine & SQ Audit (v1.8)",
+  "description": "SUB + Front All Phase Scan Slot, Real-Time XO Summation Gauge, LM+Shelf PEQ Engine & SQ Audit (v1.8.1)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
