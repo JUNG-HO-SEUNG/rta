@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX LM+Shelf v1.7.2",
+  "name": "AudioStter RTA — HELIX PhaseScan v1.8",
   "short_name": "AudioStter",
-  "description": "Before/After SQ Grade & Tonal Prediction Comparison, Pure JS LM+Shelf PEQ Engine & Phase Audit (v1.7.2)",
+  "description": "Real-Time XO Summation Gauge & 22.5-deg Phase Step Scanner, Pure JS LM+Shelf PEQ Engine & SQ Audit (v1.8)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'audiostter-rta-v1.7.2';
+const CACHE_NAME = 'audiostter-rta-v1.8';
 const ASSETS = [
   './',
   './index.html',

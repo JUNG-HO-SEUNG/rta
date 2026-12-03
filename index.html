@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>AudioStter RTA — HELIX LM+Shelf v1.7.2</title>
+<title>AudioStter RTA — HELIX PhaseScan v1.8</title>
 <style>
 :root{
   --bg:#0b0f17;
@@ -117,6 +117,8 @@ button.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px;}
 
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
 .seg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;}
+.seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px;}
+.seg4 button.btn.sm{padding:7px 2px;font-size:11px;gap:3px;white-space:nowrap;}
 
 .meter-wrap{position:relative;height:18px;background:#0a101c;border:1px solid var(--border);border-radius:9px;overflow:hidden;margin:6px 0;}
 .meter-zone{position:absolute;top:0;bottom:0;left:70%;width:13.3%;background:rgba(34,197,94,0.22);border-left:1px dashed #22c55e;border-right:1px dashed #22c55e;}
@@ -435,6 +437,88 @@ canvas.phase-canvas{
   border:1px dashed #ca8a04;font-size:11px;color:#fef08a;line-height:1.5;
 }
 
+
+.phase-meas-box{
+  background:linear-gradient(135deg,#0c1c31,#181230);
+  border:1px solid #38bdf8;border-radius:12px;padding:10px;margin:8px 0 10px;display:none;
+}
+.phase-meas-box.show{display:block;}
+.phase-gauge-card{
+  background:rgba(7,12,22,0.9);border:1px solid #243652;border-radius:10px;padding:9px;margin:7px 0;
+}
+.phase-gauge-top{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;
+}
+.phase-big-val{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:22px;font-weight:900;letter-spacing:-0.5px;
+}
+.phase-gauge-track{
+  position:relative;height:20px;background:#09101d;border:1px solid #263650;
+  border-radius:10px;overflow:hidden;margin:4px 0 3px;
+}
+.phase-gauge-opt{
+  position:absolute;top:0;bottom:0;left:66.67%;right:0;
+  background:rgba(34,197,94,0.18);border-left:1px dashed #22c55e;
+}
+.phase-gauge-zero{
+  position:absolute;top:0;bottom:0;left:50%;width:1px;background:#475569;z-index:2;
+}
+.phase-gauge-fill{
+  position:absolute;top:2px;bottom:2px;left:50%;width:0%;border-radius:4px;
+  background:#38bdf8;transition:left 0.08s linear,width 0.08s linear,background 0.12s;z-index:1;
+}
+.phase-gauge-peak{
+  position:absolute;top:0;bottom:0;width:3px;background:#facc15;left:50%;
+  box-shadow:0 0 6px rgba(250,204,21,0.85);display:none;z-index:3;
+}
+.phase-gauge-ticks{
+  display:flex;justify-content:space-between;font-size:9px;color:#64748b;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.phase-step-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:7px;
+}
+.phase-step-grid.cols3{grid-template-columns:repeat(3,1fr);}
+.p-step-btn{
+  background:#111a2d;border:1px solid #2a3b57;border-radius:9px;
+  padding:6px 3px;text-align:center;cursor:pointer;color:var(--text);font-family:inherit;
+  position:relative;transition:border-color 0.15s,background 0.15s;
+}
+.p-step-btn:active{transform:scale(0.97);}
+.p-step-btn .pa{font-size:12px;font-weight:800;display:block;color:#e2e8f0;}
+.p-step-btn .ph{font-size:9px;color:#8fa1bc;display:block;margin-top:1px;}
+.p-step-btn .pv{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;font-weight:800;display:block;margin-top:2px;color:#64748b;}
+.p-step-btn.has-val{border-color:#3b5276;background:#132238;}
+.p-step-btn.has-val .pv{color:#bae6fd;}
+.p-step-btn.is-capturing{border-color:#38bdf8;background:#0e2e4a;box-shadow:0 0 0 2px rgba(56,189,248,0.45);}
+.p-step-btn.is-best{border-color:#22c55e;background:#0b2a19;box-shadow:0 0 0 1px rgba(34,197,94,0.65);}
+.p-step-btn.is-best .pa{color:#86efac;}
+.p-step-btn.is-best .pv{color:#4ade80;}
+.p-step-btn.is-fine-suggest{border-style:dashed;border-color:#f59e0b;}
+.phase-fine-row{
+  margin-top:6px;padding:6px 7px;border-radius:8px;background:rgba(36,24,7,0.55);
+  border:1px dashed #d97706;display:none;
+}
+.phase-fine-row.show{display:block;}
+.phase-scan-result{
+  margin-top:8px;padding:8px 9px;border-radius:9px;background:#091322;
+  border:1px solid #22c55e;display:none;
+}
+.phase-scan-result.show{display:block;}
+.phase-mini-bars{
+  display:flex;align-items:flex-end;gap:3px;height:42px;margin:7px 0 4px;padding:3px 4px;
+  background:#060a12;border:1px solid #1b2840;border-radius:7px;
+}
+.pmb-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.pmb-bar{width:100%;border-radius:2px 2px 0 0;min-height:3px;background:#38bdf8;}
+.pmb-bar.is-best{background:#22c55e;}
+.pmb-lbl{font-size:8px;color:#8fa1bc;margin-top:2px;white-space:nowrap;overflow:hidden;max-width:100%;}
+.slot-phase-badge{
+  position:absolute;bottom:4px;right:5px;font-size:9px;font-weight:800;
+  color:#86efac;background:rgba(11,42,25,0.92);border:1px solid #22c55e;
+  border-radius:4px;padding:0 4px;line-height:13px;
+}
+
 .toast{
   position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
   background:#0f172a;border:1px solid var(--cyan);color:#e0f2fe;
@@ -455,7 +539,7 @@ canvas.phase-canvas{
     <div>
       <div class="brand-title">AudioStter RTA</div>
       <div class="brand-sub">
-        <span class="badge">HELIX LM+Shelf v1.7.2</span>
+        <span class="badge">HELIX PhaseScan v1.8</span>
         <span class="badge badge-save" id="saveBadge">💾 자동저장 대기</span>
       </div>
     </div>
@@ -578,13 +662,14 @@ canvas.phase-canvas{
       <option value="2way_passive">2-Way 패시브 — SUB 30~80 / FRONT 80~20k</option>
     </select>
 
-    <div class="seg3">
-      <button class="btn sm active" id="btnSlotSingle">단일 (1ch/ALL)</button>
-      <button class="btn sm" id="btnSlotDual">듀얼 (2ch 위상)</button>
-      <button class="btn sm" id="btnSlotAuto">🔄 자동 (연속)</button>
+    <div class="seg4">
+      <button class="btn sm active" id="btnSlotSingle">단일</button>
+      <button class="btn sm" id="btnSlotDual">듀얼</button>
+      <button class="btn sm" id="btnSlotAuto">🔄 자동</button>
+      <button class="btn sm" id="btnSlotPhase">📐 위상측정</button>
     </div>
 
-    <!-- v1.7.2 AUTO SEQUENTIAL MEASUREMENT PANEL -->
+    <!-- v1.8 AUTO SEQUENTIAL MEASUREMENT PANEL -->
     <div class="auto-seq-box" id="autoSeqBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#86efac;">🔄 자동 연속 측정 (HIGH L → SUB 순차)</span>
@@ -613,6 +698,78 @@ canvas.phase-canvas{
       <div class="hint" style="color:#cbd5e1;margin-top:5px;">
         • 슬롯 측정 완료 시 알림음이 울리고, 설정한 대기 시간 동안 <strong>PC-Tool에서 다음 채널 Mute 해제</strong> 후 자동으로 다음 슬롯이 측정됩니다.<br>
         • 중간 슬롯(예: <code>MID L</code>)을 누르고 시작하면 해당 슬롯부터 <code>SUB</code>까지 이어서 측정합니다.
+      </div>
+    </div>
+
+
+    <!-- v1.8 REAL-TIME XO SUMMATION GAUGE & ANGLE STEP SCAN PANEL -->
+    <div class="phase-meas-box" id="phaseMeasBox">
+      <div class="row" style="justify-content:space-between;gap:6px;">
+        <span style="font-size:12px;font-weight:800;color:#7dd3fc;">📐 실시간 XO 합산 게이지 &amp; 각도 스텝 스캔</span>
+        <span class="pill info" id="phasePairPill">SUB + MID L</span>
+      </div>
+
+      <div class="phase-gauge-card">
+        <div class="phase-gauge-top">
+          <div>
+            <div style="font-size:10px;color:var(--muted);">실시간 XO 합산 이득 (<span id="phaseXoSpanLabel">65Hz ±1/3oct</span>)</div>
+            <div class="row" style="gap:6px;margin-top:2px;">
+              <span class="phase-big-val" id="phaseLiveGainVal" style="color:#64748b;">--.- dB</span>
+              <span class="pill" id="phaseLiveStatusPill">마이크 대기</span>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:10px;color:var(--muted);">최고점 (Peak Hold)</div>
+            <div class="row" style="gap:5px;justify-content:flex-end;margin-top:2px;">
+              <strong id="phasePeakHoldVal" style="font-family:ui-monospace,monospace;font-size:14px;color:#facc15;">--.- dB</strong>
+              <button type="button" class="btn sm" id="btnPhasePeakReset" style="padding:2px 7px;font-size:10px;">↺ 리셋</button>
+            </div>
+          </div>
+        </div>
+        <div class="phase-gauge-track">
+          <div class="phase-gauge-opt" title="정상 합산 구간 (+2 ~ +6 dB)"></div>
+          <div class="phase-gauge-zero"></div>
+          <div class="phase-gauge-fill" id="phaseGaugeFill"></div>
+          <div class="phase-gauge-peak" id="phaseGaugePeak"></div>
+        </div>
+        <div class="phase-gauge-ticks">
+          <span>-6dB(상쇄)</span><span>-3dB</span><span>0dB</span><span>+3dB</span><span>+6dB(완벽)</span>
+        </div>
+        <div class="hint" id="phaseLiveSubInfo" style="margin-top:5px;color:#cbd5e1;">
+          PC-Tool에서 페어 두 채널만 Mute 해제하고 핑크노이즈 재생 → 아래 각도 칩을 탭해 2초씩 스캔하세요.
+        </div>
+      </div>
+
+      <div class="row" style="justify-content:space-between;gap:6px;margin-top:6px;">
+        <div class="row" style="gap:5px;">
+          <select id="phaseScanDurSelect" style="width:auto;padding:4px 7px;font-size:11px;">
+            <option value="1.5">1.5초 스캔</option>
+            <option value="2" selected>2초 스캔 (권장)</option>
+            <option value="3">3초 정밀</option>
+          </select>
+          <button type="button" class="btn sm" id="btnPhaseFineToggle" style="padding:4px 8px;font-size:11px;">45° (8스텝)</button>
+        </div>
+        <button type="button" class="btn sm danger" id="btnPhaseScanClear" style="padding:4px 8px;font-size:11px;">🧹 스캔 초기화</button>
+      </div>
+
+      <div class="phase-step-grid" id="phaseStepGrid"></div>
+
+      <div class="phase-fine-row" id="phaseFineRow">
+        <div style="font-size:11px;font-weight:800;color:#fde68a;margin-bottom:4px;">🎯 1차 최고점 주변 ±22.5° 미세 정밀 스캔</div>
+        <div class="grid2" id="phaseFineGrid"></div>
+      </div>
+
+      <div class="prog-wrap" style="margin-top:7px;"><div class="prog-fill" id="phaseScanProg"></div></div>
+      <div style="font-size:11px;color:var(--muted);" id="phaseScanStatusText">대기 중 — PC-Tool에서 각도/극성 변경 후 해당 칩을 탭하면 자동 평균 기록됩니다.</div>
+
+      <div class="phase-scan-result" id="phaseScanResultBox">
+        <div class="row" style="justify-content:space-between;gap:6px;">
+          <strong style="font-size:12px;color:#86efac;">🏆 최적 위상 스캔 결과</strong>
+          <span class="pill ok" id="phaseBestPill">최적 각도</span>
+        </div>
+        <div class="phase-mini-bars" id="phaseMiniBars"></div>
+        <div id="phaseBestSummary" style="font-size:11px;color:#e2e8f0;line-height:1.45;margin-top:4px;"></div>
+        <button type="button" class="btn green sm" id="btnPhaseConfirmBest" style="width:100%;margin-top:7px;">✅ 최적 각도 확정 &amp; 듀얼 슬롯에 저장 (6번 위상 반영)</button>
       </div>
     </div>
 
@@ -751,7 +908,7 @@ canvas.phase-canvas{
       <span class="pill info" id="eqSlotBadge">ALL</span>
     </div>
 
-    <!-- v1.7.2 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
+    <!-- v1.8 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
     <div class="eq-slot-bar-wrap">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#bae6fd;">🎚 슬롯별 보정값 바로 보기</span>
@@ -908,7 +1065,7 @@ canvas.phase-canvas{
       <div style="text-align:center;padding:18px;color:var(--muted);border:1px solid var(--border);border-radius:10px;background:#0a101b;">측정된 슬롯이 없습니다.</div>
     </div>
 
-    <!-- v1.7.2 SQ HIGH-END TUNING GUIDE & TONAL BALANCE AUDIT -->
+    <!-- v1.8 SQ HIGH-END TUNING GUIDE & TONAL BALANCE AUDIT -->
     <div class="sq-guide-box" id="sqGuideBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#fde68a;">🎼 SQ 하이엔드 전용 튜닝 가이드 &amp; 음색 진단</strong>
@@ -978,7 +1135,7 @@ canvas.phase-canvas{
       </div>
     </div>
 
-    <!-- v1.7.2 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
+    <!-- v1.8 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
     <div class="phase-rx-box" id="phaseRxBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#bae6fd;">🎯 슬롯별 위상 조정 처방 (HELIX PC-Tool 입력값)</strong>
@@ -1181,6 +1338,9 @@ canvas.phase-canvas{
     hrMeasurements: {},
     measQuality: {},
     snapshots: {},
+    phaseScans: {},
+    phaseScanDurSec: 2,
+    phaseScanFine: false,
     targetId: 'T13',
     warmthTilt: 'std', // 'light' | 'std' | 'heavy'
     smoothIdx: 1,
@@ -1227,6 +1387,10 @@ canvas.phase-canvas{
   let mmmPowerAcc = new Float64Array(30);
   let mmmHrPowerAcc = new Float64Array(HR_FREQS.length);
   let currentEqResult = null;
+  let isPhaseStepCapturing = false, phaseStepKey = null, phaseStepLabel = '', phaseStepSlotId = null;
+  let phaseStepStartTime = 0, phaseStepDurSec = 2, phaseStepFrames = 0;
+  let phaseStepPowerAcc = new Float64Array(30);
+  let phaseLivePeakDb = -999, phaseSimActiveAngle = 0, phaseLastGaugeTs = 0;
 
   const $ = (id) => document.getElementById(id);
 
@@ -1289,7 +1453,7 @@ canvas.phase-canvas{
         showRefCurve: state.showRefCurve, presetKey: state.presetKey, slotMode: state.slotMode,
         autoSeqEnabled: state.autoSeqEnabled, autoGapSec: state.autoGapSec, autoBeep: state.autoBeep, autoIncludeAll: state.autoIncludeAll,
         activeSlotId: state.activeSlotId, customBands: state.customBands,
-        measurements: state.measurements, hrMeasurements: state.hrMeasurements, measQuality: state.measQuality, snapshots: state.snapshots,
+        measurements: state.measurements, hrMeasurements: state.hrMeasurements, measQuality: state.measQuality, snapshots: state.snapshots, phaseScans: state.phaseScans, phaseScanDurSec: state.phaseScanDurSec, phaseScanFine: state.phaseScanFine,
         targetId: state.targetId, warmthTilt: state.warmthTilt, smoothIdx: state.smoothIdx,
         yScaleWide: state.yScaleWide, yLock: state.yLock, yLockedCenter: state.yLockedCenter,
         graphAllSlots: state.graphAllSlots, graphAllSource: state.graphAllSource, graphAllShowTarget: state.graphAllShowTarget, graphHiddenSlots: state.graphHiddenSlots,
@@ -1323,7 +1487,7 @@ canvas.phase-canvas{
       if(typeof d.calFileName === 'string') state.calFileName = d.calFileName;
       if(Array.isArray(d.calPoints)) state.calPoints = d.calPoints;
       if(d.calPolarity) state.calPolarity = d.calPolarity;
-      if(d.slotMode === 'single' || d.slotMode === 'dual') state.slotMode = d.slotMode;
+      if(d.slotMode === 'single' || d.slotMode === 'dual' || d.slotMode === 'phase') state.slotMode = d.slotMode;
       if(typeof d.autoSeqEnabled === 'boolean') state.autoSeqEnabled = d.autoSeqEnabled;
       if(typeof d.autoGapSec === 'number' && d.autoGapSec >= 2 && d.autoGapSec <= 20) state.autoGapSec = d.autoGapSec;
       if(typeof d.autoBeep === 'boolean') state.autoBeep = d.autoBeep;
@@ -1334,6 +1498,9 @@ canvas.phase-canvas{
       if(d.hrMeasurements && typeof d.hrMeasurements === 'object') state.hrMeasurements = d.hrMeasurements;
       if(d.measQuality && typeof d.measQuality === 'object') state.measQuality = d.measQuality;
       if(d.snapshots && typeof d.snapshots === 'object') state.snapshots = d.snapshots;
+      if(d.phaseScans && typeof d.phaseScans === 'object') state.phaseScans = d.phaseScans;
+      if(typeof d.phaseScanDurSec === 'number' && d.phaseScanDurSec >= 1 && d.phaseScanDurSec <= 5) state.phaseScanDurSec = d.phaseScanDurSec;
+      if(typeof d.phaseScanFine === 'boolean') state.phaseScanFine = d.phaseScanFine;
       if(!migrated && d.targetId && TARGETS.some(t => t.id === d.targetId)) state.targetId = d.targetId;
       if(typeof d.yScaleWide === 'boolean') state.yScaleWide = d.yScaleWide;
       if(d.checkedRows && typeof d.checkedRows === 'object') state.checkedRows = d.checkedRows;
@@ -1421,6 +1588,30 @@ canvas.phase-canvas{
       else if(twB && twB.hpf >= 1500 && twB.hpf <= 8000) xoTw = twB.hpf;
     }
     return { xoSub, xoTw, xoWfMid };
+  }
+
+  function getDualEffectiveXo(slotDef){
+    if(!slotDef) return 1000;
+    const xo = getEffectivePresetXo();
+    if(slotDef.a === 'SUB') return xo.xoSub;
+    if(slotDef.b === 'TW_L' || slotDef.b === 'TW_R') return xo.xoTw;
+    if(state.presetKey === '3way_active' && (slotDef.a === 'WF_L' || slotDef.a === 'WF_R')) return xo.xoWfMid;
+    return slotDef.xoHz || 1000;
+  }
+
+  function getXoBandIndices(xoHz){
+    const fLo = xoHz / Math.pow(2, 1/3), fHi = xoHz * Math.pow(2, 1/3);
+    const xoIdx = [];
+    for(let i = 0; i < 30; i++) if(HELIX_30[i] >= fLo * 0.94 && HELIX_30[i] <= fHi * 1.06) xoIdx.push(i);
+    if(xoIdx.length === 0){
+      let bestI = 0, bestD = 1e9;
+      for(let i = 0; i < 30; i++){
+        const d = Math.abs(Math.log2(HELIX_30[i] / xoHz));
+        if(d < bestD){ bestD = d; bestI = i; }
+      }
+      xoIdx.push(bestI);
+    }
+    return xoIdx;
   }
 
   function getChannelTagForFreq(f){
@@ -1539,7 +1730,7 @@ canvas.phase-canvas{
       return;
     }
     const header = [
-      '* AudioStter RTA v1.7.2 Calibration File',
+      '* AudioStter RTA v1.8 Calibration File',
       '* Source: ' + (state.calFileName || 'Custom'),
       '* Format: Frequency(Hz)  Offset(dB) [Applied as -Cal]'
     ];
@@ -1677,6 +1868,12 @@ canvas.phase-canvas{
   }
 
   async function stopMic(){
+    if(isPhaseStepCapturing){
+      isPhaseStepCapturing = false; phaseStepKey = null; phaseStepSlotId = null;
+      if($('phaseScanProg')) $('phaseScanProg').style.width = '0%';
+      if($('phaseScanStatusText')) $('phaseScanStatusText').textContent = '중단됨 (마이크 정지)';
+      renderPhaseScanPanel();
+    }
     if(isMmmActive || mmmCountdownTimer || isAutoSeqRunning){
       isMmmActive = false;
       isAutoSeqRunning = false;
@@ -1712,7 +1909,7 @@ canvas.phase-canvas{
   }
 
   function applyAnalyserSmoothing(){
-    if(analyser) analyser.smoothingTimeConstant = isMmmActive ? 0.0 : SMOOTH_MODES[state.smoothIdx].analyserTc;
+    if(analyser) analyser.smoothingTimeConstant = (isMmmActive || isPhaseStepCapturing) ? 0.0 : SMOOTH_MODES[state.smoothIdx].analyserTc;
   }
 
   async function startMic(){
@@ -1793,6 +1990,7 @@ canvas.phase-canvas{
       simTimer = setInterval(() => {
         const slot = getActiveSlotDef();
         const band = getSlotBand(slot.id);
+        const isPhaseSim = (state.slotMode === 'phase' || state.slotMode === 'dual') && slot && slot.a && slot.b;
         const simAtFreq = (f, baseDb) => {
           let v = baseDb;
           if(!slot.isAll){
@@ -1801,8 +1999,22 @@ canvas.phase-canvas{
           }
           return Math.max(-105, v + (Math.random() - 0.5) * 2.0);
         };
-        for(let i = 0; i < 30; i++){
-          liveRawDb[i] = simAtFreq(HELIX_30[i], -30 + AUDIOTOOL_REF_REL_1K[i]);
+        if(isPhaseSim && state.measurements[slot.a] && state.measurements[slot.b]){
+          // Physically realistic phase summation simulation around XO so user can test Phase Scan with virtual mic!
+          const mA = state.measurements[slot.a], mB = state.measurements[slot.b];
+          const trueOptDeg = slot.a === 'SUB' ? 202.5 : 0.0;
+          const curDeg = isPhaseStepCapturing ? phaseSimActiveAngle : (state.slotMode === 'phase' ? phaseSimActiveAngle : 0);
+          const phiRad = ((curDeg - trueOptDeg) * Math.PI) / 180;
+          for(let i = 0; i < 30; i++){
+            const pA = Math.pow(10, mA[i] / 10);
+            const pB = Math.pow(10, mB[i] / 10);
+            const pSum = Math.max(1e-16, pA + pB + 2 * Math.sqrt(pA * pB) * Math.cos(phiRad));
+            liveRawDb[i] = 10 * Math.log10(pSum) + (Math.random() - 0.5) * 0.7;
+          }
+        } else {
+          for(let i = 0; i < 30; i++){
+            liveRawDb[i] = simAtFreq(HELIX_30[i], -30 + AUDIOTOOL_REF_REL_1K[i]);
+          }
         }
         for(let i = 0; i < HR_FREQS.length; i++){
           const f = HR_FREQS[i];
@@ -1955,6 +2167,19 @@ canvas.phase-canvas{
         $('mmmStatusText').textContent = `${mTag}수동 측정 중... ${elapsed.toFixed(1)}s (${qStr})`;
       }
     }
+
+    if(isPhaseStepCapturing){
+      const rej = state.mmmQualityGate && isMicRunning && (lastPeakDb >= -1.0 || lastRmsDb < -52.0);
+      if(!rej){
+        for(let i = 0; i < 30; i++) phaseStepPowerAcc[i] += Math.pow(10, liveRawDb[i] / 10);
+        phaseStepFrames++;
+      }
+      const elapsed = (now - phaseStepStartTime) / 1000;
+      const pct = Math.min(100, (elapsed / Math.max(0.5, phaseStepDurSec)) * 100);
+      if($('phaseScanProg')) $('phaseScanProg').style.width = pct + '%';
+      if($('phaseScanStatusText')) $('phaseScanStatusText').textContent = `⏺ [${phaseStepLabel}] 스캔 중... ${elapsed.toFixed(1)}s / ${phaseStepDurSec}s (${phaseStepFrames}프레임)`;
+      if(elapsed >= phaseStepDurSec) finishPhaseStepCapture();
+    }
   }
 
   function resetMmmAccumulators(){
@@ -2057,6 +2282,7 @@ canvas.phase-canvas{
     $('btnSlotSingle').classList.toggle('active', state.slotMode === 'single' && !state.autoSeqEnabled);
     $('btnSlotDual').classList.toggle('active', state.slotMode === 'dual');
     $('btnSlotAuto').classList.toggle('active', isAuto);
+    if($('btnSlotPhase')) $('btnSlotPhase').classList.toggle('active', state.slotMode === 'phase');
     if($('btnEqAutoQuick')) $('btnEqAutoQuick').classList.toggle('active', isAuto);
     if($('autoSeqBox')) $('autoSeqBox').classList.toggle('show', isAuto);
     if($('autoGapSelect')) $('autoGapSelect').value = String(state.autoGapSec);
@@ -2085,6 +2311,7 @@ canvas.phase-canvas{
     }
     renderAutoQueueFlow();
     renderMmmQualityBar();
+    renderPhaseScanPanel();
   }
 
   function abortAutoSeq(reasonMsg){
@@ -2279,7 +2506,7 @@ canvas.phase-canvas{
     showToast(savedDef.label + ' MMM 측정 저장 완료');
   }
 
-  // --- v1.7.2 Unified RBJ Biquad Engine (Peak + Low-Shelf + High-Shelf) ---
+  // --- v1.8 Unified RBJ Biquad Engine (Peak + Low-Shelf + High-Shelf) ---
   function filterBiquadMagDb(freq, type, f0, gainDb, Q, fs){
     if(Math.abs(gainDb) < 1e-4) return 0;
     const A = Math.pow(10, gainDb / 40);
@@ -2485,7 +2712,7 @@ canvas.phase-canvas{
     return p.single.concat(p.dual).find(s => s.id === slotId) || null;
   }
 
-  // --- Patch 2 + v1.7.2: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
+  // --- Patch 2 + v1.8: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
   let unifiedLevelsCache = null;
 
   // Single-source-of-truth passband anchor calculation shared identically by Stage 1 & Stage 2 (0.00 dB mismatch)
@@ -2561,7 +2788,7 @@ canvas.phase-canvas{
       const monoSubBonus = (s.id === 'SUB' && hasStereoAnchor) ? 3.0 : 0.0;
       const val = rawNeeds[s.id] - normShift;
       rawAbsorbNeeds[s.id] = Math.round(val * 4) / 4;
-      // v1.7.2: Expanded Output Level attenuation clamp to -12.0 dB (handles high-sensitivity tweeters cleanly)
+      // v1.8: Expanded Output Level attenuation clamp to -12.0 dB (handles high-sensitivity tweeters cleanly)
       if(val < -12.25) clampedDownIds.push(s.label);
       recLevels[s.id] = Math.round(Math.max(-12.0, Math.min(4.0, val)) * 4) / 4;
       targetOffsets[s.id] = sysAnchorOffset + monoSubBonus;
@@ -2589,7 +2816,7 @@ canvas.phase-canvas{
     return computeUnifiedAnchorInfo();
   }
 
-  // --- v1.7.2: Pure JS Box-Projected Levenberg-Marquardt (LM) Joint Nonlinear PEQ Engine ---
+  // --- v1.8: Pure JS Box-Projected Levenberg-Marquardt (LM) Joint Nonlinear PEQ Engine ---
   function solveLinearSystem(A, b){
     const n = b.length;
     const M = new Array(n);
@@ -2900,7 +3127,7 @@ canvas.phase-canvas{
     }
     qFilters.sort((a,b) => a.freq - b.freq);
 
-    // v1.7.2 Post-quantization near-duplicate Peak merge/prune (prevents <0.16 oct overlap or ping-pong after 10Hz rounding)
+    // v1.8 Post-quantization near-duplicate Peak merge/prune (prevents <0.16 oct overlap or ping-pong after 10Hz rounding)
     const mergedQ = [];
     for(let k = 0; k < qFilters.length; k++){
       const flt = qFilters[k];
@@ -2989,7 +3216,7 @@ canvas.phase-canvas{
     const uniInfo = computeUnifiedAnchorInfo();
     const hasUniSlot = isSingleIndividualSlot(slotId) && !!(uniInfo && Object.prototype.hasOwnProperty.call(uniInfo.targetOffsets, slotId));
     const isEqAbsorbMode = !state.useStage1 && hasUniSlot;
-    // v1.7.2: When Stage 1 Output Level hits -12dB/+4dB clamp, pass the exact leftover residual to Stage 2 EQ
+    // v1.8: When Stage 1 Output Level hits -12dB/+4dB clamp, pass the exact leftover residual to Stage 2 EQ
     const stage1ClampResidDb = (state.useStage1 && hasUniSlot)
       ? Math.round(((uniInfo.rawNeedMap[slotId] || 0) - (uniInfo.map[slotId] || 0)) * 4) / 4
       : 0;
@@ -3530,19 +3757,405 @@ canvas.phase-canvas{
     return res;
   }
 
+  // --- v1.8 Real-Time XO Summation Gauge & Angle Step Scan Engine ---
+  function formatHelixAngleNotation(deg){
+    const d = ((deg % 360) + 360) % 360;
+    if(d === 0) return '0° (Normal)';
+    if(d < 180) return `0° + ${d}°`;
+    if(d === 180) return 'Inv (180°)';
+    return `Inv + ${d - 180}°`;
+  }
+
+  function formatHelixAngleFull(slotDef, stepDef){
+    const adj = pickAdjustSlotForDual(slotDef);
+    const chName = getHelixSlotName(adj.slotId);
+    if(stepDef.kind === 'angle'){
+      const d = ((stepDef.deg % 360) + 360) % 360;
+      if(d === 0) return `${chName}: Polarity 0° (Normal) · Phase Shift 0°`;
+      if(d < 180) return `${chName}: Polarity 0° (Normal) · Phase Shift +${d}°`;
+      if(d === 180) return `${chName}: Polarity Invert (180°) · Phase Shift 0°`;
+      return `${chName}: Polarity Invert (180°) · Phase Shift +${d - 180}°`;
+    }
+    if(stepDef.kind === 'pol'){
+      return `${chName}: Polarity ${stepDef.deg === 180 ? 'Invert (180°)' : '0° (Normal)'}`;
+    }
+    if(stepDef.kind === 'ta'){
+      const sign = stepDef.taMs >= 0 ? '+' : '';
+      return `${chName}: Polarity 0° · TA ${sign}${stepDef.taMs.toFixed(2)} ms`;
+    }
+    return `${chName}: ${stepDef.label}`;
+  }
+
+  function getPhaseScanStepsForSlot(slotDef){
+    if(!slotDef) return { isAngleMode: false, steps: [] };
+    if(slotDef.a === 'SUB'){
+      const stepDeg = state.phaseScanFine ? 22.5 : 45;
+      const steps = [];
+      for(let d = 0; d < 360; d += stepDeg){
+        steps.push({
+          key: 'deg_' + d,
+          kind: 'angle',
+          deg: d,
+          label: d + '°',
+          shortHelix: formatHelixAngleNotation(d)
+        });
+      }
+      return { isAngleMode: true, steps };
+    }
+    const xo = getDualEffectiveXo(slotDef);
+    const dt1 = xo >= 1500 ? 0.04 : 0.10;
+    const dt2 = xo >= 1500 ? 0.08 : 0.20;
+    return {
+      isAngleMode: false,
+      steps: [
+        { key: 'pol_0',     kind: 'pol', deg: 0,   taMs: 0,    label: '0° (정위상)', shortHelix: 'Normal 0°' },
+        { key: 'pol_180',   kind: 'pol', deg: 180, taMs: 0,    label: '180° (반전)', shortHelix: 'Invert 180°' },
+        { key: 'ta_p1',     kind: 'ta',  deg: 18,  taMs: dt1,  label: `TA +${dt1.toFixed(2)}ms`, shortHelix: '딜레이 증가' },
+        { key: 'ta_m1',     kind: 'ta',  deg: -18, taMs: -dt1, label: `TA -${dt1.toFixed(2)}ms`, shortHelix: '딜레이 감소' },
+        { key: 'ta_p2',     kind: 'ta',  deg: 36,  taMs: dt2,  label: `TA +${dt2.toFixed(2)}ms`, shortHelix: '딜레이 +2단' },
+        { key: 'ta_m2',     kind: 'ta',  deg: -36, taMs: -dt2, label: `TA -${dt2.toFixed(2)}ms`, shortHelix: '딜레이 -2단' }
+      ]
+    };
+  }
+
+  function computeXoSummationFromBands(bands30Cal, slotDef){
+    const xo = getDualEffectiveXo(slotDef);
+    const xoIdx = getXoBandIndices(xo);
+    let pXo = 0;
+    xoIdx.forEach(i => { pXo += Math.pow(10, bands30Cal[i] / 10); });
+    const xoDb = pXo > 1e-16 ? 10 * Math.log10(pXo / xoIdx.length) : -110;
+
+    const rawA = state.measurements[slotDef.a], rawB = state.measurements[slotDef.b];
+    if(rawA && rawB){
+      const mA = applyCalToBands(rawA), mB = applyCalToBands(rawB);
+      let dSum = 0;
+      xoIdx.forEach(i => { dSum += (bands30Cal[i] - Math.max(mA[i], mB[i])); });
+      const gainDb = dSum / xoIdx.length;
+      return { xo, xoDb, gainDb, hasRef: true };
+    }
+    const iLoRef = Math.max(0, xoIdx[0] - 2);
+    const iHiRef = Math.min(29, xoIdx[xoIdx.length - 1] + 2);
+    const refSide = 0.5 * (bands30Cal[iLoRef] + bands30Cal[iHiRef]);
+    return { xo, xoDb, gainDb: xoDb - refSide, hasRef: false };
+  }
+
+  function getBestPhaseScanEntry(slotId){
+    const rec = state.phaseScans[slotId];
+    if(!rec || !rec.steps) return null;
+    const keys = Object.keys(rec.steps);
+    if(keys.length === 0) return null;
+    let bestKey = null, bestObj = null, worstVal = 999;
+    keys.forEach(k => {
+      const it = rec.steps[k];
+      const v = it.hasRef ? it.gainDb : it.xoDb;
+      if(v < worstVal) worstVal = v;
+      if(!bestObj || v > (bestObj.hasRef ? bestObj.gainDb : bestObj.xoDb)){
+        bestObj = it; bestKey = k;
+      }
+    });
+    const bestVal = bestObj.hasRef ? bestObj.gainDb : bestObj.xoDb;
+    return { key: bestKey, entry: bestObj, spreadDb: Math.max(0, bestVal - worstVal), count: keys.length, confirmedKey: rec.confirmedKey || null };
+  }
+
+  function resetPhasePeakHold(){
+    phaseLivePeakDb = -999;
+    if($('phasePeakHoldVal')) $('phasePeakHoldVal').textContent = '--.- dB';
+    if($('phaseGaugePeak')) $('phaseGaugePeak').style.display = 'none';
+  }
+
+  function updatePhaseLiveGauge(){
+    if(state.slotMode !== 'phase') return;
+    const now = performance.now();
+    if(now - phaseLastGaugeTs < 55) return; // ~18fps smooth readable meter
+    phaseLastGaugeTs = now;
+
+    const slotDef = getActiveSlotDef();
+    if(!slotDef || !slotDef.a || !slotDef.b) return;
+    const calLive = applyCalToBands(displayLiveDb);
+    const res = computeXoSummationFromBands(calLive, slotDef);
+
+    const val = res.gainDb;
+    const valEl = $('phaseLiveGainVal');
+    if(!valEl) return;
+
+    if(!isFinite(val) || res.xoDb < -95){
+      valEl.textContent = '--.- dB';
+      valEl.style.color = '#64748b';
+      setPill('phaseLiveStatusPill', '신호 대기', '');
+      return;
+    }
+
+    valEl.textContent = `${val >= 0 ? '+' : ''}${val.toFixed(1)} dB`;
+    if(val >= 2.0){ valEl.style.color = '#4ade80'; setPill('phaseLiveStatusPill', '✅ 정상 합산', 'ok'); }
+    else if(val >= -1.0){ valEl.style.color = '#fbbf24'; setPill('phaseLiveStatusPill', '⚠️ 부분 합산', 'warn'); }
+    else { valEl.style.color = '#f87171'; setPill('phaseLiveStatusPill', '❌ 역위상 상쇄', 'err'); }
+
+    if(val > phaseLivePeakDb){
+      phaseLivePeakDb = val;
+      if($('phasePeakHoldVal')) $('phasePeakHoldVal').textContent = `${phaseLivePeakDb >= 0 ? '+' : ''}${phaseLivePeakDb.toFixed(1)} dB`;
+    }
+
+    // Map [-6, +6] dB to [0%, 100%]
+    const norm = (v) => Math.max(0, Math.min(100, ((v + 6) / 12) * 100));
+    const fill = $('phaseGaugeFill');
+    const pk = $('phaseGaugePeak');
+    if(fill){
+      const pPos = norm(val);
+      if(pPos >= 50){
+        fill.style.left = '50%';
+        fill.style.width = (pPos - 50) + '%';
+        fill.style.background = val >= 2.0 ? '#22c55e' : '#38bdf8';
+      } else {
+        fill.style.left = pPos + '%';
+        fill.style.width = (50 - pPos) + '%';
+        fill.style.background = val < -1.0 ? '#ef4444' : '#f59e0b';
+      }
+    }
+    if(pk && phaseLivePeakDb > -900){
+      pk.style.display = 'block';
+      pk.style.left = `calc(${norm(phaseLivePeakDb)}% - 1.5px)`;
+    }
+
+    const subInfo = $('phaseLiveSubInfo');
+    if(subInfo){
+      const adj = pickAdjustSlotForDual(slotDef);
+      const refHint = res.hasRef
+        ? `개별(${slotDef.a}/${slotDef.b}) 기준 · 실시간 XO 음압 ${res.xoDb.toFixed(1)} dBFS`
+        : `개별 미측정(상대 XO 기준) · 실시간 XO 음압 ${res.xoDb.toFixed(1)} dBFS`;
+      subInfo.textContent = `조정 슬롯: ${getHelixSlotName(adj.slotId)} | ${refHint}`;
+    }
+  }
+
+  function startPhaseStepCapture(stepDef){
+    if(!isMicRunning && !isSimRunning){
+      showToast('먼저 1번에서 마이크(또는 가상 마이크)를 시작하세요.');
+      return;
+    }
+    if(isMmmActive || isAutoSeqRunning){
+      showToast('MMM 측정이 진행 중입니다. 먼저 완료/중단하세요.');
+      return;
+    }
+    if(isPhaseStepCapturing) return;
+
+    const slotDef = getActiveSlotDef();
+    if(!slotDef || !slotDef.a || !slotDef.b) return;
+    isPhaseStepCapturing = true;
+    phaseStepKey = stepDef.key;
+    phaseStepLabel = stepDef.label;
+    phaseStepSlotId = slotDef.id;
+    phaseStepDurSec = parseFloat($('phaseScanDurSelect').value) || state.phaseScanDurSec || 2;
+    state.phaseScanDurSec = phaseStepDurSec;
+    phaseStepFrames = 0;
+    phaseStepPowerAcc.fill(0);
+    phaseStepStartTime = performance.now();
+    phaseSimActiveAngle = stepDef.deg || 0;
+    applyAnalyserSmoothing();
+    requestWakeLock();
+    renderPhaseScanPanel();
+  }
+
+  function finishPhaseStepCapture(){
+    if(!isPhaseStepCapturing) return;
+    isPhaseStepCapturing = false;
+    applyAnalyserSmoothing();
+    const slotId = phaseStepSlotId || getActiveSlotDef().id;
+    const key = phaseStepKey;
+    const lbl = phaseStepLabel;
+    phaseStepKey = null; phaseStepSlotId = null;
+
+    if(phaseStepFrames < 2){
+      if($('phaseScanProg')) $('phaseScanProg').style.width = '0%';
+      if($('phaseScanStatusText')) $('phaseScanStatusText').textContent = '유효 프레임 부족 (핑크노이즈 재생 및 볼륨 확인)';
+      renderPhaseScanPanel();
+      showToast('신호가 약하거나 클리핑되어 스캔이 취소되었습니다.');
+      return;
+    }
+
+    const avg = new Array(30);
+    for(let i = 0; i < 30; i++){
+      const p = phaseStepPowerAcc[i] / phaseStepFrames;
+      avg[i] = p > 1e-16 ? 10 * Math.log10(p) : -110;
+    }
+    const slotDef = getSlotDefById(slotId) || getActiveSlotDef();
+    const calAvg = applyCalToBands(avg);
+    const res = computeXoSummationFromBands(calAvg, slotDef);
+
+    // Resolve step metadata (including flanking +/-22.5 deg steps)
+    let stepMeta = getPhaseScanStepsForSlot(slotDef).steps.find(s => s.key === key);
+    if(!stepMeta && key && key.startsWith('deg_')){
+      const d = parseFloat(key.slice(4));
+      stepMeta = { key, kind: 'angle', deg: d, label: d + '°', shortHelix: formatHelixAngleNotation(d) };
+    }
+    if(!stepMeta) stepMeta = { key, kind: 'angle', deg: 0, label: lbl, shortHelix: lbl };
+
+    if(!state.phaseScans[slotId]) state.phaseScans[slotId] = { steps: {}, confirmedKey: null };
+    state.phaseScans[slotId].steps[key] = {
+      key,
+      kind: stepMeta.kind,
+      deg: stepMeta.deg,
+      taMs: stepMeta.taMs || 0,
+      label: stepMeta.label,
+      shortHelix: stepMeta.shortHelix,
+      helixFull: formatHelixAngleFull(slotDef, stepMeta),
+      xoHz: res.xo,
+      xoDb: Math.round(res.xoDb * 100) / 100,
+      gainDb: Math.round(res.gainDb * 100) / 100,
+      hasRef: res.hasRef,
+      bands30: avg
+    };
+
+    if($('phaseScanProg')) $('phaseScanProg').style.width = '100%';
+    if($('phaseScanStatusText')) $('phaseScanStatusText').textContent = `✅ [${stepMeta.label}] 기록 완료 (${res.gainDb>=0?'+':''}${res.gainDb.toFixed(1)} dB · ${phaseStepFrames}프레임)`;
+    playCueTone('done');
+    renderPhaseScanPanel();
+    renderSlotGrid();
+    saveState();
+    showToast(`📐 ${stepMeta.label} 기록됨 (${res.gainDb>=0?'+':''}${res.gainDb.toFixed(1)} dB)`);
+  }
+
+  function confirmBestPhaseScan(){
+    const slotDef = getActiveSlotDef();
+    const best = getBestPhaseScanEntry(slotDef.id);
+    if(!best || !best.entry || !best.entry.bands30){
+      showToast('먼저 1개 이상의 각도/극성 스텝을 스캔하세요.');
+      return;
+    }
+    state.measurements[slotDef.id] = best.entry.bands30.slice();
+    state.phaseScans[slotDef.id].confirmedKey = best.key;
+    renderSlotGrid();
+    recomputeAll();
+    saveState();
+    showToast(`✅ ${slotDef.label} 최적 위상(${best.entry.label}) 확정 & 저장 완료`);
+  }
+
+  function renderPhaseScanPanel(){
+    const box = $('phaseMeasBox');
+    if(!box) return;
+    const isPhase = state.slotMode === 'phase';
+    box.classList.toggle('show', isPhase);
+    if(!isPhase) return;
+
+    const slotDef = getActiveSlotDef();
+    if(!slotDef || !slotDef.a || !slotDef.b) return;
+    const xo = getDualEffectiveXo(slotDef);
+    setPill('phasePairPill', `${slotDef.label} · XO ${fmtFreq(xo)}Hz`, 'info');
+    if($('phaseXoSpanLabel')) $('phaseXoSpanLabel').textContent = `${fmtFreq(xo)}Hz ±1/3oct`;
+    if($('phaseScanDurSelect')) $('phaseScanDurSelect').value = String(state.phaseScanDurSec || 2);
+
+    const cfg = getPhaseScanStepsForSlot(slotDef);
+    const fineBtn = $('btnPhaseFineToggle');
+    if(fineBtn){
+      fineBtn.style.display = cfg.isAngleMode ? 'inline-flex' : 'none';
+      fineBtn.textContent = state.phaseScanFine ? '22.5° (16스텝)' : '45° (8스텝)';
+      fineBtn.classList.toggle('active', state.phaseScanFine);
+    }
+
+    const rec = state.phaseScans[slotDef.id];
+    const savedSteps = (rec && rec.steps) ? rec.steps : {};
+    const best = getBestPhaseScanEntry(slotDef.id);
+
+    const grid = $('phaseStepGrid');
+    if(grid){
+      grid.className = 'phase-step-grid' + (cfg.isAngleMode ? '' : ' cols3');
+      grid.innerHTML = cfg.steps.map(st => {
+        const sVal = savedSteps[st.key];
+        const isCap = isPhaseStepCapturing && phaseStepSlotId === slotDef.id && phaseStepKey === st.key;
+        const isBest = best && best.key === st.key;
+        const cls = ['p-step-btn', sVal ? 'has-val' : '', isCap ? 'is-capturing' : '', isBest ? 'is-best' : ''].join(' ');
+        const vTxt = isCap ? '⏺ 스캔중' : (sVal ? `${isBest ? '🥇 ' : ''}${sVal.gainDb>=0?'+':''}${sVal.gainDb.toFixed(1)}dB` : '탭하여 측정');
+        return `<button type="button" class="${cls}" data-pstep="${st.key}">
+          <span class="pa">${st.label}</span>
+          <span class="ph">${st.shortHelix}</span>
+          <span class="pv">${vTxt}</span>
+        </button>`;
+      }).join('');
+    }
+
+    // Flanking +/-22.5 deg smart micro-scan chips when in 45-deg SUB mode & >=2 coarse steps recorded
+    const fineRow = $('phaseFineRow');
+    const fineGrid = $('phaseFineGrid');
+    if(fineRow && fineGrid){
+      if(cfg.isAngleMode && !state.phaseScanFine && best && best.count >= 2 && best.entry.kind === 'angle'){
+        const baseD = Math.round(best.entry.deg / 45) * 45;
+        const flanks = [((baseD - 22.5) + 360) % 360, (baseD + 22.5) % 360];
+        fineRow.classList.add('show');
+        fineGrid.innerHTML = flanks.map(fd => {
+          const k = 'deg_' + fd;
+          const sVal = savedSteps[k];
+          const isCap = isPhaseStepCapturing && phaseStepSlotId === slotDef.id && phaseStepKey === k;
+          const isBest = best && best.key === k;
+          const cls = ['p-step-btn', 'is-fine-suggest', sVal ? 'has-val' : '', isCap ? 'is-capturing' : '', isBest ? 'is-best' : ''].join(' ');
+          const vTxt = isCap ? '⏺ 스캔중' : (sVal ? `${isBest ? '🥇 ' : ''}${sVal.gainDb>=0?'+':''}${sVal.gainDb.toFixed(1)}dB` : '±22.5° 미세 스캔');
+          return `<button type="button" class="${cls}" data-pstep="${k}">
+            <span class="pa">${fd}°</span>
+            <span class="ph">${formatHelixAngleNotation(fd)}</span>
+            <span class="pv">${vTxt}</span>
+          </button>`;
+        }).join('');
+      } else {
+        fineRow.classList.remove('show');
+      }
+    }
+
+    // Winner Summary & Mini Bar Chart
+    const resBox = $('phaseScanResultBox');
+    if(resBox){
+      if(best && best.count >= 1){
+        resBox.classList.add('show');
+        const isConf = best.confirmedKey === best.key;
+        setPill('phaseBestPill', isConf ? `✅ 확정: ${best.entry.label}` : `🥇 최고: ${best.entry.label} (${best.entry.gainDb>=0?'+':''}${best.entry.gainDb.toFixed(1)}dB)`, 'ok');
+
+        // Build ordered mini bar chart for recorded steps
+        const recList = Object.values(savedSteps).sort((a,b) => (a.deg || 0) - (b.deg || 0));
+        const vals = recList.map(x => x.hasRef ? x.gainDb : x.xoDb);
+        const minV = Math.min(...vals) - 1.5;
+        const maxV = Math.max(...vals);
+        const span = Math.max(2.0, maxV - minV);
+        $('phaseMiniBars').innerHTML = recList.map(it => {
+          const v = it.hasRef ? it.gainDb : it.xoDb;
+          const hPct = Math.max(10, Math.min(100, ((v - minV) / span) * 100));
+          const isB = it.key === best.key;
+          return `<div class="pmb-col" title="${it.label}: ${it.gainDb>=0?'+':''}${it.gainDb.toFixed(1)} dB">
+            <div class="pmb-bar ${isB ? 'is-best' : ''}" style="height:${hPct.toFixed(0)}%;"></div>
+            <div class="pmb-lbl">${it.label.replace(' (정위상)','').replace(' (반전)','').replace('TA ','')}</div>
+          </div>`;
+        }).join('');
+
+        const spreadTxt = best.count >= 2 ? ` (최저 각도 대비 <strong>+${best.spreadDb.toFixed(1)} dB</strong> 이득)` : '';
+        const qualTxt = best.entry.gainDb >= 2.0 ? '정상 합산' : (best.entry.gainDb >= -1.0 ? '부분 합산 (TA 미세 조정 권장)' : '상쇄 잔류 (타 각도 추가 스캔 권장)');
+        $('phaseBestSummary').innerHTML =
+          `<strong>HELIX PC-Tool 입력:</strong> <code style="color:#fde68a;">${best.entry.helixFull}</code><br>` +
+          `• 측정 ${best.count}개 스텝 중 최고 합산: <strong>${best.entry.gainDb>=0?'+':''}${best.entry.gainDb.toFixed(1)} dB</strong>${spreadTxt} · ${qualTxt}`;
+        $('btnPhaseConfirmBest').textContent = isConf
+          ? `✅ 확정 완료 (${best.entry.label}) — 다시 저장`
+          : `✅ 최적 각도(${best.entry.label}) 확정 & 슬롯 저장 (6번 위상 반영)`;
+      } else {
+        resBox.classList.remove('show');
+      }
+    }
+
+    if(!isMicRunning && !isSimRunning){
+      if($('phaseLiveGainVal')) { $('phaseLiveGainVal').textContent = '--.- dB'; $('phaseLiveGainVal').style.color = '#64748b'; }
+      setPill('phaseLiveStatusPill', '마이크 시작 필요', 'warn');
+    }
+  }
+
   // --- Dual XO Phase Evaluation ---
   function evaluateDualPhase(slotDef){
     const box = $('phaseBox');
     if(!box) return;
-    if(state.slotMode !== 'dual' || !slotDef || !slotDef.xoHz){ box.classList.remove('show'); return; }
+    if((state.slotMode !== 'dual' && state.slotMode !== 'phase') || !slotDef || !slotDef.xoHz){ box.classList.remove('show'); return; }
     box.classList.add('show');
+    const xo = getDualEffectiveXo(slotDef);
+    const scanBest = getBestPhaseScanEntry(slotDef.id);
+    const scanNote = scanBest ? `<div style="margin-top:4px;font-size:11px;color:#86efac;">📐 스텝 스캔 최적: <strong>${scanBest.entry.helixFull}</strong> (${scanBest.entry.gainDb>=0?'+':''}${scanBest.entry.gainDb.toFixed(1)} dB)</div>` : '';
     const dualRaw = state.measurements[slotDef.id];
     if(!dualRaw){
-      box.innerHTML = `<strong>⚡ XO PHASE ZONE (${fmtFreq(slotDef.xoHz)} Hz ±1/3옥타브)</strong><br><span style="color:var(--muted);">${slotDef.label} 동시 MMM 측정 시 위상 합산·상쇄를 자동 판정합니다.</span>`;
+      box.innerHTML = `<strong>⚡ XO PHASE ZONE (${fmtFreq(xo)} Hz ±1/3옥타브)</strong><br><span style="color:var(--muted);">${slotDef.label} 동시 MMM 측정 또는 📐 위상측정 스텝 스캔 확정 시 위상 합산·상쇄를 자동 판정합니다.</span>${scanNote}`;
       return;
     }
     const dualMeas = applyCalToBands(dualRaw);
-    const xo = slotDef.xoHz, fLo = xo / Math.pow(2, 1/3), fHi = xo * Math.pow(2, 1/3);
+    const fLo = xo / Math.pow(2, 1/3), fHi = xo * Math.pow(2, 1/3);
     const xoIdx = [];
     for(let i = 0; i < 30; i++) if(HELIX_30[i] >= fLo * 0.95 && HELIX_30[i] <= fHi * 1.05) xoIdx.push(i);
     const rawA = state.measurements[slotDef.a], rawB = state.measurements[slotDef.b];
@@ -3554,7 +4167,7 @@ canvas.phase-canvas{
       if(avgG >= 2.0){ badge = `<span class="pill ok">✅ 정상 합산 (+${avgG.toFixed(1)} dB)</span>`; desc = '크로스오버 위상이 정상 정렬되어 에너지가 잘 합산됩니다.'; }
       else if(avgG >= -1.0){ badge = `<span class="pill warn">⚠️ 부분 합산 (${avgG>=0?'+':''}${avgG.toFixed(1)} dB)</span>`; desc = '타임얼라인먼트(0.02~0.1ms) 미세 조정으로 합산을 높일 수 있습니다.'; }
       else { badge = `<span class="pill err">❌ 상쇄 딥 (${avgG.toFixed(1)} dB)</span>`; desc = '역위상 상쇄 발생 — 한쪽 채널 위상 180° 반전 후 재측정하세요.'; }
-      box.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:4px;"><strong>⚡ XO PHASE (${fmtFreq(xo)}Hz)</strong>${badge}</div><div style="color:#cbd5e1;">${desc}</div>`;
+      box.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:4px;"><strong>⚡ XO PHASE (${fmtFreq(xo)}Hz)</strong>${badge}</div><div style="color:#cbd5e1;">${desc}</div>${scanNote}`;
     } else {
       let xoAvg = 0; xoIdx.forEach(i => xoAvg += dualMeas[i]); xoAvg /= Math.max(1, xoIdx.length);
       const refAvg = (dualMeas[Math.max(0, xoIdx[0]-2)] + dualMeas[Math.min(29, xoIdx[xoIdx.length-1]+2)]) / 2;
@@ -3704,8 +4317,9 @@ canvas.phase-canvas{
       ctx.fillRect(xOfIdx(4), padT, xOfIdx(8) - xOfIdx(4), ph);
     }
 
-    if(!isMulti && state.slotMode === 'dual' && slotDef.xoHz){
-      const fLo = slotDef.xoHz / Math.pow(2, 1/3), fHi = slotDef.xoHz * Math.pow(2, 1/3);
+    if(!isMulti && (state.slotMode === 'dual' || state.slotMode === 'phase') && slotDef.xoHz){
+      const effDualXo = getDualEffectiveXo(slotDef);
+      const fLo = effDualXo / Math.pow(2, 1/3), fHi = effDualXo * Math.pow(2, 1/3);
       let iLo = 0, iHi = 29;
       for(let i = 0; i < 30; i++) if(HELIX_30[i] <= fLo) iLo = i;
       for(let i = 29; i >= 0; i--) if(HELIX_30[i] >= fHi) iHi = i;
@@ -3831,7 +4445,10 @@ canvas.phase-canvas{
         isCurAuto ? (isAutoGapWaiting ? 'is-auto-waiting' : 'is-auto-measuring') : ''
       ].join(' ');
       const stepBadge = (isAuto && autoPos >= 0) ? `<span class="slot-step-badge">${autoPos + 1}</span>` : '';
-      return `<button type="button" class="${cls}" data-slot="${s.id}">${stepBadge}<span class="sn">${s.label}</span><span class="sr">${s.range}</span></button>`;
+      const pBest = (state.slotMode === 'phase' || state.slotMode === 'dual') ? getBestPhaseScanEntry(s.id) : null;
+      const pBadge = pBest ? `<span class="slot-phase-badge">${pBest.confirmedKey === pBest.key ? '✓' : '🥇'}${pBest.entry.label.replace(' (정위상)','').replace(' (반전)','')}</span>` : '';
+      const rangeLbl = (s.xoHz && (state.slotMode === 'phase' || state.slotMode === 'dual')) ? `XO ${fmtFreq(getDualEffectiveXo(s))}Hz` : s.range;
+      return `<button type="button" class="${cls}" data-slot="${s.id}">${stepBadge}${pBadge}<span class="sn">${s.label}</span><span class="sr">${rangeLbl}</span></button>`;
     }).join('');
 
     const band = getSlotBand(active.id);
@@ -3844,9 +4461,11 @@ canvas.phase-canvas{
       $('slotHint').textContent = `🔄 자동 연속 모드 (${qNames}) · 현재 선택: ${active.label} (${band.hpf}Hz ~ ${band.lpf}Hz)`;
     } else $('slotHint').textContent = active.isAll
       ? `ALL(전채널) 슬롯: 1단계 채널 Output Level(SUB ${p.subsonicHz}~${p.xoSub}Hz / HIGH ${fmtFreq(p.xoTw)}Hz~) + 2단계 핵심 PEQ를 분리 산출합니다.`
-      : (state.slotMode === 'dual'
-          ? `${active.label} 듀얼 합산 슬롯: ${fmtFreq(active.xoHz)}Hz ±1/3옥타브 위상 합산·상쇄 자동 판정`
-          : `${active.label} 개별 측정 슬롯 (${band.hpf}Hz ~ ${band.lpf}Hz)`);
+      : (state.slotMode === 'phase'
+          ? `📐 위상측정 모드 (${active.label} · XO ${fmtFreq(getDualEffectiveXo(active))}Hz): 실시간 합산 게이지 확인 & 각도 칩 스캔으로 최적 위상 확정`
+          : (state.slotMode === 'dual'
+              ? `${active.label} 듀얼 합산 슬롯: ${fmtFreq(getDualEffectiveXo(active))}Hz ±1/3옥타브 위상 합산·상쇄 자동 판정`
+              : `${active.label} 개별 측정 슬롯 (${band.hpf}Hz ~ ${band.lpf}Hz)`));
   }
 
   function renderTargetGrid(){
@@ -3968,7 +4587,7 @@ canvas.phase-canvas{
     }
     const tObj = TARGETS.find(t => t.id === state.targetId) || TARGETS[0];
     const lines = [
-      `[AudioStter RTA v1.7.2 — 전체 슬롯 통합 보정 리포트]`,
+      `[AudioStter RTA v1.8 — 전체 슬롯 통합 보정 리포트]`,
       `프리셋: ${p.name} | 측정 슬롯: ${measuredDefs.length}개`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `정밀 옵션: LM비선형(${state.lmOptMode?'ON':'OFF'}) · Shelf(${state.shelfMode?'ON':'OFF'}) · LR24타겟(${state.lr24Target?'ON':'OFF'}) · 1Hz정밀PEQ(${state.hrPeqMode?'ON':'OFF'}) · 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치(${state.punchGuard?'ON':'OFF'})`
@@ -4025,6 +4644,12 @@ canvas.phase-canvas{
         });
       } else {
         lines.push(`  • 위상 변경 불필요 (전 슬롯 안전)`);
+      }
+      if(lastPhaseAudit.phaseScanResults && lastPhaseAudit.phaseScanResults.length){
+        lines.push(`  [📐 위상 스텝 스캔 확정]`);
+        lastPhaseAudit.phaseScanResults.forEach(ps => {
+          lines.push(`  • ${ps.label}: ${ps.best.helixFull} (XO 합산 ${ps.best.gainDb>=0?'+':''}${ps.best.gainDb.toFixed(1)} dB)`);
+        });
       }
     }
 
@@ -4198,7 +4823,7 @@ canvas.phase-canvas{
     fineBody.innerHTML = rows.join('');
   }
 
-  // --- v1.7.2: Target Tilt Slope Guard & SQ High-End Tonal Audit Engine ---
+  // --- v1.8: Target Tilt Slope Guard & SQ High-End Tonal Audit Engine ---
   let lastSqAudit = null;
 
   function updateTiltStatusBar(){
@@ -5159,7 +5784,7 @@ canvas.phase-canvas{
     // 5. Dual Measured Slots (Direct Acoustic Phase Summation)
     measuredDuals.forEach(d => {
       const dualMeas = applyCalToBands(state.measurements[d.id]);
-      const xo = d.xoHz || 1000;
+      const xo = getDualEffectiveXo(d);
       const fLo = xo / Math.pow(2, 1/3), fHi = xo * Math.pow(2, 1/3);
       const xoIdx = [];
       for(let i = 0; i < 30; i++) if(HELIX_30[i] >= fLo * 0.95 && HELIX_30[i] <= fHi * 1.05) xoIdx.push(i);
@@ -5209,9 +5834,14 @@ canvas.phase-canvas{
           desc = `크로스오버 주변 꺼짐 없음 (개별 ${d.a}/${d.b} 동시 저장 시 정밀 합산 dB·각도 계산).`;
         }
       }
+      const scanBestD = getBestPhaseScanEntry(d.id);
+      if(scanBestD){
+        metric += ` · 스캔최적: ${scanBestD.entry.label}`;
+        desc += ` (📐 스텝 스캔: ${scanBestD.entry.helixFull})`;
+      }
       items.push({
-        category: '듀얼 실측 위상',
-        title: `듀얼 슬롯 — ${d.label}`,
+        category: scanBestD ? '위상 스캔 실측' : '듀얼 실측 위상',
+        title: `${scanBestD ? '위상 스캔' : '듀얼 슬롯'} — ${d.label}`,
         metric, status, badge, desc
       });
       if(status !== 'ok' && dualRx){
@@ -5248,6 +5878,10 @@ canvas.phase-canvas{
       globalMaxLrDeg, globalMaxLrFreq,
       globalMaxXoDeg, globalMaxXoLabel,
       acousticChecks, acousticWarn, acousticFail,
+      phaseScanResults: dualDefs.map(d => {
+        const b = getBestPhaseScanEntry(d.id);
+        return b ? { id: d.id, label: d.label, xo: getDualEffectiveXo(d), best: b.entry, spreadDb: b.spreadDb, count: b.count, confirmed: b.confirmedKey === b.key } : null;
+      }).filter(Boolean),
       xoSub: effXoPh.xoSub, xoTw: effXoPh.xoTw
     };
   }
@@ -5470,7 +6104,7 @@ canvas.phase-canvas{
       if(audit.warnCount > 0) tips.push(`⚠️ <strong>권장 미세조정(${audit.warnCount}건):</strong> 노란색 항목은 청감 확인 후 필요 시 Q값을 1.5~2.0으로 완화하거나 TA를 0.05ms 단위로 미세 조정하면 개선됩니다.`);
     }
     if(audit.acousticChecks === 0){
-      tips.push('💡 <strong>정밀 음향 위상 확인 팁:</strong> 3번 <code>듀얼 (2ch 위상 합산)</code> 탭에서 <code>SUB+MID L</code>, <code>MID L+HIGH L</code>을 추가 측정하면 실제 물리적 위상 상쇄 여부까지 자동 검증됩니다.');
+      tips.push('💡 <strong>정밀 음향 위상 확인 팁:</strong> 3번 <code>📐 위상측정</code> 탭에서 <code>SUB+MID L</code>, <code>MID L+HIGH L</code>을 추가 측정하면 실제 물리적 위상 상쇄 여부까지 자동 검증됩니다.');
     }
     guideEl.style.display = 'block';
     guideEl.innerHTML = tips.join('<br>');
@@ -5482,7 +6116,7 @@ canvas.phase-canvas{
     const p = PRESETS[state.presetKey];
     const tObj = TARGETS.find(t => t.id === state.targetId) || TARGETS[0];
     const lines = [
-      `[AudioStter RTA v1.7.2 — 위상 영향 종합 점검 리포트]`,
+      `[AudioStter RTA v1.8 — 위상 영향 종합 점검 리포트]`,
       `프리셋: ${p.name} | 타겟: ${tObj.name} | EQ모드: ${audit.srcMode === 'fine' ? '30밴드 FineEQ' : '스마트 PEQ'}`,
       `종합 판정: ${audit.overallText} (안전 ${audit.okCount} · 주의 ${audit.warnCount} · 위험 ${audit.errCount})`,
       `최대 L-R EQ 위상차: ${audit.globalMaxLrDeg !== null ? audit.globalMaxLrDeg.toFixed(1) + '° @ ' + fmtFreq(audit.globalMaxLrFreq) + 'Hz' : 'N/A'}`,
@@ -5496,6 +6130,12 @@ canvas.phase-canvas{
       audit.prescriptions.forEach((r, idx) => {
         lines.push(`${idx+1}. [${r.slotName}] (${r.badge}) → ${r.action}`);
         lines.push(`   근거: ${r.reason}`);
+      });
+    }
+    if(audit.phaseScanResults && audit.phaseScanResults.length){
+      lines.push(``, `=== 📐 실측 위상 스텝 스캔 결과 ===`);
+      audit.phaseScanResults.forEach(ps => {
+        lines.push(`  • [${ps.label} · XO ${fmtFreq(ps.xo)}Hz] ${ps.best.helixFull} | 합산 ${ps.best.gainDb>=0?'+':''}${ps.best.gainDb.toFixed(1)}dB (${ps.count}스텝 · ${ps.confirmed?'확정됨':'미확정'})`);
       });
     }
     lines.push(``, `=== 항목별 상세 점검 ===`);
@@ -5535,7 +6175,7 @@ canvas.phase-canvas{
     if(!res){ showToast('복사할 측정 데이터가 없습니다.'); return; }
 
     const lines = [
-      `[AudioStter RTA — HELIX Verified v1.7.2 리포트]`,
+      `[AudioStter RTA — HELIX Verified v1.8 리포트]`,
       `프리셋: ${PRESETS[state.presetKey].name} | 슬롯: ${slotDef.label}`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `정밀 옵션: LM비선형(${state.lmOptMode?'ON':'OFF'}) · Shelf(${state.shelfMode?'ON':'OFF'}) · LR24타겟(${state.lr24Target?'ON':'OFF'}) · 1Hz정밀PEQ(${state.hrPeqMode?'ON':'OFF'}) · 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치(${state.punchGuard?'ON':'OFF'})`,
@@ -5703,7 +6343,8 @@ canvas.phase-canvas{
       if(isAutoSeqRunning) abortAutoSeq('프리셋 변경으로 자동 측정 중단됨');
       state.presetKey = e.target.value;
       const list = state.slotMode === 'single' ? PRESETS[state.presetKey].single : PRESETS[state.presetKey].dual;
-      state.activeSlotId = (state.slotMode === 'single' && state.autoSeqEnabled) ? list[0].id : list[list.length - 1].id;
+      state.activeSlotId = ((state.slotMode === 'single' && state.autoSeqEnabled) || state.slotMode === 'phase') ? list[0].id : list[list.length - 1].id;
+      resetPhasePeakHold();
       syncAutoSeqUi(); renderSlotGrid(); recomputeAll(); saveState();
     });
     $('btnSlotSingle').addEventListener('click', () => {
@@ -5724,6 +6365,52 @@ canvas.phase-canvas{
       syncAutoSeqUi(); renderSlotGrid(); recomputeAll(); saveState();
       showToast(`🔄 자동 연속 모드 (${q.map(s=>s.label).join(' → ')})`);
     });
+    $('btnSlotPhase').addEventListener('click', () => {
+      if(isAutoSeqRunning) abortAutoSeq('위상측정 모드로 전환되어 자동 측정 중단됨');
+      state.slotMode = 'phase'; state.autoSeqEnabled = false;
+      const duals = PRESETS[state.presetKey].dual;
+      if(!duals.some(d => d.id === state.activeSlotId) && duals.length) state.activeSlotId = duals[0].id;
+      resetPhasePeakHold();
+      syncAutoSeqUi(); renderSlotGrid(); recomputeAll(); saveState();
+      showToast('📐 실시간 XO 위상측정 & 각도 스텝 스캔 모드');
+    });
+    $('btnPhasePeakReset').addEventListener('click', () => {
+      resetPhasePeakHold();
+      showToast('XO 합산 최고점(Peak Hold) 리셋됨');
+    });
+    $('phaseScanDurSelect').addEventListener('change', (e) => {
+      state.phaseScanDurSec = parseFloat(e.target.value) || 2;
+      saveState();
+    });
+    $('btnPhaseFineToggle').addEventListener('click', () => {
+      if(isPhaseStepCapturing){ showToast('스캔 진행 중에는 변경할 수 없습니다.'); return; }
+      state.phaseScanFine = !state.phaseScanFine;
+      renderPhaseScanPanel(); saveState();
+      showToast(state.phaseScanFine ? '22.5° 정밀 16스텝 표시' : '45° 빠른 8스텝 표시 (최적 주변 ±22.5° 자동 제안)');
+    });
+    $('btnPhaseScanClear').addEventListener('click', () => {
+      if(isPhaseStepCapturing){ showToast('스캔 진행 중에는 초기화할 수 없습니다.'); return; }
+      const id = getActiveSlotDef().id;
+      delete state.phaseScans[id];
+      resetPhasePeakHold();
+      renderSlotGrid(); recomputeAll(); saveState();
+      showToast(getActiveSlotDef().label + ' 위상 스캔 기록 초기화됨');
+    });
+    ['phaseStepGrid', 'phaseFineGrid'].forEach(gid => {
+      $(gid).addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pstep]');
+        if(!btn) return;
+        const key = btn.dataset.pstep;
+        const slotDef = getActiveSlotDef();
+        let st = getPhaseScanStepsForSlot(slotDef).steps.find(s => s.key === key);
+        if(!st && key.startsWith('deg_')){
+          const d = parseFloat(key.slice(4));
+          st = { key, kind: 'angle', deg: d, label: d + '°', shortHelix: formatHelixAngleNotation(d) };
+        }
+        if(st) safeRun('위상 스텝 스캔', () => startPhaseStepCapture(st));
+      });
+    });
+    $('btnPhaseConfirmBest').addEventListener('click', () => safeRun('최적 위상 확정', confirmBestPhaseScan));
     $('autoGapSelect').addEventListener('change', (e) => {
       state.autoGapSec = parseInt(e.target.value, 10) || 8;
       saveState();
@@ -5738,8 +6425,8 @@ canvas.phase-canvas{
     });
     $('slotGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-slot]'); if(!btn) return;
-      if(isAutoSeqRunning){ showToast('자동 연속 측정 진행 중에는 슬롯을 변경할 수 없습니다. 먼저 중단하세요.'); return; }
-      state.activeSlotId = btn.dataset.slot; syncAutoSeqUi(); renderSlotGrid(); recomputeAll(); saveState();
+      if(isAutoSeqRunning || isPhaseStepCapturing){ showToast('측정 진행 중에는 슬롯을 변경할 수 없습니다. 먼저 완료/중단하세요.'); return; }
+      state.activeSlotId = btn.dataset.slot; resetPhasePeakHold(); syncAutoSeqUi(); renderSlotGrid(); recomputeAll(); saveState();
     });
     $('btnApplyBand').addEventListener('click', () => {
       const hpf = Math.max(20, Math.min(20000, parseFloat($('inputHpf').value) || 30));
@@ -5762,7 +6449,7 @@ canvas.phase-canvas{
       drawRtaCanvas(); saveState(); showToast('After 비교 곡선 저장 완료');
     });
     $('btnDelSlot').addEventListener('click', () => {
-      if(isAutoSeqRunning || isMmmActive){ showToast('측정 진행 중에는 삭제할 수 없습니다. 먼저 완료/중단하세요.'); return; }
+      if(isAutoSeqRunning || isMmmActive || isPhaseStepCapturing){ showToast('측정 진행 중에는 삭제할 수 없습니다. 먼저 완료/중단하세요.'); return; }
       const id = state.activeSlotId;
       if(!state.measurements[id] && !state.snapshots[id]){
         showToast('현재 슬롯에 삭제할 데이터가 없습니다.');
@@ -5772,12 +6459,13 @@ canvas.phase-canvas{
       delete state.hrMeasurements[id];
       delete state.measQuality[id];
       delete state.snapshots[id];
+      delete state.phaseScans[id];
       Object.keys(state.checkedRows).forEach(k => { if(k.startsWith(id + '_')) delete state.checkedRows[k]; });
       renderSlotGrid(); recomputeAll(); saveState();
       showToast(getActiveSlotDef().label + ' 슬롯 데이터 삭제됨');
     });
     $('btnDelAllSlots').addEventListener('click', () => {
-      if(isAutoSeqRunning || isMmmActive){ showToast('측정 진행 중에는 삭제할 수 없습니다. 먼저 완료/중단하세요.'); return; }
+      if(isAutoSeqRunning || isMmmActive || isPhaseStepCapturing){ showToast('측정 진행 중에는 삭제할 수 없습니다. 먼저 완료/중단하세요.'); return; }
       const cnt = Object.keys(state.measurements).length + Object.keys(state.snapshots).length;
       if(cnt === 0){
         showToast('삭제할 슬롯 측정 데이터가 없습니다.');
@@ -5788,6 +6476,7 @@ canvas.phase-canvas{
       state.hrMeasurements = {};
       state.measQuality = {};
       state.snapshots = {};
+      state.phaseScans = {};
       state.checkedRows = {};
       renderSlotGrid(); recomputeAll(); saveState();
       showToast('🧹 전체 슬롯 측정 데이터 삭제 완료 (마이크 보정 유지)');
@@ -5797,7 +6486,7 @@ canvas.phase-canvas{
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `audiostter_rta_v172_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.href = url; a.download = `audiostter_rta_v18_backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('튜닝 세션 JSON 백업 완료');
     });
@@ -5811,10 +6500,10 @@ canvas.phase-canvas{
       reader.readAsText(file); e.target.value = '';
     });
     $('btnResetAll').addEventListener('click', () => {
-      if(isAutoSeqRunning || isMmmActive){ showToast('측정 진행 중에는 초기화할 수 없습니다. 먼저 완료/중단하세요.'); return; }
+      if(isAutoSeqRunning || isMmmActive || isPhaseStepCapturing){ showToast('측정 진행 중에는 초기화할 수 없습니다. 먼저 완료/중단하세요.'); return; }
       if(!confirm('저장된 모든 측정값과 캘리브레이션, 체크 내역을 초기화할까요?')) return;
       localStorage.removeItem(STORAGE_KEY);
-      state.measurements = {}; state.hrMeasurements = {}; state.measQuality = {}; state.snapshots = {}; state.customBands = {};
+      state.measurements = {}; state.hrMeasurements = {}; state.measQuality = {}; state.snapshots = {}; state.phaseScans = {}; state.customBands = {};
       state.checkedRows = {}; state.graphHiddenSlots = {}; state.calFileName = ''; state.calPoints = [];
       recomputeCalBands(); syncUiFromState(); recomputeAll();
       showToast('전체 데이터가 초기화되었습니다.');
@@ -6060,6 +6749,7 @@ canvas.phase-canvas{
       if(isMicRunning || isSimRunning){
         sampleFrame();
         drawRtaCanvas();
+        if(state.slotMode === 'phase') updatePhaseLiveGauge();
       }
     });
     requestAnimationFrame(loop);
