@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX PhaseScan v1.8.1",
+  "name": "AudioStter RTA — HELIX PhaseScan v1.8.2",
   "short_name": "AudioStter",
-  "description": "SUB + Front All Phase Scan Slot, Real-Time XO Summation Gauge, LM+Shelf PEQ Engine & SQ Audit (v1.8.1)",
+  "description": "T14 Jazz Punch (Contrabass & Saxophone) Target, SUB+Front Phase Scan, LM+Shelf PEQ & SQ Audit (v1.8.2)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
