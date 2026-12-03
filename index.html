@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>AudioStter RTA — HELIX EQ-Absorb v1.6.3.9</title>
+<title>AudioStter RTA — HELIX SQ Pro v1.6.3.10</title>
 <style>
 :root{
   --bg:#0b0f17;
@@ -375,6 +375,33 @@ canvas.phase-canvas{
   border-color:#a855f7;
 }
 
+
+.tilt-status-bar{
+  margin-top:6px;padding:6px 8px;border-radius:8px;font-size:11px;line-height:1.45;
+  background:#0a1322;border:1px solid #1e2d44;color:#cbd5e1;
+}
+.tilt-status-bar.st-ok{border-color:#15803d;background:#092014;color:#bbf7d0;}
+.tilt-status-bar.st-warn{border-color:#d97706;background:#261a06;color:#fde68a;}
+.tilt-status-bar.st-info{border-color:#0284c7;background:#0a2236;color:#bae6fd;}
+.sq-guide-box{
+  background:linear-gradient(135deg,#17132b,#0f1d2e);
+  border:1px solid #d97706;border-radius:12px;padding:10px;margin-top:10px;
+}
+.sq-item{
+  background:rgba(8,13,23,0.84);border:1px solid #24334b;border-left:3px solid #475569;
+  border-radius:8px;padding:7px 9px;margin-top:6px;font-size:11px;line-height:1.45;
+}
+.sq-item.st-ok{border-left-color:#22c55e;}
+.sq-item.st-warn{border-left-color:#f59e0b;background:rgba(36,24,7,0.78);}
+.sq-item.st-err{border-left-color:#ef4444;background:rgba(38,11,14,0.82);}
+.sq-item.st-info{border-left-color:#38bdf8;}
+.sq-item-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:800;color:#e2e8f0;margin-bottom:2px;flex-wrap:wrap;}
+.sq-item-body{color:#9fb2cc;}
+.sq-steps{
+  margin-top:8px;padding:7px 9px;border-radius:8px;background:#09111f;
+  border:1px dashed #ca8a04;font-size:11px;color:#fef08a;line-height:1.5;
+}
+
 .toast{
   position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
   background:#0f172a;border:1px solid var(--cyan);color:#e0f2fe;
@@ -395,7 +422,7 @@ canvas.phase-canvas{
     <div>
       <div class="brand-title">AudioStter RTA</div>
       <div class="brand-sub">
-        <span class="badge">HELIX EQ-Absorb v1.6.3.9</span>
+        <span class="badge">HELIX SQ Pro v1.6.3.10</span>
         <span class="badge badge-save" id="saveBadge">💾 자동저장 대기</span>
       </div>
     </div>
@@ -524,7 +551,7 @@ canvas.phase-canvas{
       <button class="btn sm" id="btnSlotAuto">🔄 자동 (연속)</button>
     </div>
 
-    <!-- v1.6.3.9 AUTO SEQUENTIAL MEASUREMENT PANEL -->
+    <!-- v1.6.3.10 AUTO SEQUENTIAL MEASUREMENT PANEL -->
     <div class="auto-seq-box" id="autoSeqBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#86efac;">🔄 자동 연속 측정 (HIGH L → SUB 순차)</span>
@@ -677,6 +704,7 @@ canvas.phase-canvas{
         <button class="btn sm" id="btnTiltHeavy">더 묵직하게 (+1.5)</button>
       </div>
       <div class="hint" style="margin-top:2px;">800Hz 중심으로 중저역 바디(100~400Hz)와 고역 기울기를 부드럽게 조절합니다. (T3 플랫 제외)</div>
+      <div class="tilt-status-bar st-ok" id="tiltStatusBar">✅ SQ 적정 기울기 확인 중...</div>
     </div>
 
     <label class="label" style="margin-top:8px;">타겟 커브 선택 (13종 — T13 묵직·단단·타격감 베이스+명료 보컬 추가)</label>
@@ -690,7 +718,7 @@ canvas.phase-canvas{
       <span class="pill info" id="eqSlotBadge">ALL</span>
     </div>
 
-    <!-- v1.6.3.9 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
+    <!-- v1.6.3.10 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
     <div class="eq-slot-bar-wrap">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#bae6fd;">🎚 슬롯별 보정값 바로 보기</span>
@@ -755,7 +783,7 @@ canvas.phase-canvas{
 
       <div class="hint" style="margin-top:0;">
         • <strong>📐 LR24 음향 타겟 &amp; 🎯 1Hz 정밀 PEQ:</strong> 개별 슬롯의 크로스오버 자연 감쇄(<code>-6dB @ XO</code>)를 타겟에 반영해 경계 헛부스트를 차단하고, <code>25~500Hz</code>는 1/12옥타브 고해상도 <code>1Hz</code> 단위로 Freq·Q·Gain을 동시 정밀 최적화합니다.<br>
-        • <strong>🎚 1단계 통합 레벨 ON/OFF:</strong> <strong>ON</strong>이면 Output Level을 먼저 산출하고, <strong>OFF</strong>로 끄면 Output Level 변경 없이 <code>MID</code> 통합 기준선에 맞춰 채널 간 음량 차이까지 EQ(광대역 <code>Q0.7~</code> 포함)가 자동 흡수합니다.<br>
+        • <strong>🎚 1단계 통합 레벨(-12~+4dB) ON/OFF:</strong> 1·2단계가 <strong>동일 패스밴드 기준선</strong>을 공유해 단차 없이 정렬됩니다. <strong>ON</strong>이면 Output Level(고감도 트위터 최대 <code>-12dB</code> 지원)을 먼저 산출하고, <strong>OFF</strong>이면 EQ(광대역 <code>Q0.7~</code>)가 자동 흡수합니다.<br>
         • <strong>🚗 대칭·펀치 가드:</strong> <code>L</code> 도어 과컷(<code>-4dB</code>) · <code>R</code> 콘솔 회절 부스트(<code>0dB</code>) · <code>&lt;160Hz ≤1.5dB</code> 좌우 제한 · <code>63~160Hz -2.5dB</code> 보호.
       </div>
     </div>
@@ -841,6 +869,21 @@ canvas.phase-canvas{
       <div style="text-align:center;padding:18px;color:var(--muted);border:1px solid var(--border);border-radius:10px;background:#0a101b;">측정된 슬롯이 없습니다.</div>
     </div>
 
+    <!-- v1.6.3.10 SQ HIGH-END TUNING GUIDE & TONAL BALANCE AUDIT -->
+    <div class="sq-guide-box" id="sqGuideBox">
+      <div class="row" style="justify-content:space-between;gap:6px;">
+        <strong style="font-size:12px;color:#fde68a;">🎼 SQ 하이엔드 전용 튜닝 가이드 &amp; 음색 진단</strong>
+        <div class="row" style="gap:5px;">
+          <span class="pill" id="sqGradePill">측정 대기</span>
+          <button type="button" class="btn sm" id="btnApplySqPreset" style="padding:3px 8px;font-size:11px;border-color:#f59e0b;color:#fde68a;">✨ SQ 추천 세팅</button>
+        </div>
+      </div>
+      <div id="sqAuditList" style="margin-top:4px;">
+        <div class="sq-item st-info"><div class="sq-item-body">측정 데이터가 있으면 트위터 과다·중역 함몰·XO 골짜기·좌우 고역 균형을 자동 진단하고 SQ 하이엔드 튜닝 순서를 안내합니다.</div></div>
+      </div>
+      <div class="sq-steps" id="sqStepGuide" style="display:none;"></div>
+    </div>
+
     <div class="subbox" style="margin-top:10px;" id="lrMatchBox">
       <div style="font-size:12px;font-weight:800;margin-bottom:4px;">⚖️ L / R 레벨 매칭 &amp; 좌우 EQ 대칭 편차 진단</div>
       <div class="diag-box" id="lrMatchText">좌/우 페어(예: MID L &amp; MID R, HIGH L &amp; HIGH R)를 동일 볼륨으로 측정하면 레벨 편차를 자동 계산합니다.</div>
@@ -895,7 +938,7 @@ canvas.phase-canvas{
       </div>
     </div>
 
-    <!-- v1.6.3.9 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
+    <!-- v1.6.3.10 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
     <div class="phase-rx-box" id="phaseRxBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#bae6fd;">🎯 슬롯별 위상 조정 처방 (HELIX PC-Tool 입력값)</strong>
@@ -1421,7 +1464,7 @@ canvas.phase-canvas{
       return;
     }
     const header = [
-      '* AudioStter RTA v1.6.3.9 Calibration File',
+      '* AudioStter RTA v1.6.3.10 Calibration File',
       '* Source: ' + (state.calFileName || 'Custom'),
       '* Format: Frequency(Hz)  Offset(dB) [Applied as -Cal]'
     ];
@@ -2320,8 +2363,39 @@ canvas.phase-canvas{
     return p.single.concat(p.dual).find(s => s.id === slotId) || null;
   }
 
-  // --- Patch 2 + v1.6.3.9: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
+  // --- Patch 2 + v1.6.3.10: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
   let unifiedLevelsCache = null;
+
+  // Single-source-of-truth passband anchor calculation shared identically by Stage 1 & Stage 2 (0.00 dB mismatch)
+  function computePassbandAnchorOffset(slotId, meas, target30){
+    const p = PRESETS[state.presetKey];
+    const band = getSlotBand(slotId);
+    const sysSub = p.subsonicHz || 30;
+    const active = [];
+    for(let i = 0; i < 30; i++){
+      if(HELIX_30[i] >= band.hpf * 0.94 && HELIX_30[i] <= band.lpf * 1.06) active.push(i);
+    }
+    if(active.length === 0) return { offset: 0, alignIdx: [] };
+
+    // Inner passband excluding XO roll-offs (1.15x HPF ~ 0.85x LPF), subsonic (<30Hz) & >=12.5kHz brickwall
+    const inner = active.filter(i => {
+      const f = HELIX_30[i];
+      const loOk = band.hpf <= 35 ? f >= sysSub * 0.96 : f >= band.hpf * 1.15;
+      const hiOk = band.lpf >= 18000 ? f <= 10000 : f <= band.lpf * 0.85;
+      return loOk && hiOk;
+    });
+    // Prefer vocal/midrange core (250~4000Hz) inside inner passband when >=4 bands exist (avoids 80~160Hz door boom skewing MID)
+    const midCore = inner.filter(i => HELIX_30[i] >= 250 && HELIX_30[i] <= 4000);
+    let alignIdx;
+    if(midCore.length >= 4) alignIdx = midCore;
+    else if(inner.length >= 2) alignIdx = inner;
+    else {
+      const safeCore = active.filter(i => HELIX_30[i] >= sysSub * 0.96 && HELIX_30[i] <= 10000);
+      alignIdx = safeCore.length >= 2 ? safeCore : active.slice();
+    }
+    const diffs = alignIdx.map(i => meas[i] - target30[i]).sort((a,b) => a - b);
+    return { offset: percentile(diffs, 0.65), alignIdx };
+  }
 
   function computeUnifiedAnchorInfo(){
     if(unifiedLevelsCache !== null) return unifiedLevelsCache || null;
@@ -2336,22 +2410,7 @@ canvas.phase-canvas{
     singles.forEach(s => {
       const meas = applyCalToBands(state.measurements[s.id]);
       const tgt = getAcousticTargetValsForSlot(s.id);
-      const band = getSlotBand(s.id);
-      const active = [];
-      for(let i = 0; i < 30; i++){
-        if(HELIX_30[i] >= band.hpf * 0.94 && HELIX_30[i] <= band.lpf * 1.06) active.push(i);
-      }
-      // Prefer inner passband core away from XO roll-off and >=12.5kHz brickwall
-      let core = active.filter(i => {
-        const f = HELIX_30[i];
-        const loOk = band.hpf <= 35 ? f >= (p.subsonicHz || 30) * 0.96 : f >= band.hpf * 1.15;
-        const hiOk = band.lpf >= 18000 ? f <= 10000 : f <= band.lpf * 0.85;
-        return loOk && hiOk;
-      });
-      if(core.length < 2) core = active.filter(i => HELIX_30[i] >= (p.subsonicHz || 30) * 0.96 && HELIX_30[i] <= 10000);
-      if(core.length === 0) core = active;
-      const diffs = core.map(i => meas[i] - tgt[i]).sort((a,b) => a - b);
-      ownOffsets[s.id] = percentile(diffs, 0.65);
+      ownOffsets[s.id] = computePassbandAnchorOffset(s.id, meas, tgt).offset;
     });
 
     // Establish system anchor from stereo MID / FR / WF channels
@@ -2375,11 +2434,14 @@ canvas.phase-canvas{
     const recLevels = {};
     const targetOffsets = {};
     const rawAbsorbNeeds = {};
+    const clampedDownIds = [];
     singles.forEach(s => {
       const monoSubBonus = (s.id === 'SUB' && hasStereoAnchor) ? 3.0 : 0.0;
       const val = rawNeeds[s.id] - normShift;
       rawAbsorbNeeds[s.id] = Math.round(val * 4) / 4;
-      recLevels[s.id] = Math.round(Math.max(-8.0, Math.min(4.0, val)) * 4) / 4;
+      // v1.6.3.10: Expanded Output Level attenuation clamp to -12.0 dB (handles high-sensitivity tweeters cleanly)
+      if(val < -12.25) clampedDownIds.push(s.label);
+      recLevels[s.id] = Math.round(Math.max(-12.0, Math.min(4.0, val)) * 4) / 4;
       targetOffsets[s.id] = sysAnchorOffset + monoSubBonus;
     });
 
@@ -2394,6 +2456,7 @@ canvas.phase-canvas{
       targetOffsets,
       sysRefOffset,
       sysAnchorOffset,
+      clampedDownIds,
       hasMonoSubBonus: singles.some(s => s.id === 'SUB') && hasStereoAnchor
     };
     return unifiedLevelsCache;
@@ -2420,15 +2483,9 @@ canvas.phase-canvas{
     }
     if(activeIdx.length === 0) return null;
 
-    // 1. Anchor Alignment (own channel anchor, or shared unified anchor when Stage 1 is OFF -> EQ absorbs level difference!)
+    // 1. Anchor Alignment (exact shared computePassbandAnchorOffset -> 0.00 dB Stage 1 / Stage 2 consistency!)
     const sysSubsonicHz = preset.subsonicHz || 30;
-    let alignIdx = activeIdx.filter(i => HELIX_30[i] >= 250 && HELIX_30[i] <= 4000);
-    if(alignIdx.length < 4){
-      const coreBand = activeIdx.filter(i => HELIX_30[i] >= sysSubsonicHz * 0.96 && HELIX_30[i] <= 10000);
-      alignIdx = coreBand.length >= 2 ? coreBand : activeIdx.slice();
-    }
-    const diffs = alignIdx.map(i => meas[i] - target30[i]).sort((a,b) => a - b);
-    const ownLevelOffset = percentile(diffs, 0.65);
+    const ownLevelOffset = computePassbandAnchorOffset(slotId, meas, target30).offset;
 
     const uniInfo = computeUnifiedAnchorInfo();
     const isEqAbsorbMode = !state.useStage1 && isSingleIndividualSlot(slotId) && !!(uniInfo && Object.prototype.hasOwnProperty.call(uniInfo.targetOffsets, slotId));
@@ -2469,7 +2526,7 @@ canvas.phase-canvas{
         const errs = hiIdx.map(i => targetShifted[i] - workMeas[i]).sort((a,b) => a - b);
         const hiErr = percentile(errs, 0.5);
         if(Math.abs(hiErr) >= 1.25){
-          const g = Math.round(Math.max(-3.0, Math.min(2.0, hiErr * 0.68)) * 4) / 4;
+          const g = Math.round(Math.max(-5.0, Math.min(2.5, hiErr * 0.72)) * 4) / 4;
           chLevels.HIGH = g;
           for(let i = 0; i < 30; i++){
             workMeas[i] += g / (1 + Math.pow(preset.xoTw / HELIX_30[i], 4));
@@ -3276,7 +3333,7 @@ canvas.phase-canvas{
     }
     const tObj = TARGETS.find(t => t.id === state.targetId) || TARGETS[0];
     const lines = [
-      `[AudioStter RTA v1.6.3.9 — 전체 슬롯 통합 보정 리포트]`,
+      `[AudioStter RTA v1.6.3.10 — 전체 슬롯 통합 보정 리포트]`,
       `프리셋: ${p.name} | 측정 슬롯: ${measuredDefs.length}개`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `정밀 옵션: LR24타겟(${state.lr24Target?'ON':'OFF'}) · 1Hz정밀PEQ(${state.hrPeqMode?'ON':'OFF'}) · 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치(${state.punchGuard?'ON':'OFF'})`
@@ -3312,6 +3369,12 @@ canvas.phase-canvas{
       }
     });
     lines.push(``, `=== L/R 레벨 매칭 & 좌우 편차 ===`, $('lrMatchText').textContent);
+    if(lastSqAudit){
+      lines.push(``, `=== SQ 하이엔드 음색 진단 (${lastSqAudit.grade}) ===`);
+      lastSqAudit.findings.forEach(f => {
+        lines.push(`  • [${f.badge}] ${f.title}`);
+      });
+    }
     if(lastPhaseAudit){
       lines.push(``, `=== 위상 영향 종합 점검 ===`);
       lines.push(`종합 판정: ${lastPhaseAudit.overallText} | 최대 L-R 위상차: ${lastPhaseAudit.globalMaxLrDeg!==null?lastPhaseAudit.globalMaxLrDeg.toFixed(1)+'°':'N/A'} | XO 위상차: ${lastPhaseAudit.globalMaxXoDeg!==null?lastPhaseAudit.globalMaxXoDeg.toFixed(1)+'°':'N/A'}`);
@@ -3368,9 +3431,13 @@ canvas.phase-canvas{
         const isCur = c.id === slotDef.id;
         return `<div class="s1-card ${isCur ? 'is-cur' : ''}"><div class="k">${c.label}</div><div class="v" style="font-size:14px;">${fmtLvl(c.db)}</div></div>`;
       }).join('');
-      $('stage1Desc').textContent = uni.hasMonoSubBonus
-        ? '※ 측정된 개별 채널을 MID 기준선으로 통합 정렬했습니다 (모노 SUB는 좌우 스테레오 합산분 +3dB 보정 반영). 이 Output Level을 먼저 입력한 뒤 아래 2단계 PEQ를 적용하세요.'
-        : '※ 측정된 개별 채널의 출력 편차를 통합 기준선으로 먼저 정리해 위상 왜곡과 출력 손실을 방지합니다.';
+      let s1Txt = uni.hasMonoSubBonus
+        ? '※ 측정된 개별 채널을 MID 기준선으로 통합 정렬했습니다 (모노 SUB는 좌우 스테레오 합산분 +3dB 보정 · 최대 -12dB 감쇄 지원). 이 Output Level을 먼저 입력한 뒤 아래 2단계 PEQ를 적용하세요.'
+        : '※ 측정된 개별 채널의 출력 편차를 MID 통합 기준선으로 먼저 정리해 위상 왜곡과 출력 손실을 방지합니다 (최대 -12dB 감쇄 지원).';
+      if(uni.clampedDownIds && uni.clampedDownIds.length){
+        s1Txt += ` (ℹ️ ${uni.clampedDownIds.join(', ')} 편차가 -12dB를 초과합니다 — 앰프 게인도 함께 낮추면 노이즈 플로어가 더 조용해집니다.)`;
+      }
+      $('stage1Desc').textContent = s1Txt;
     } else if(!state.useStage1 && uniAll && uniAll.channels.length >= 2){
       s1Box.classList.add('show', 'is-eq-absorb');
       $('stage1Title').textContent = '🎛 Output Level 고정 — EQ 레벨 자동 흡수 모드 (1단계 OFF)';
@@ -3484,6 +3551,238 @@ canvas.phase-canvas{
       );
     }
     fineBody.innerHTML = rows.join('');
+  }
+
+  // --- v1.6.3.10: Target Tilt Slope Guard & SQ High-End Tonal Audit Engine ---
+  let lastSqAudit = null;
+
+  function updateTiltStatusBar(){
+    const bar = $('tiltStatusBar');
+    if(!bar) return;
+    const eff = getEffectiveTargetVals();
+    const slope = eff[26] - eff[4]; // 10kHz - 63Hz
+    bar.className = 'tilt-status-bar';
+    if(state.targetId === 'T3'){
+      bar.classList.add('st-info');
+      bar.innerHTML = 'ℹ️ <strong>T3 플랫 (0.0 dB):</strong> 스튜디오 기준선이라 차량 실내에서는 고역이 밝고 쏘기 쉽습니다. 고급 SQ 음질은 <strong>T1 하만 · T12 하이엔드 · T13</strong>을 권장합니다.';
+    } else if(slope < -18.0){
+      bar.classList.add('st-warn');
+      bar.innerHTML = `⚠️ <strong>과도한 기울기 (${slope.toFixed(1)} dB · 63Hz→10kHz):</strong> SQ 하이엔드 적정 범위(<code>-12 ~ -17 dB</code>)를 넘어 저음이 무겁고 고역 윤기가 답답해질 수 있습니다. <strong>무게감 보정 (권장)</strong>으로 되돌리세요.`;
+    } else if(slope > -10.0){
+      bar.classList.add('st-warn');
+      bar.innerHTML = `⚠️ <strong>기울기 완만 (${slope.toFixed(1)} dB · 63Hz→10kHz):</strong> 고역이 다소 밝게 들릴 수 있습니다.`;
+    } else {
+      bar.classList.add('st-ok');
+      bar.innerHTML = `✅ <strong>SQ 적정 기울기 (${slope.toFixed(1)} dB · 63Hz→10kHz):</strong> 저역 무게감과 고역 개방감이 자연스럽게 어우러지는 하이엔드 밸런스입니다.`;
+    }
+  }
+
+  function runSqTonalAudit(){
+    const p = PRESETS[state.presetKey];
+    const measuredKeys = p.single.filter(s => !!state.measurements[s.id]).map(s => s.id);
+    if(measuredKeys.length === 0) return null;
+
+    const effTgt = getEffectiveTargetVals();
+    const slope = effTgt[26] - effTgt[4];
+    const findings = [];
+    let warnCnt = 0, errCnt = 0;
+
+    // 1. Target & Slope Check
+    if(state.targetId === 'T3'){
+      errCnt++;
+      findings.push({
+        status: 'err', title: '타겟 커브: T3 플랫(0dB) 선택됨',
+        badge: 'V자/자극 주의',
+        body: '차량 실내에서 0dB 플랫 타겟은 중역이 얇고 트위터가 날카롭게 들립니다. 상단 [✨ SQ 추천 세팅]으로 T1 하만 또는 T12/T13으로 변경하세요.'
+      });
+    } else if(slope < -18.0){
+      warnCnt++;
+      findings.push({
+        status: 'warn', title: `타겟 과틸트 (${slope.toFixed(1)} dB · 63Hz→10kHz)`,
+        badge: '답답함 주의',
+        body: 'T12/T13에 "더 묵직하게(+1.5)"가 중첩되면 고역 윤기와 공기감이 줄어듭니다. 4번 틸트를 "무게감 보정 (권장)"으로 맞추세요.'
+      });
+    } else {
+      findings.push({
+        status: 'ok', title: `타겟 기울기 적정 (${slope.toFixed(1)} dB · 63Hz→10kHz)`,
+        badge: '✅ SQ 적정',
+        body: '저역 펀치와 부드러운 고역 감쇄가 하이엔드 카오디오 표준 범위(-12 ~ -17.5 dB) 안에 있습니다.'
+      });
+    }
+
+    // 2. Tweeter vs Midrange Level Balance (Harshness / Sibilance)
+    const uni = computeUnifiedAnchorInfo();
+    const twIds = ['TW_L', 'TW_R'].filter(id => uni && Object.prototype.hasOwnProperty.call(uni.rawNeedMap, id));
+    if(twIds.length > 0){
+      const worstTwNeed = Math.min(...twIds.map(id => uni.rawNeedMap[id])); // negative means TW is louder than MID
+      const twSummary = twIds.map(id => `${getSlotDefById(id).label} ${uni.map[id]>0?'+':''}${uni.map[id].toFixed(2)}dB`).join(' / ');
+      if(worstTwNeed <= -5.0){
+        errCnt++;
+        findings.push({
+          status: 'err', title: `트위터 과다 출력 (MID 대비 최대 +${Math.abs(worstTwNeed).toFixed(1)} dB)`,
+          badge: '고역 자극 주의',
+          body: `트위터가 중역보다 크게 떠 있어 치찰음이 강하고 보컬이 뒤로 밀립니다. 1단계 Output Level (${twSummary})을 PC-Tool에 먼저 입력해 고역을 눌러주세요.`
+        });
+      } else if(worstTwNeed <= -2.5){
+        warnCnt++;
+        findings.push({
+          status: 'warn', title: `트위터 소폭 과다 (MID 대비 +${Math.abs(worstTwNeed).toFixed(1)} dB)`,
+          badge: '레벨 조정 권장',
+          body: `1단계 Output Level (${twSummary}) 적용 시 보컬 포커스와 고역 질감이 훨씬 고급스러워집니다.`
+        });
+      } else if(worstTwNeed >= 3.0){
+        warnCnt++;
+        findings.push({
+          status: 'warn', title: `트위터 출력 부족 (MID 대비 -${worstTwNeed.toFixed(1)} dB)`,
+          badge: '개방감 부족',
+          body: `트위터 레벨을 소폭 올리면(${twSummary}) 악기 배음과 해상력이 살아납니다.`
+        });
+      } else {
+        findings.push({
+          status: 'ok', title: '트위터 ↔ 미드 출력 밸런스 양호',
+          badge: '✅ 균형 양호',
+          body: '고역과 중역의 기본 레벨 균형이 자연스러워 자극 없는 톤을 만들기 좋은 상태입니다.'
+        });
+      }
+    }
+
+    // 3. Upper-Bass (80~160Hz) vs Lower-Mid Body (400~800Hz) Drop Check
+    const midCheckIds = ['MID_L', 'MID_R', 'FR_L', 'FR_R'].filter(id => !!state.measurements[id]);
+    const bodyRefIds = midCheckIds.length ? midCheckIds : (state.measurements['ALL'] ? ['ALL'] : []);
+    if(bodyRefIds.length){
+      const tgtGap = ((effTgt[5]+effTgt[6]+effTgt[7]+effTgt[8])/4) - ((effTgt[12]+effTgt[13]+effTgt[14]+effTgt[15])/4);
+      let maxExcess = -99, worstLbl = '';
+      bodyRefIds.forEach(id => {
+        const m = applyCalToBands(state.measurements[id]);
+        const ub = (m[5]+m[6]+m[7]+m[8]) / 4;     // 80~160Hz
+        const lm = (m[12]+m[13]+m[14]+m[15]) / 4; // 400~800Hz
+        const excess = (ub - lm) - tgtGap;
+        if(excess > maxExcess){ maxExcess = excess; worstLbl = getSlotDefById(id).label; }
+      });
+      if(maxExcess > 6.5){
+        errCnt++;
+        findings.push({
+          status: 'err', title: `상저역 팽창 vs 중역 함몰 (${worstLbl} 기준 +${maxExcess.toFixed(1)} dB 초과 낙차)`,
+          badge: '보컬 두께 보강 필요',
+          body: '80~160Hz 저역이 과하고 400~800Hz 보컬 몸통이 꺼져 소리가 가볍게 들릴 수 있습니다. 400~800Hz 딥을 억지 부스트하지 말고 80~160Hz 피크를 부드럽게 컷(PEQ)해 중역 밀도를 살리세요.'
+        });
+      } else if(maxExcess > 3.5){
+        warnCnt++;
+        findings.push({
+          status: 'warn', title: `상저역·중역 낙차 다소 큼 (${worstLbl} +${maxExcess.toFixed(1)} dB)`,
+          badge: '미세 정리 권장',
+          body: '산출된 스마트 PEQ로 80~250Hz 부밍만 정리하면 목소리 밀도와 펀치가 자연스럽게 살아납니다.'
+        });
+      }
+    }
+
+    // 4. Crossover Valley Check (MID 2~3.15kHz vs LR24 target before xoTw)
+    const midXoIds = ['MID_L', 'MID_R'].filter(id => !!state.measurements[id]);
+    if(midXoIds.length && p.xoTw >= 3000){
+      let worstDip = 0, worstMidLbl = '';
+      midXoIds.forEach(id => {
+        const m = applyCalToBands(state.measurements[id]);
+        const tgt = getAcousticTargetValsForSlot(id);
+        const off = computePassbandAnchorOffset(id, m, tgt).offset;
+        // 2kHz(19), 2.5kHz(20), 3.15kHz(21)
+        const dip = ((m[19]-(tgt[19]+off)) + (m[20]-(tgt[20]+off)) + (m[21]-(tgt[21]+off))) / 3;
+        if(dip < worstDip){ worstDip = dip; worstMidLbl = getSlotDefById(id).label; }
+      });
+      if(worstDip < -5.5){
+        warnCnt++;
+        findings.push({
+          status: 'warn', title: `2~3.15 kHz 크로스오버 골짜기 (${worstMidLbl} ${worstDip.toFixed(1)} dB)`,
+          badge: 'XO 2.8~3.0k 검토',
+          body: `미드우퍼 고역 감쇄가 ${fmtFreq(p.xoTw)}Hz 이전에 일찍 시작됩니다. PC-Tool에서 MID LPF / HIGH HPF를 2.8~3.0 kHz (LR24)로 낮춰 테스트하면 보컬 연결감이 매끄러워집니다. (트위터 보호: 2.5 kHz 이하 금지)`
+        });
+      }
+    }
+
+    // 5. L/R High-Frequency Sibilance Symmetry (6.3~8kHz)
+    if(state.measurements['TW_L'] && state.measurements['TW_R']){
+      const mL = applyCalToBands(state.measurements['TW_L']);
+      const mR = applyCalToBands(state.measurements['TW_R']);
+      const diff68 = ((mL[24]+mL[25])/2) - ((mR[24]+mR[25])/2); // 6.3k & 8k
+      if(Math.abs(diff68) > 2.5){
+        warnCnt++;
+        const loudSide = diff68 > 0 ? 'HIGH L' : 'HIGH R';
+        findings.push({
+          status: 'warn', title: `6.3~8 kHz 좌우 고역 비대칭 (L-R ${diff68>0?'+':''}${diff68.toFixed(1)} dB)`,
+          badge: '치찰음 정위 쏠림',
+          body: `${loudSide} 쪽 6.3~8kHz 에너지가 더 커 심벌·치찰음이 한쪽으로 쏠릴 수 있습니다. 차량 대칭 가드 ON 상태에서 좌우 독립 PEQ를 적용해 정렬하세요.`
+        });
+      }
+    }
+
+    // 6. SUB Presence Check
+    if(!state.measurements['SUB'] && !state.measurements['ALL'] && midCheckIds.length){
+      findings.push({
+        status: 'info', title: 'SUB (서브우퍼) 슬롯 미측정',
+        badge: '초저역 추가 권장',
+        body: '30~65 Hz 서브우퍼까지 함께 측정하면 초저역 무게감과 SUB↔MID 통합 Output Level·위상까지 한 번에 완성됩니다.'
+      });
+    }
+
+    let grade = 'S급 SQ 밸런스', gradeCls = 'ok';
+    if(errCnt >= 2){ grade = 'C급 V자/자극 주의'; gradeCls = 'err'; }
+    else if(errCnt === 1){ grade = 'B급 레벨/타겟 교정'; gradeCls = 'warn'; }
+    else if(warnCnt >= 1){ grade = 'A급 미세 다듬기'; gradeCls = 'info'; }
+
+    const steps = [];
+    if(state.targetId === 'T3' || slope < -18.0) steps.push('1) 상단 <strong>[✨ SQ 추천 세팅]</strong>을 눌러 타겟·기울기를 SQ 기준(<code>-14~-17 dB</code>)으로 맞춥니다.');
+    if(twIds.length && Math.min(...twIds.map(id => uni.rawNeedMap[id])) <= -2.5) steps.push('2) HELIX PC-Tool에 <strong>1단계 통합 Output Level</strong>(트위터 선행 감쇄 포함)을 먼저 입력합니다.');
+    else steps.push('2) HELIX PC-Tool 채널 Output Level을 확인한 뒤 <strong>2단계 스마트 PEQ</strong>(저Q 컷 위주)를 입력합니다.');
+    steps.push('3) 입력 후 3번에서 <strong>ALL</strong>을 1회 재측정해 4번 타겟 수렴과 6번 <strong>✅ 위상 안전</strong>(L-R ≤20° · XO ≤15°)을 최종 확인합니다.');
+
+    return { grade, gradeCls, findings, steps, slope };
+  }
+
+  function renderSqGuideSection(){
+    updateTiltStatusBar();
+    const audit = runSqTonalAudit();
+    lastSqAudit = audit;
+    const listEl = $('sqAuditList');
+    const stepEl = $('sqStepGuide');
+    if(!listEl) return;
+
+    if(!audit){
+      setPill('sqGradePill', '측정 대기', '');
+      listEl.innerHTML = '<div class="sq-item st-info"><div class="sq-item-body">측정 데이터가 있으면 트위터 과다·중역 함몰·XO 골짜기·좌우 고역 균형을 자동 진단하고 SQ 하이엔드 튜닝 순서를 안내합니다.</div></div>';
+      if(stepEl) stepEl.style.display = 'none';
+      return;
+    }
+
+    setPill('sqGradePill', audit.grade, audit.gradeCls);
+    listEl.innerHTML = audit.findings.map(f => {
+      const pCls = f.status === 'ok' ? 'ok' : (f.status === 'warn' ? 'warn' : (f.status === 'err' ? 'err' : 'info'));
+      return `<div class="sq-item st-${f.status}">
+        <div class="sq-item-head"><span>${f.title}</span><span class="pill ${pCls}" style="padding:1px 7px;font-size:10px;">${f.badge}</span></div>
+        <div class="sq-item-body">${f.body}</div>
+      </div>`;
+    }).join('');
+    if(stepEl){
+      stepEl.style.display = 'block';
+      stepEl.innerHTML = '<strong>🎯 SQ 하이엔드 권장 적용 순서</strong><br>' + audit.steps.join('<br>');
+    }
+  }
+
+  function applySqHighEndPreset(){
+    // Switch flat/aggressive targets to T1 Harman (keep musical targets like T1/T2/T6/T7/T10/T11/T12/T13)
+    if(['T3', 'T4', 'T8', 'T9'].includes(state.targetId)) state.targetId = 'T1';
+    state.warmthTilt = 'std';
+    state.mmmQualityGate = true;
+    state.lr24Target = true;
+    state.hrPeqMode = true;
+    state.cabinGuard = true;
+    state.punchGuard = true;
+    state.useStage1 = true;
+    state.maxPeqCount = 6;
+    state.limits = { maxBoost: 2.5, maxCut: -6.0, deadband: 1.25, dipGuard: 5.0 };
+    syncUiFromState();
+    recomputeAll();
+    saveState();
+    const tObj = TARGETS.find(t => t.id === state.targetId);
+    showToast(`✨ SQ 하이엔드 추천 세팅 적용 완료 (${tObj ? tObj.id : 'T1'} · 무게감 보정 · 1단계 통합 레벨 ON)`);
   }
 
   function renderLrMatching(){
@@ -4316,7 +4615,7 @@ canvas.phase-canvas{
     const p = PRESETS[state.presetKey];
     const tObj = TARGETS.find(t => t.id === state.targetId) || TARGETS[0];
     const lines = [
-      `[AudioStter RTA v1.6.3.9 — 위상 영향 종합 점검 리포트]`,
+      `[AudioStter RTA v1.6.3.10 — 위상 영향 종합 점검 리포트]`,
       `프리셋: ${p.name} | 타겟: ${tObj.name} | EQ모드: ${audit.srcMode === 'fine' ? '30밴드 FineEQ' : '스마트 PEQ'}`,
       `종합 판정: ${audit.overallText} (안전 ${audit.okCount} · 주의 ${audit.warnCount} · 위험 ${audit.errCount})`,
       `최대 L-R EQ 위상차: ${audit.globalMaxLrDeg !== null ? audit.globalMaxLrDeg.toFixed(1) + '° @ ' + fmtFreq(audit.globalMaxLrFreq) + 'Hz' : 'N/A'}`,
@@ -4354,6 +4653,7 @@ canvas.phase-canvas{
     evaluateDualPhase(slotDef);
     renderEqTables();
     renderAllSlotsOverview();
+    renderSqGuideSection();
     renderLrMatching();
     drawRtaCanvas();
     renderPhaseAuditSection();
@@ -4367,7 +4667,7 @@ canvas.phase-canvas{
     if(!res){ showToast('복사할 측정 데이터가 없습니다.'); return; }
 
     const lines = [
-      `[AudioStter RTA — HELIX Verified v1.6.3.9 리포트]`,
+      `[AudioStter RTA — HELIX Verified v1.6.3.10 리포트]`,
       `프리셋: ${PRESETS[state.presetKey].name} | 슬롯: ${slotDef.label}`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `가드: 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치보호(${state.punchGuard?'ON':'OFF'})`,
@@ -4795,6 +5095,7 @@ canvas.phase-canvas{
       renderEqTables(); renderAllSlotsOverview(); saveState();
     });
 
+    $('btnApplySqPreset').addEventListener('click', () => safeRun('SQ 추천 세팅 적용', applySqHighEndPreset));
     $('btnCopyReport').addEventListener('click', () => safeRun('현재 슬롯 리포트 복사', copyReport));
     $('btnCopyAllSlots').addEventListener('click', () => safeRun('전체 슬롯 리포트 복사', copyAllSlotsReport));
     $('btnClearChecks').addEventListener('click', () => {
@@ -4826,6 +5127,7 @@ canvas.phase-canvas{
     $('btnTiltHeavy').classList.toggle('active', state.warmthTilt === 'heavy');
     const lbl = state.warmthTilt === 'heavy' ? '더 묵직하게 (+1.5)' : (state.warmthTilt === 'light' ? '기존 1.6 (가볍게)' : '무게감 보정(권장)');
     setPill('warmthBadge', lbl, state.warmthTilt === 'light' ? 'info' : 'warn');
+    updateTiltStatusBar();
   }
 
   function syncUiFromState(){

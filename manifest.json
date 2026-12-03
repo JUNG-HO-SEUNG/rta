@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX EQ-Absorb v1.6.3.9",
+  "name": "AudioStter RTA — HELIX SQ Pro v1.6.3.10",
   "short_name": "AudioStter",
-  "description": "Output-Level-Free EQ Level Absorption, LR24 Acoustic Target, MMM Quality Gate & 1Hz Precision PEQ (v1.6.3.9)",
+  "description": "Unified Stage1/2 Anchor, -12dB Output Level Range, SQ High-End Tonal Audit & HELIX DSP Analyzer (v1.6.3.10)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
