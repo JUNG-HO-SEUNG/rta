@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX Precision v1.6.3.8",
+  "name": "AudioStter RTA — HELIX EQ-Absorb v1.6.3.9",
   "short_name": "AudioStter",
-  "description": "LR24 Acoustic Target, Unified Multi-Channel Output Level, MMM Quality Gate & 1/12-Oct 1Hz Precision PEQ (v1.6.3.8)",
+  "description": "Output-Level-Free EQ Level Absorption, LR24 Acoustic Target, MMM Quality Gate & 1Hz Precision PEQ (v1.6.3.9)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

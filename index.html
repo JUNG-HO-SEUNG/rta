@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>AudioStter RTA — HELIX Precision v1.6.3.8</title>
+<title>AudioStter RTA — HELIX EQ-Absorb v1.6.3.9</title>
 <style>
 :root{
   --bg:#0b0f17;
@@ -369,6 +369,11 @@ canvas.phase-canvas{
 .stage1-grid.cols-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin-top:8px;}
 .s1-card.is-cur{border-color:#38bdf8;background:rgba(12,42,66,0.85);box-shadow:0 0 0 1px rgba(56,189,248,0.4);}
 .tag-hr{background:#172554;color:#93c5fd;border:1px solid #2563eb;}
+.tag-lvl{background:#3b0764;color:#e9d5ff;border:1px solid #9333ea;}
+.stage1-box.is-eq-absorb{
+  background:linear-gradient(135deg,#1d1233,#101d30);
+  border-color:#a855f7;
+}
 
 .toast{
   position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
@@ -390,7 +395,7 @@ canvas.phase-canvas{
     <div>
       <div class="brand-title">AudioStter RTA</div>
       <div class="brand-sub">
-        <span class="badge">HELIX Precision v1.6.3.8</span>
+        <span class="badge">HELIX EQ-Absorb v1.6.3.9</span>
         <span class="badge badge-save" id="saveBadge">💾 자동저장 대기</span>
       </div>
     </div>
@@ -519,7 +524,7 @@ canvas.phase-canvas{
       <button class="btn sm" id="btnSlotAuto">🔄 자동 (연속)</button>
     </div>
 
-    <!-- v1.6.3.8 AUTO SEQUENTIAL MEASUREMENT PANEL -->
+    <!-- v1.6.3.9 AUTO SEQUENTIAL MEASUREMENT PANEL -->
     <div class="auto-seq-box" id="autoSeqBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#86efac;">🔄 자동 연속 측정 (HIGH L → SUB 순차)</span>
@@ -685,7 +690,7 @@ canvas.phase-canvas{
       <span class="pill info" id="eqSlotBadge">ALL</span>
     </div>
 
-    <!-- v1.6.3.8 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
+    <!-- v1.6.3.9 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
     <div class="eq-slot-bar-wrap">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#bae6fd;">🎚 슬롯별 보정값 바로 보기</span>
@@ -750,7 +755,7 @@ canvas.phase-canvas{
 
       <div class="hint" style="margin-top:0;">
         • <strong>📐 LR24 음향 타겟 &amp; 🎯 1Hz 정밀 PEQ:</strong> 개별 슬롯의 크로스오버 자연 감쇄(<code>-6dB @ XO</code>)를 타겟에 반영해 경계 헛부스트를 차단하고, <code>25~500Hz</code>는 1/12옥타브 고해상도 <code>1Hz</code> 단위로 Freq·Q·Gain을 동시 정밀 최적화합니다.<br>
-        • <strong>🎚 1단계 통합 레벨:</strong> 개별 슬롯 2개 이상 측정 시 <code>MID</code> 기준 전 채널 Output Level(모노 SUB <code>+3dB</code> 합산 보정 포함)을 자동 산출합니다.<br>
+        • <strong>🎚 1단계 통합 레벨 ON/OFF:</strong> <strong>ON</strong>이면 Output Level을 먼저 산출하고, <strong>OFF</strong>로 끄면 Output Level 변경 없이 <code>MID</code> 통합 기준선에 맞춰 채널 간 음량 차이까지 EQ(광대역 <code>Q0.7~</code> 포함)가 자동 흡수합니다.<br>
         • <strong>🚗 대칭·펀치 가드:</strong> <code>L</code> 도어 과컷(<code>-4dB</code>) · <code>R</code> 콘솔 회절 부스트(<code>0dB</code>) · <code>&lt;160Hz ≤1.5dB</code> 좌우 제한 · <code>63~160Hz -2.5dB</code> 보호.
       </div>
     </div>
@@ -758,7 +763,7 @@ canvas.phase-canvas{
     <!-- STAGE 1: HELIX CHANNEL OUTPUT LEVEL -->
     <div class="stage1-box" id="stage1Box">
       <div class="row" style="justify-content:space-between;">
-        <strong style="font-size:13px;color:#bae6fd;">🎚 1단계: HELIX Channel Gain &amp; Output Level (먼저 적용)</strong>
+        <strong id="stage1Title" style="font-size:13px;color:#bae6fd;">🎚 1단계: HELIX Channel Gain &amp; Output Level (먼저 적용)</strong>
         <span class="pill info" id="stage1RmsePill">레벨 보정</span>
       </div>
       <div class="stage1-grid" id="stage1Grid"></div>
@@ -890,7 +895,7 @@ canvas.phase-canvas{
       </div>
     </div>
 
-    <!-- v1.6.3.8 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
+    <!-- v1.6.3.9 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
     <div class="phase-rx-box" id="phaseRxBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#bae6fd;">🎯 슬롯별 위상 조정 처방 (HELIX PC-Tool 입력값)</strong>
@@ -1416,7 +1421,7 @@ canvas.phase-canvas{
       return;
     }
     const header = [
-      '* AudioStter RTA v1.6.3.8 Calibration File',
+      '* AudioStter RTA v1.6.3.9 Calibration File',
       '* Source: ' + (state.calFileName || 'Custom'),
       '* Format: Frequency(Hz)  Offset(dB) [Applied as -Cal]'
     ];
@@ -2315,14 +2320,14 @@ canvas.phase-canvas{
     return p.single.concat(p.dual).find(s => s.id === slotId) || null;
   }
 
-  // --- Patch 2: Unified Multi-Channel Reference Anchor & Automatic Output Level ---
+  // --- Patch 2 + v1.6.3.9: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
   let unifiedLevelsCache = null;
 
-  function computeUnifiedChannelLevels(){
-    if(unifiedLevelsCache !== null) return unifiedLevelsCache;
+  function computeUnifiedAnchorInfo(){
+    if(unifiedLevelsCache !== null) return unifiedLevelsCache || null;
     const p = PRESETS[state.presetKey];
     const singles = p.single.filter(s => !s.isAll && !!state.measurements[s.id]);
-    if(!state.useStage1 || singles.length < 2){
+    if(singles.length < 2){
       unifiedLevelsCache = false;
       return null;
     }
@@ -2356,7 +2361,7 @@ canvas.phase-canvas{
     const hasStereoAnchor = singles.some(s => /_(L|R)$/.test(s.id));
     const sysRefOffset = useRef.reduce((acc, id) => acc + ownOffsets[id], 0) / useRef.length;
 
-    // Raw needed Output Level per channel (mono SUB gets +3.0 dB target so it matches L+R stereo sum!)
+    // Raw needed level shift per channel (mono SUB gets +3.0 dB target so it matches L+R stereo sum!)
     const rawNeeds = {};
     singles.forEach(s => {
       const monoSubBonus = (s.id === 'SUB' && hasStereoAnchor) ? 3.0 : 0.0;
@@ -2366,19 +2371,37 @@ canvas.phase-canvas{
     // Normalize so loudest MID/FR anchor sits at 0.00 dB (cut-oriented to preserve amplifier headroom)
     const anchorNeeds = useRef.map(id => rawNeeds[id]);
     const normShift = Math.max(...anchorNeeds);
+    const sysAnchorOffset = sysRefOffset - normShift;
     const recLevels = {};
+    const targetOffsets = {};
+    const rawAbsorbNeeds = {};
     singles.forEach(s => {
+      const monoSubBonus = (s.id === 'SUB' && hasStereoAnchor) ? 3.0 : 0.0;
       const val = rawNeeds[s.id] - normShift;
+      rawAbsorbNeeds[s.id] = Math.round(val * 4) / 4;
       recLevels[s.id] = Math.round(Math.max(-8.0, Math.min(4.0, val)) * 4) / 4;
+      targetOffsets[s.id] = sysAnchorOffset + monoSubBonus;
     });
 
     unifiedLevelsCache = {
-      channels: singles.map(s => ({ id: s.id, label: s.label, db: recLevels[s.id], ownOffset: ownOffsets[s.id] })),
+      channels: singles.map(s => ({
+        id: s.id, label: s.label, db: recLevels[s.id], rawNeedDb: rawAbsorbNeeds[s.id],
+        ownOffset: ownOffsets[s.id], targetOffset: targetOffsets[s.id]
+      })),
       map: recLevels,
+      rawNeedMap: rawAbsorbNeeds,
+      ownOffsets,
+      targetOffsets,
       sysRefOffset,
+      sysAnchorOffset,
       hasMonoSubBonus: singles.some(s => s.id === 'SUB') && hasStereoAnchor
     };
     return unifiedLevelsCache;
+  }
+
+  function computeUnifiedChannelLevels(){
+    if(!state.useStage1) return null;
+    return computeUnifiedAnchorInfo();
   }
 
   function solveEqInternal(slotId, oppEqCurve){
@@ -2397,7 +2420,7 @@ canvas.phase-canvas{
     }
     if(activeIdx.length === 0) return null;
 
-    // 1. Anchor Alignment (65th percentile over passband core; excludes subsonic & >=12.5kHz roll-off)
+    // 1. Anchor Alignment (own channel anchor, or shared unified anchor when Stage 1 is OFF -> EQ absorbs level difference!)
     const sysSubsonicHz = preset.subsonicHz || 30;
     let alignIdx = activeIdx.filter(i => HELIX_30[i] >= 250 && HELIX_30[i] <= 4000);
     if(alignIdx.length < 4){
@@ -2405,17 +2428,23 @@ canvas.phase-canvas{
       alignIdx = coreBand.length >= 2 ? coreBand : activeIdx.slice();
     }
     const diffs = alignIdx.map(i => meas[i] - target30[i]).sort((a,b) => a - b);
-    const levelOffset = percentile(diffs, 0.65);
-    const targetShifted = target30.map(v => v + levelOffset);
+    const ownLevelOffset = percentile(diffs, 0.65);
 
-    // 2. Auto-Guard (In-Band Only): Subsonic (<preset.subsonicHz) & High Brickwall (>=12.5kHz drop)
+    const uniInfo = computeUnifiedAnchorInfo();
+    const isEqAbsorbMode = !state.useStage1 && isSingleIndividualSlot(slotId) && !!(uniInfo && Object.prototype.hasOwnProperty.call(uniInfo.targetOffsets, slotId));
+    const levelOffset = isEqAbsorbMode ? uniInfo.targetOffsets[slotId] : ownLevelOffset;
+    const absorbOffsetDb = isEqAbsorbMode ? (uniInfo.rawNeedMap[slotId] || 0) : 0;
+    const targetShifted = target30.map(v => v + levelOffset);
+    const localTargetShifted = target30.map(v => v + ownLevelOffset);
+
+    // 2. Auto-Guard (In-Band Only): Subsonic (<preset.subsonicHz) & High Brickwall (>=12.5kHz drop vs local passband)
     const subsonicHz = Math.max(sysSubsonicHz, band.hpf);
     const guardFlags = new Array(30).fill('');
     for(let k = 0; k < activeIdx.length; k++){
       const i = activeIdx[k];
       const f = HELIX_30[i];
       if(f < sysSubsonicHz * 0.96) guardFlags[i] = 'subsonic';
-      else if(f >= 12500 && (targetShifted[i] - meas[i]) > 3.0) guardFlags[i] = 'brickwall';
+      else if(f >= 12500 && (localTargetShifted[i] - meas[i]) > 3.0) guardFlags[i] = 'brickwall';
     }
 
     // 3. Stage 1: Channel Output Level Separation (SUB 30~xoSub, HIGH xoTw~10kHz) for ALL slot
@@ -2459,7 +2488,11 @@ canvas.phase-canvas{
       let minC = maxCut, maxB = maxBoost, pProt = false, cCon = false;
       if(f >= 12500) maxB = 0.0;
       if(state.punchGuard){
-        if(f >= 63 && f <= 160){ minC = Math.max(maxCut, -2.5); pProt = true; }
+        if(f >= 63 && f <= 160){
+          // In EQ-Absorb mode for an overly loud SUB, allow 63Hz to track the sub's overall level cut smoothly
+          const subCutFloor = (isEqAbsorbMode && slotId === 'SUB' && absorbOffsetDb < -2.0) ? Math.max(maxCut, absorbOffsetDb - 1.5) : -2.5;
+          minC = Math.max(maxCut, subCutFloor); pProt = true;
+        }
         else if(f >= 200 && f <= 315){ minC = Math.max(maxCut, -3.0); pProt = true; }
       }
       if(state.cabinGuard){
@@ -2469,7 +2502,8 @@ canvas.phase-canvas{
           if(f >= 160 && f <= 500){ maxB = 0.0; cCon = true; }
           if(f >= 800 && f <= 2000){ minC = Math.max(minC, -3.5); cCon = true; }
         } else if(isTweeter && f >= 4000){
-          maxB = Math.min(maxB, 0.5); cCon = true;
+          const twBoostCap = (isEqAbsorbMode && absorbOffsetDb > 0.5 && f < 12500) ? Math.min(maxBoost, Math.max(0.5, absorbOffsetDb + 0.5)) : 0.5;
+          maxB = Math.min(maxB, twBoostCap); cCon = true;
         }
         if(oppEqCurve){
           const oppG = interpLogArray(f, HELIX_30, oppEqCurve);
@@ -2487,8 +2521,9 @@ canvas.phase-canvas{
       return { minC, maxB, pProt, cCon };
     }
 
-    // 4. 30-band SBIR / Dip Guard & Bounds (for FineEQ + UI Stats + Weighting)
+    // 4. 30-band SBIR / Dip Guard & Bounds (evaluated on local passband error so EQ-Absorb level shifts never false-trigger dip guards)
     const initErrAfterLvl = targetShifted.map((t, i) => t - workMeas[i]);
+    const localErrCheck = localTargetShifted.map((t, i) => t - workMeas[i]);
     const dipFlag = new Array(30).fill(false);
     const bandMinCut = new Array(30).fill(maxCut);
     const bandMaxBoost = new Array(30).fill(maxBoost);
@@ -2503,11 +2538,12 @@ canvas.phase-canvas{
 
       if(activeIdx.includes(i)){
         if(guardFlags[i]){ dipFlag[i] = true; continue; }
-        const lE = i > 0 ? initErrAfterLvl[i-1] : initErrAfterLvl[i];
-        const rE = i < 29 ? initErrAfterLvl[i+1] : initErrAfterLvl[i];
-        if(f <= 500 && ((initErrAfterLvl[i] > 2.0 && lE < -1.0 && rE < -1.0) || (initErrAfterLvl[i] > 2.5 && (initErrAfterLvl[i] - 0.5*(lE + rE)) > 3.0))){
+        const curL = localErrCheck[i];
+        const lE = i > 0 ? localErrCheck[i-1] : curL;
+        const rE = i < 29 ? localErrCheck[i+1] : curL;
+        if(f <= 500 && ((curL > 2.0 && lE < -1.0 && rE < -1.0) || (curL > 2.5 && (curL - 0.5*(lE + rE)) > 3.0))){
           dipFlag[i] = true; guardFlags[i] = 'sbir';
-        } else if(initErrAfterLvl[i] > dipGuard + 1.5){
+        } else if(curL > dipGuard + 1.5){
           dipFlag[i] = true;
         }
       }
@@ -2558,7 +2594,8 @@ canvas.phase-canvas{
           const d = Math.abs(Math.log2(f / HELIX_30[j]));
           if(d < nearD){ nearD = d; near30 = j; }
         }
-        const isSkip = (f < sysSubsonicHz * 0.96) || (dipFlag[near30] && Math.abs(Math.log2(f / HELIX_30[near30])) < 0.14) || ((tVal - mVal) > dipGuard + 2.0);
+        const tLocalVal = tVal - (levelOffset - ownLevelOffset);
+        const isSkip = (f < sysSubsonicHz * 0.96) || (dipFlag[near30] && Math.abs(Math.log2(f / HELIX_30[near30])) < 0.14) || ((tLocalVal - mVal) > dipGuard + 2.0);
         optSkip.push(isSkip);
         const bwW = (f >= 63 && f <= 315) ? 1.15 : 1.0;
         optW.push(isSkip ? 0 : 0.25 * bwW);
@@ -2592,7 +2629,8 @@ canvas.phase-canvas{
       return Math.sqrt(sq / optWSum);
     }
 
-    const qCandidates = [1.2, 1.5, 2.0, 2.5, 3.5];
+    const useBroadQ = isEqAbsorbMode && Math.abs(absorbOffsetDb) >= 1.0;
+    const qCandidates = useBroadQ ? [0.7, 0.9, 1.2, 1.5, 2.0, 2.5, 3.5] : [1.2, 1.5, 2.0, 2.5, 3.5];
     const maxFilters = state.maxPeqCount || 6;
     const peqFilters = [];
     let optPred = optMeas.slice();
@@ -2635,6 +2673,7 @@ canvas.phase-canvas{
             bestCand = {
               freq: f0, q, gain: gQ,
               isHrPrecise: useHrGrid && f0 <= 520,
+              isBroadLevel: useBroadQ && q <= 0.95,
               punchCapped: bnd.pProt && gOpt < bnd.minC - 0.25,
               symCapped: bnd.cCon && (gOpt < bnd.minC - 0.25 || gOpt > bnd.maxB + 0.25)
             };
@@ -2671,7 +2710,8 @@ canvas.phase-canvas{
         }
 
         const qCands = [];
-        for(let qv = Math.max(1.0, bestQ - 0.6); qv <= Math.min(3.8, bestQ + 0.61); qv += 0.2){
+        const qMinRef = useBroadQ ? 0.6 : 1.0;
+        for(let qv = Math.max(qMinRef, bestQ - 0.6); qv <= Math.min(3.8, bestQ + 0.61); qv += 0.2){
           qCands.push(Math.round(qv * 10) / 10);
         }
 
@@ -2698,7 +2738,7 @@ canvas.phase-canvas{
             }
           }
         }
-        flt.freq = bestF; flt.q = bestQ; flt.gain = bestG;
+        flt.freq = bestF; flt.q = bestQ; flt.gain = bestG; flt.isBroadLevel = useBroadQ && bestQ <= 0.95;
         for(let j = 0; j < optFreqs.length; j++){
           optPred[j] = predWo[j] + peakingMagDb(optFreqs[j], bestF, bestG, bestQ, 48000);
         }
@@ -2754,7 +2794,8 @@ canvas.phase-canvas{
 
     return {
       slotId, meas, workMeas, targetShifted, activeIdx, dipFlag, limFlag, guardFlags, guardCount, punchProtected,
-      cabinConstrained, levelOffset, applyStage1, chLevels, rmseRaw, rmseAfterLvl,
+      cabinConstrained, levelOffset, ownLevelOffset, isEqAbsorbMode, absorbOffsetDb,
+      applyStage1, chLevels, rmseRaw, rmseAfterLvl,
       peqFilters, peqPred, peqEqCurve, rmseAfterPeq, peqMakeupDb,
       fineGains, finePred, rmseAfterFine, usedHrGrid: useHrGrid && !!rawHr
     };
@@ -2859,15 +2900,19 @@ canvas.phase-canvas{
     const singleDefs = p.single;
     const dualDefs = p.dual.filter(s => !!state.measurements[s.id]);
     const list = singleDefs.concat(dualDefs);
+    const uni = computeUnifiedChannelLevels();
     allSlotsGraphCache = list.map((s, idx) => {
       const raw = state.measurements[s.id];
       if(!raw) return { id: s.id, label: s.label, color: getSlotColor(s.id, idx), isAll: !!s.isAll, hasData: false };
       const meas = applyCalToBands(raw);
       const solved = solveEqForSlot(s.id);
-      const pred = solved ? (state.eqTab === 'fine' ? solved.finePred : solved.peqPred) : meas;
+      const basePred = solved ? (state.eqTab === 'fine' ? solved.finePred : solved.peqPred) : meas;
+      // When Stage 1 Unified Level is ON, include each individual channel's Stage 1 Output Level shift in the multi-slot prediction graph
+      const s1Shift = (!s.isAll && uni && Object.prototype.hasOwnProperty.call(uni.map, s.id)) ? uni.map[s.id] : 0;
+      const pred = s1Shift !== 0 ? basePred.map(v => v + s1Shift) : basePred;
       return {
         id: s.id, label: s.label, color: getSlotColor(s.id, idx), isAll: !!s.isAll, hasData: true,
-        meas, pred, levelOffset: solved ? solved.levelOffset : null
+        meas, pred, levelOffset: solved ? (solved.levelOffset + s1Shift) : null
       };
     });
   }
@@ -2928,8 +2973,11 @@ canvas.phase-canvas{
     } else if(isMulti){
       const visItems = allSlotsGraphCache.filter(it => it.hasData && !state.graphHiddenSlots[it.id]);
       const allItem = visItems.find(it => it.isAll);
+      const uniAnchor = computeUnifiedAnchorInfo();
       if(allItem && isFinite(allItem.levelOffset)){
         smoothCenterDb = allItem.levelOffset;
+      } else if(uniAnchor && isFinite(uniAnchor.sysAnchorOffset)){
+        smoothCenterDb = uniAnchor.sysAnchorOffset;
       } else if(visItems.length > 0){
         const offs = visItems.map(it => it.levelOffset).filter(v => isFinite(v)).sort((a,b) => a - b);
         if(offs.length) smoothCenterDb = offs[Math.floor(offs.length / 2)];
@@ -3172,6 +3220,8 @@ canvas.phase-canvas{
       const fL = v => (v === 0 ? '0.00dB' : (v > 0 ? '+' : '') + v.toFixed(2) + 'dB');
       if(!s.isAll && uniAll && Object.prototype.hasOwnProperty.call(uniAll.map, s.id)){
         s1Html = `<div class="all-slot-s1"><strong>1단계 통합 Output Level:</strong> ${s.label} <strong>${fL(uniAll.map[s.id])}</strong></div>`;
+      } else if(!s.isAll && res.isEqAbsorbMode){
+        s1Html = `<div class="all-slot-s1" style="border-color:#7c3aed;background:#1a1230;color:#e9d5ff;"><strong>🎛 Output Level 고정 (EQ 흡수):</strong> MID 기준 ${fL(res.absorbOffsetDb)} 편차를 아래 EQ에 자동 반영</div>`;
       } else if(res.applyStage1 && (res.chLevels.SUB !== 0 || res.chLevels.HIGH !== 0)){
         s1Html = `<div class="all-slot-s1"><strong>1단계 Output Level:</strong> SUB ${fL(res.chLevels.SUB)} · MID ${fL(res.chLevels.MID)} · HIGH ${fL(res.chLevels.HIGH)}</div>`;
       }
@@ -3226,16 +3276,22 @@ canvas.phase-canvas{
     }
     const tObj = TARGETS.find(t => t.id === state.targetId) || TARGETS[0];
     const lines = [
-      `[AudioStter RTA v1.6.3.8 — 전체 슬롯 통합 보정 리포트]`,
+      `[AudioStter RTA v1.6.3.9 — 전체 슬롯 통합 보정 리포트]`,
       `프리셋: ${p.name} | 측정 슬롯: ${measuredDefs.length}개`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `정밀 옵션: LR24타겟(${state.lr24Target?'ON':'OFF'}) · 1Hz정밀PEQ(${state.hrPeqMode?'ON':'OFF'}) · 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치(${state.punchGuard?'ON':'OFF'})`
     ];
     const uniRep = computeUnifiedChannelLevels();
+    const uniAnchorRep = computeUnifiedAnchorInfo();
     if(uniRep && uniRep.channels.length >= 2){
       lines.push(``, `=== 1단계: 전 채널 통합 HELIX Output Level (선적용) ===`);
       uniRep.channels.forEach(c => {
         lines.push(`  • ${c.label}: ${c.db>=0?'+':''}${c.db.toFixed(2)} dB`);
+      });
+    } else if(!state.useStage1 && uniAnchorRep && uniAnchorRep.channels.length >= 2){
+      lines.push(``, `=== Output Level 고정 (EQ 레벨 자동 흡수 모드) ===`);
+      uniAnchorRep.channels.forEach(c => {
+        lines.push(`  • ${c.label}: Output Level 0.00 dB 고정 (EQ 흡수 대상 편차 ${c.rawNeedDb>=0?'+':''}${c.rawNeedDb.toFixed(2)} dB)`);
       });
     }
     measuredDefs.forEach(s => {
@@ -3295,14 +3351,17 @@ canvas.phase-canvas{
       return;
     }
 
-    // Stage 1: Unified Multi-Channel Output Level (when >=2 individual slots measured) OR ALL-slot split
-    const uni = computeUnifiedChannelLevels();
+    // Stage 1: Unified Output Level (when ON) OR EQ-Only Level Absorption Status (when OFF)
+    const uniAll = computeUnifiedAnchorInfo();
+    const uni = state.useStage1 ? uniAll : null;
     const fmtLvl = (v) => {
       const cls = v > 0 ? 'gain-pos' : (v < 0 ? 'gain-neg' : 'gain-zero');
       return `<span class="${cls}">${v === 0 ? '0.00 dB' : (v > 0 ? '+' : '') + v.toFixed(2) + ' dB'}</span>`;
     };
+    s1Box.classList.remove('is-eq-absorb');
     if(uni && uni.channels.length >= 2){
       s1Box.classList.add('show');
+      $('stage1Title').textContent = '🎚 1단계: HELIX Channel Gain & Output Level (먼저 적용)';
       $('stage1Grid').className = 'stage1-grid cols-auto';
       $('stage1RmsePill').textContent = `통합 기준 · ${uni.channels.length}ch 자동 산출`;
       $('stage1Grid').innerHTML = uni.channels.map(c => {
@@ -3312,8 +3371,24 @@ canvas.phase-canvas{
       $('stage1Desc').textContent = uni.hasMonoSubBonus
         ? '※ 측정된 개별 채널을 MID 기준선으로 통합 정렬했습니다 (모노 SUB는 좌우 스테레오 합산분 +3dB 보정 반영). 이 Output Level을 먼저 입력한 뒤 아래 2단계 PEQ를 적용하세요.'
         : '※ 측정된 개별 채널의 출력 편차를 통합 기준선으로 먼저 정리해 위상 왜곡과 출력 손실을 방지합니다.';
+    } else if(!state.useStage1 && uniAll && uniAll.channels.length >= 2){
+      s1Box.classList.add('show', 'is-eq-absorb');
+      $('stage1Title').textContent = '🎛 Output Level 고정 — EQ 레벨 자동 흡수 모드 (1단계 OFF)';
+      $('stage1Grid').className = 'stage1-grid cols-auto';
+      $('stage1RmsePill').textContent = `EQ 흡수 · ${uniAll.channels.length}ch`;
+      $('stage1Grid').innerHTML = uniAll.channels.map(c => {
+        const isCur = c.id === slotDef.id;
+        return `<div class="s1-card ${isCur ? 'is-cur' : ''}"><div class="k">${c.label}</div><div class="v" style="font-size:13px;">${c.rawNeedDb === 0 ? '<span class="gain-zero">기준 0.0</span>' : fmtLvl(c.rawNeedDb)}</div></div>`;
+      }).join('');
+      const clipCh = uniAll.channels.filter(c => c.rawNeedDb < state.limits.maxCut - 0.5 || c.rawNeedDb > state.limits.maxBoost + 0.5);
+      let descTxt = '※ Output Level은 0 dB로 고정하고, MID 기준선 대비 각 채널의 음량 편차(위 수치)를 아래 EQ(광대역 Q0.7~ 포함)가 자동 흡수합니다.';
+      if(clipCh.length){
+        descTxt += ` (⚠️ ${clipCh.map(c => `${c.label} ${c.rawNeedDb>0?'+':''}${c.rawNeedDb.toFixed(1)}dB`).join(', ')} 편차가 현재 최대 컷(${state.limits.maxCut}dB)/부스트(+${state.limits.maxBoost}dB)보다 커서 일부만 흡수될 수 있습니다 — '최대 컷'을 넓히거나 30밴드 FineEQ를 활용하세요.)`;
+      }
+      $('stage1Desc').textContent = descTxt;
     } else if(res.applyStage1 && (res.chLevels.SUB !== 0 || res.chLevels.HIGH !== 0)){
       s1Box.classList.add('show');
+      $('stage1Title').textContent = '🎚 1단계: HELIX Channel Gain & Output Level (먼저 적용)';
       $('stage1Grid').className = 'stage1-grid';
       $('stage1RmsePill').textContent = `오차 ${res.rmseRaw.toFixed(2)} → ${res.rmseAfterLvl.toFixed(2)} dB`;
       $('stage1Grid').innerHTML = `
@@ -3342,11 +3417,12 @@ canvas.phase-canvas{
         guardedList.push(`${fmtFreq(HELIX_30[i])}Hz(${lbl})`);
       }
     }
-    if(guardedList.length || res.peqMakeupDb >= 0.75){
+    const showMakeup = !res.isEqAbsorbMode && res.peqMakeupDb >= 0.75;
+    if(guardedList.length || showMakeup){
       mb.classList.add('show');
       const parts = [];
       if(guardedList.length) parts.push(`<strong>🛡 자동 제외(헛보정 차단):</strong> ${guardedList.join(', ')}`);
-      if(res.peqMakeupDb >= 0.75){ const lvlTarget = slotDef.isAll ? 'Mid L/R (또는 마스터)' : slotDef.label; parts.push(`<strong>⚡ ${slotDef.label} 에너지 보상:</strong> PEQ 입력 후 체감 볼륨이 줄면 ${lvlTarget} Output Level을 <code>+${res.peqMakeupDb.toFixed(2)} dB</code> 보정하세요.`); }
+      if(showMakeup){ const lvlTarget = slotDef.isAll ? 'Mid L/R (또는 마스터)' : slotDef.label; parts.push(`<strong>⚡ ${slotDef.label} 에너지 보상:</strong> PEQ 입력 후 체감 볼륨이 줄면 ${lvlTarget} Output Level을 <code>+${res.peqMakeupDb.toFixed(2)} dB</code> 보정하세요.`); }
       mb.innerHTML = parts.join('<br>');
     } else {
       mb.classList.remove('show');
@@ -3362,6 +3438,7 @@ canvas.phase-canvas{
         const gCls = p.gain > 0 ? 'gain-pos' : 'gain-neg';
         const ct = getChannelTagForFreq(p.freq);
         let tags = slotDef.isAll ? `<span class="tag ${ct.cls}">${ct.text}</span>` : '';
+        if(p.isBroadLevel) tags += '<span class="tag tag-lvl">레벨흡수</span>';
         if(p.isHrPrecise) tags += '<span class="tag tag-hr">1Hz</span>';
         if(p.punchCapped) tags += '<span class="tag tag-punch">펀치</span>';
         if(p.symCapped) tags += '<span class="tag tag-sym">대칭보호</span>';
@@ -4239,7 +4316,7 @@ canvas.phase-canvas{
     const p = PRESETS[state.presetKey];
     const tObj = TARGETS.find(t => t.id === state.targetId) || TARGETS[0];
     const lines = [
-      `[AudioStter RTA v1.6.3.8 — 위상 영향 종합 점검 리포트]`,
+      `[AudioStter RTA v1.6.3.9 — 위상 영향 종합 점검 리포트]`,
       `프리셋: ${p.name} | 타겟: ${tObj.name} | EQ모드: ${audit.srcMode === 'fine' ? '30밴드 FineEQ' : '스마트 PEQ'}`,
       `종합 판정: ${audit.overallText} (안전 ${audit.okCount} · 주의 ${audit.warnCount} · 위험 ${audit.errCount})`,
       `최대 L-R EQ 위상차: ${audit.globalMaxLrDeg !== null ? audit.globalMaxLrDeg.toFixed(1) + '° @ ' + fmtFreq(audit.globalMaxLrFreq) + 'Hz' : 'N/A'}`,
@@ -4290,7 +4367,7 @@ canvas.phase-canvas{
     if(!res){ showToast('복사할 측정 데이터가 없습니다.'); return; }
 
     const lines = [
-      `[AudioStter RTA — HELIX Verified v1.6.3.8 리포트]`,
+      `[AudioStter RTA — HELIX Verified v1.6.3.9 리포트]`,
       `프리셋: ${PRESETS[state.presetKey].name} | 슬롯: ${slotDef.label}`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `가드: 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치보호(${state.punchGuard?'ON':'OFF'})`,
