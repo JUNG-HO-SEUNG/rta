@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX PhaseScan v1.8.4",
+  "name": "AudioStter RTA — HELIX PhaseScan v1.8.5",
   "short_name": "AudioStter",
-  "description": "T16 Grand Scale (T14 + Deep Sub Foundation & Orchestral Body) Target, SUB+Front Phase Scan, LM+Shelf PEQ & SQ Audit (v1.8.4)",
+  "description": "T17 Bass & Midrange Power Boost Target, SUB+Front Phase Scan, LM+Shelf PEQ & SQ Audit (v1.8.5)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
