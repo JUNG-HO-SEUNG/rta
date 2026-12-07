@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX PhaseScan v1.8.6",
+  "name": "AudioStter RTA — HELIX PhaseScan v1.8.7",
   "short_name": "AudioStter",
-  "description": "T18 High-End Reference (BBC Dip, Mud Cleanup & Sibilance/Air Separation) Target, SUB+Front Phase Scan, LM+Shelf PEQ & SQ Audit (v1.8.6)",
+  "description": "T19 Power Boost + BBC Dip Target (Setup B), SUB+Front Phase Scan, LM+Shelf PEQ & SQ Audit (v1.8.7)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
