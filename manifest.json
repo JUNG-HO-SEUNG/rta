@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX SQ Clean v2.0.1",
+  "name": "AudioStter RTA — HELIX SQ Clean v2.0.3",
   "short_name": "AudioStter",
-  "description": "Added T21 S-Grade SQ Master Reference Target (-15.0dB Slope), Bass/Punch Protection & Amp-Fixed Mode (v2.0.1)",
+  "description": "Separated L/R Imaging Guard (ON) & Cabin Fixed Rules (Optional OFF), T21 S-Grade Target & Amp-Fixed Mode (v2.0.3)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
