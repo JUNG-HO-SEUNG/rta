@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX PhaseScan v1.9.5",
+  "name": "AudioStter RTA — HELIX PhaseScan v1.9.7",
   "short_name": "AudioStter",
-  "description": "SUB=0.00ms Anchored Chained TA Compensation (Ch A->E), SQ Audit Auto-PEQ, Virtual ALL Sum & L/R Link Split (v1.9.5)",
+  "description": "HELIX 30-Band ISO / Parametric Frequency Snap, Auto Overlap Merge, SUB=0.00ms TA & SQ Auto-PEQ (v1.9.7)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

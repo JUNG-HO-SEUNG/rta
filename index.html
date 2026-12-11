@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>AudioStter RTA — HELIX PhaseScan v1.9.5</title>
+<title>AudioStter RTA — HELIX PhaseScan v1.9.7</title>
 <style>
 :root{
   --bg:#0b0f17;
@@ -409,6 +409,7 @@ canvas.phase-canvas{
 .tag-link{background:#4a044e;color:#f5d0fe;border:1px solid #d946ef;}
 .tag-ind{background:#0c4a6e;color:#bae6fd;border:1px solid #38bdf8;}
 .tag-sq{background:#451a03;color:#fde68a;border:1px solid #f59e0b;}
+.tag-merge{background:#1e1b4b;color:#c7d2fe;border:1px solid #818cf8;}
 .stage1-box.is-eq-absorb{
   background:linear-gradient(135deg,#1d1233,#101d30);
   border-color:#a855f7;
@@ -573,7 +574,7 @@ canvas.phase-canvas{
     <div>
       <div class="brand-title">AudioStter RTA</div>
       <div class="brand-sub">
-        <span class="badge">HELIX PhaseScan v1.9.5</span>
+        <span class="badge">HELIX PhaseScan v1.9.7</span>
         <span class="badge badge-save" id="saveBadge">💾 자동저장 대기</span>
       </div>
     </div>
@@ -704,7 +705,7 @@ canvas.phase-canvas{
       <button class="btn sm" id="btnSlotPhase">📐 위상측정</button>
     </div>
 
-    <!-- v1.9.5 AUTO SEQUENTIAL MEASUREMENT PANEL -->
+    <!-- v1.9.7 AUTO SEQUENTIAL MEASUREMENT PANEL -->
     <div class="auto-seq-box" id="autoSeqBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#86efac;">🔄 자동 연속 측정 (HIGH L → SUB 순차)</span>
@@ -737,7 +738,7 @@ canvas.phase-canvas{
     </div>
 
 
-    <!-- v1.9.5 REAL-TIME XO SUMMATION GAUGE & ANGLE STEP SCAN PANEL -->
+    <!-- v1.9.7 REAL-TIME XO SUMMATION GAUGE & ANGLE STEP SCAN PANEL -->
     <div class="phase-meas-box" id="phaseMeasBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#7dd3fc;">📐 실시간 XO 합산 게이지 &amp; 각도 스텝 스캔</span>
@@ -938,7 +939,7 @@ canvas.phase-canvas{
     <label class="label" style="margin-top:8px;">타겟 커브 선택 (20종 — T20 공간 밀도·바디 보강 추가)</label>
     <div class="target-grid" id="targetGrid"></div>
 
-    <!-- v1.9.5 CUSTOM TARGET CURVE EDITOR (6 TONAL SLIDERS) -->
+    <!-- v1.9.7 CUSTOM TARGET CURVE EDITOR (6 TONAL SLIDERS) -->
     <div class="ct-box" id="customTargetBox">
       <div class="row" style="justify-content:space-between;gap:6px;margin-bottom:8px;">
         <span style="font-size:12px;font-weight:800;color:#7dd3fc;">🎨 커스텀 타겟 편집기 (6개 음색 슬라이더)</span>
@@ -1008,7 +1009,7 @@ canvas.phase-canvas{
       <span class="pill info" id="eqSlotBadge">ALL</span>
     </div>
 
-    <!-- v1.9.5 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
+    <!-- v1.9.7 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
     <div class="eq-slot-bar-wrap">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#bae6fd;">🎚 슬롯별 보정값 바로 보기</span>
@@ -1034,8 +1035,12 @@ canvas.phase-canvas{
             <input type="checkbox" id="chkShelfMode" checked> 🎚 Shelf 필터
           </label>
           <label class="chk-inline" style="font-weight:700;color:#93c5fd;font-size:11px;">
-            <input type="checkbox" id="chkHrPeq" checked> 🎯 1Hz 정밀 PEQ
+            <input type="checkbox" id="chkHrPeq" checked> 🎯 저역 1/12oct 분석
           </label>
+          <select id="selFreqSnap" style="width:auto;padding:3px 6px;font-size:11px;border-color:#38bdf8;color:#bae6fd;font-weight:700;" title="HELIX PC-Tool 입력 가능 주파수 스냅">
+            <option value="iso30" selected>📌 HELIX 30밴드 ISO 고정</option>
+            <option value="param">🎚 파라메트릭(1/10/100Hz)</option>
+          </select>
           <label class="chk-inline" style="font-weight:700;color:#fde047;font-size:11px;">
             <input type="checkbox" id="chkSqAutoPeq" checked> 🎼 SQ 진단 PEQ 반영
           </label>
@@ -1087,7 +1092,7 @@ canvas.phase-canvas{
         • <strong>⚡ LM 비선형 + 🎚 Low/High-Shelf 연동:</strong> Greedy 초기값 위에 Levenberg-Marquardt로 <code>Peak · Low-Shelf · High-Shelf</code>의 <code>Freq·Q·Gain</code>을 동시 최적화합니다. 광대역 레벨·기울기는 부드러운 <code>Shelf (Q 0.5~1.0)</code>로 처리해 필터 소모와 위상 회전을 최소화합니다.<br>
         • <strong>🎚 1단계 통합 레벨(-12~+4dB) ON/OFF:</strong> 1·2단계가 <strong>동일 패스밴드 기준선</strong>을 공유해 단차 없이 정렬됩니다. <strong>ON</strong>이면 Output Level(고감도 트위터 최대 <code>-12dB</code> 지원)을 먼저 산출하고, <strong>OFF</strong>이면 EQ(광대역 <code>Q0.7~</code>)가 자동 흡수합니다.<br>
         • <strong>🎼 SQ 진단 PEQ 반영:</strong> SQ 음색 진단에서 감지된 <code>상저역 팽창(80~250Hz)</code>·<code>트위터 과다(컷 전용)</code>·<code>6.3~8kHz 좌우 치찰음 비대칭</code>·<code>2~3.15kHz XO 골짜기</code>를 PEQ 가중치와 목표선에 자동 반영합니다.<br>
-        • <strong>🔗 L/R Link 분리:</strong> 좌우 페어(MID/HIGH)의 공통 오차는 <code>🔗공통(Link)</code> 필터로 먼저 잡고, 좌우 편차만 <code>160Hz↑</code> 1~2개 <code>⚡독립</code> 필터로 분리해 L-R 위상차를 최소화합니다.<br>
+        • <strong>🔗 L/R Link 분리:</strong> 좌우 페어(MID/HIGH)의 공통 오차는 <code>🔗공통(Link)</code> 필터로 먼저 잡고, 좌우 편차만 <code>160Hz↑</code> 1~2개 <code>⚡독립</code> 필터로 분리하며, 공통·독립 주파수가 <code>0.25옥타브</code> 이내로 겹치면 <code>🔀병합</code>으로 자동 정리합니다.<br>
         • <strong>🚗 대칭·펀치 가드:</strong> <code>L</code> 도어 과컷(<code>-4dB</code>) · <code>R</code> 콘솔 회절 부스트(<code>0dB</code>) · <code>&lt;160Hz ≤1.5dB</code> · <code>1.6~4kHz ≤2.0dB</code>(보컬·XO 정위 보호) 좌우 제한 · <code>63~160Hz -2.5dB</code> 보호.
       </div>
     </div>
@@ -1173,7 +1178,7 @@ canvas.phase-canvas{
       <div style="text-align:center;padding:18px;color:var(--muted);border:1px solid var(--border);border-radius:10px;background:#0a101b;">측정된 슬롯이 없습니다.</div>
     </div>
 
-    <!-- v1.9.5 SQ HIGH-END TUNING GUIDE & TONAL BALANCE AUDIT -->
+    <!-- v1.9.7 SQ HIGH-END TUNING GUIDE & TONAL BALANCE AUDIT -->
     <div class="sq-guide-box" id="sqGuideBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#fde68a;">🎼 SQ 하이엔드 전용 튜닝 가이드 &amp; 음색 진단</strong>
@@ -1244,7 +1249,7 @@ canvas.phase-canvas{
       </div>
     </div>
 
-    <!-- v1.9.5 PEQ-INDUCED TIME ALIGNMENT (TA) DELTA & COMPENSATION CARD (SUB=0.00ms ANCHOR, CH A->E) -->
+    <!-- v1.9.7 PEQ-INDUCED TIME ALIGNMENT (TA) DELTA & COMPENSATION CARD (SUB=0.00ms ANCHOR, CH A->E) -->
     <div class="ta-comp-box" id="taCompBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong id="taCompTitle" style="font-size:12px;color:#86efac;">⏱ PEQ 적용 후 TA 자동 보정 (SUB = 0.00ms 기준 · Ch A→E)</strong>
@@ -1269,7 +1274,7 @@ canvas.phase-canvas{
       </div>
     </div>
 
-    <!-- v1.9.5 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
+    <!-- v1.9.7 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
     <div class="phase-rx-box" id="phaseRxBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#bae6fd;">🎯 슬롯별 위상 조정 처방 (HELIX PC-Tool 입력값)</strong>
@@ -1538,6 +1543,7 @@ canvas.phase-canvas{
     lmOptMode: true,
     shelfMode: true,
     hrPeqMode: true,
+    freqSnapMode: 'iso30',
     sqAutoPeqMode: true,
     linkSplitMode: true,
     cabinGuard: true,
@@ -1639,7 +1645,7 @@ canvas.phase-canvas{
         targetId: state.targetId, customTargets: state.customTargets, warmthTilt: state.warmthTilt, smoothIdx: state.smoothIdx,
         yScaleWide: state.yScaleWide, yLock: state.yLock, yLockedCenter: state.yLockedCenter,
         graphAllSlots: state.graphAllSlots, graphAllSource: state.graphAllSource, graphAllShowTarget: state.graphAllShowTarget, graphAllShowVirtual: state.graphAllShowVirtual, graphHiddenSlots: state.graphHiddenSlots,
-        eqTab: state.eqTab, phaseAuditSrc: state.phaseAuditSrc, mmmQualityGate: state.mmmQualityGate, lr24Target: state.lr24Target, lmOptMode: state.lmOptMode, shelfMode: state.shelfMode, hrPeqMode: state.hrPeqMode, sqAutoPeqMode: state.sqAutoPeqMode, linkSplitMode: state.linkSplitMode, cabinGuard: state.cabinGuard, punchGuard: state.punchGuard, useStage1: state.useStage1,
+        eqTab: state.eqTab, phaseAuditSrc: state.phaseAuditSrc, mmmQualityGate: state.mmmQualityGate, lr24Target: state.lr24Target, lmOptMode: state.lmOptMode, shelfMode: state.shelfMode, hrPeqMode: state.hrPeqMode, freqSnapMode: state.freqSnapMode, sqAutoPeqMode: state.sqAutoPeqMode, linkSplitMode: state.linkSplitMode, cabinGuard: state.cabinGuard, punchGuard: state.punchGuard, useStage1: state.useStage1,
         maxPeqCount: state.maxPeqCount, limits: state.limits, checkedRows: state.checkedRows
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -1707,6 +1713,7 @@ canvas.phase-canvas{
         if(typeof d.lmOptMode === 'boolean') state.lmOptMode = d.lmOptMode;
         if(typeof d.shelfMode === 'boolean') state.shelfMode = d.shelfMode;
         if(typeof d.hrPeqMode === 'boolean') state.hrPeqMode = d.hrPeqMode;
+        if(d.freqSnapMode === 'iso30' || d.freqSnapMode === 'param') state.freqSnapMode = d.freqSnapMode;
         if(typeof d.sqAutoPeqMode === 'boolean') state.sqAutoPeqMode = d.sqAutoPeqMode;
         if(typeof d.linkSplitMode === 'boolean') state.linkSplitMode = d.linkSplitMode;
         if(typeof d.cabinGuard === 'boolean') state.cabinGuard = d.cabinGuard;
@@ -1730,6 +1737,22 @@ canvas.phase-canvas{
       return (Math.abs(k - Math.round(k)) < 0.01 ? k.toFixed(0) : k.toFixed(2).replace(/0$/,'')) + 'k';
     }
     return String(f);
+  }
+
+  function snapHelixFreq(fRaw){
+    const f = Math.max(25, Math.min(20000, fRaw));
+    if(state.freqSnapMode === 'param'){
+      if(f < 200) return Math.round(f);
+      if(f < 2000) return Math.round(f / 10) * 10;
+      return Math.round(f / 100) * 100;
+    }
+    // Default 'iso30': snap strictly to HELIX 30-band ISO standard frequencies (100% selectable in PC-Tool)
+    let bestF = HELIX_30[0], bestD = 1e9;
+    for(let i = 0; i < HELIX_30.length; i++){
+      const d = Math.abs(Math.log2(f / HELIX_30[i]));
+      if(d < bestD){ bestD = d; bestF = HELIX_30[i]; }
+    }
+    return bestF;
   }
 
   function getActiveSlotDef(){
@@ -1916,7 +1939,7 @@ canvas.phase-canvas{
       return;
     }
     const header = [
-      '* AudioStter RTA v1.9.5 Calibration File',
+      '* AudioStter RTA v1.9.7 Calibration File',
       '* Source: ' + (state.calFileName || 'Custom'),
       '* Format: Frequency(Hz)  Offset(dB) [Applied as -Cal]'
     ];
@@ -2693,7 +2716,7 @@ canvas.phase-canvas{
     showToast(savedDef.label + ' MMM 측정 저장 완료');
   }
 
-  // --- v1.9.5 Unified RBJ Biquad Engine (Peak + Low-Shelf + High-Shelf) ---
+  // --- v1.9.7 Unified RBJ Biquad Engine (Peak + Low-Shelf + High-Shelf) ---
   function filterBiquadMagDb(freq, type, f0, gainDb, Q, fs){
     if(Math.abs(gainDb) < 1e-4) return 0;
     const A = Math.pow(10, gainDb / 40);
@@ -3002,7 +3025,7 @@ canvas.phase-canvas{
     return p.single.concat(p.dual).find(s => s.id === slotId) || null;
   }
 
-  // --- Patch 2 + v1.9.5: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
+  // --- Patch 2 + v1.9.7: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
   let unifiedLevelsCache = null;
   let sqDirectivesCache = null;
 
@@ -3079,7 +3102,7 @@ canvas.phase-canvas{
       const monoSubBonus = (s.id === 'SUB' && hasStereoAnchor) ? 3.0 : 0.0;
       const val = rawNeeds[s.id] - normShift;
       rawAbsorbNeeds[s.id] = Math.round(val * 4) / 4;
-      // v1.9.5: Expanded Output Level attenuation clamp to -12.0 dB (handles high-sensitivity tweeters cleanly)
+      // v1.9.7: Expanded Output Level attenuation clamp to -12.0 dB (handles high-sensitivity tweeters cleanly)
       if(val < -12.25) clampedDownIds.push(s.label);
       recLevels[s.id] = Math.round(Math.max(-12.0, Math.min(4.0, val)) * 4) / 4;
       targetOffsets[s.id] = sysAnchorOffset + monoSubBonus;
@@ -3196,7 +3219,7 @@ canvas.phase-canvas{
     return computeUnifiedAnchorInfo();
   }
 
-  // --- v1.9.5: Pure JS Box-Projected Levenberg-Marquardt (LM) Joint Nonlinear PEQ Engine ---
+  // --- v1.9.7: Pure JS Box-Projected Levenberg-Marquardt (LM) Joint Nonlinear PEQ Engine ---
   function solveLinearSystem(A, b){
     const n = b.length;
     const M = new Array(n);
@@ -3487,7 +3510,7 @@ canvas.phase-canvas{
       const tp = types[k];
       const isShelf = (tp === 'lowshelf' || tp === 'highshelf');
       const fRaw = Math.pow(2, th[3*k] / SF);
-      const fQ = fRaw < 1000 ? Math.round(fRaw) : Math.round(fRaw / 10) * 10;
+      const fQ = snapHelixFreq(fRaw);
       const qLo = isShelf ? 0.5 : qMin;
       const qHi = isShelf ? 1.0 : qMax;
       const qQ = Math.round(Math.max(qLo, Math.min(qHi, th[3*k+1] * SQ)) * 10) / 10;
@@ -3507,7 +3530,7 @@ canvas.phase-canvas{
     }
     qFilters.sort((a,b) => a.freq - b.freq);
 
-    // v1.9.5 Post-quantization near-duplicate Peak merge/prune (prevents <0.16 oct overlap or ping-pong after 10Hz rounding)
+    // v1.9.7 Post-quantization near-duplicate Peak merge/prune (prevents <0.16 oct overlap or ping-pong after 10Hz rounding)
     const mergedQ = [];
     for(let k = 0; k < qFilters.length; k++){
       const flt = qFilters[k];
@@ -3517,7 +3540,7 @@ canvas.phase-canvas{
         if(prev.gain * flt.gain > 0){
           // Same sign overlap -> merge into single smooth filter
           const fAvg = (prev.freq * w1 + flt.freq * w2) / Math.max(w1 + w2, 1e-6);
-          const fM = fAvg < 1000 ? Math.round(fAvg) : Math.round(fAvg / 10) * 10;
+          const fM = snapHelixFreq(fAvg);
           const bndM = cfg.getBoundsAtFreq(fM);
           const gSum = Math.round(Math.max(bndM.minC, Math.min(bndM.maxB, prev.gain + flt.gain)) * 4) / 4;
           const qM = Math.round(Math.max(qMin, Math.min(qMax, Math.min(prev.q, flt.q) * 0.85)) * 10) / 10;
@@ -3597,7 +3620,7 @@ canvas.phase-canvas{
     const uniInfo = computeUnifiedAnchorInfo();
     const hasUniSlot = isSingleIndividualSlot(slotId) && !!(uniInfo && Object.prototype.hasOwnProperty.call(uniInfo.targetOffsets, slotId));
     const isEqAbsorbMode = !state.useStage1 && hasUniSlot;
-    // v1.9.5: When Stage 1 Output Level hits -12dB/+4dB clamp, pass the exact leftover residual to Stage 2 EQ
+    // v1.9.7: When Stage 1 Output Level hits -12dB/+4dB clamp, pass the exact leftover residual to Stage 2 EQ
     const stage1ClampResidDb = (state.useStage1 && hasUniSlot)
       ? Math.round(((uniInfo.rawNeedMap[slotId] || 0) - (uniInfo.map[slotId] || 0)) * 4) / 4
       : 0;
@@ -3883,7 +3906,7 @@ canvas.phase-canvas{
           const l0 = Math.log2(fLoS), l1 = Math.log2(fHiS);
           for(let fi = 0; fi < 5; fi++){
             const fRaw = Math.pow(2, l0 + (fi / 4) * (l1 - l0));
-            const f0 = fRaw < 1000 ? Math.round(fRaw) : Math.round(fRaw / 10) * 10;
+            const f0 = snapHelixFreq(fRaw);
             const bnd = getShelfBounds(sType, f0);
             for(let qi = 0; qi < shelfQCands.length; qi++){
               const q = shelfQCands[qi];
@@ -3922,7 +3945,7 @@ canvas.phase-canvas{
       for(let i = 0; i < optFreqs.length; i++){
         if(optSkip[i] || optW[i] <= 0) continue;
         if(Math.abs(curErr[i]) < 1.25) continue;
-        const f0 = optFreqs[i];
+        const f0 = snapHelixFreq(optFreqs[i]);
         if(opts.minFreqOverride && f0 < opts.minFreqOverride) continue;
         // Octave-based spacing against other Peak filters (~1/3 octave apart; Peak may coexist cleanly with Shelf)
         if(peqFilters.some(flt => (flt.type || 'peak') === 'peak' && Math.abs(Math.log2(f0 / flt.freq)) < 0.34)) continue;
@@ -4010,7 +4033,7 @@ canvas.phase-canvas{
           let bestC = calcOptRmse(optTgt.map((t, j) => t - optPred[j]));
 
           const fCands = [bestF];
-          if(!isShelf && useHrGrid && bestF <= 520){
+          if(!isShelf && useHrGrid && state.freqSnapMode === 'param' && bestF <= 520){
             const span = Math.max(2, Math.round(bestF * 0.05));
             const step = bestF < 150 ? 1 : (bestF < 300 ? 2 : 3);
             const loF = Math.max(Math.round(Math.max(25, band.hpf * 0.96)), Math.round(bestF) - span);
@@ -4205,8 +4228,59 @@ canvas.phase-canvas{
     });
 
     function buildFinalSide(baseSide, indRes){
+      const lnkCopy = linkFilters.map(f => Object.assign({}, f));
       const indFlts = indRes ? indRes.peqFilters.map(f => Object.assign({}, f, { isLinkCommon: false, isIndSplit: true })) : [];
-      const combined = linkFilters.map(f => Object.assign({}, f)).concat(indFlts);
+      const keptInd = [];
+      let mergedCnt = 0;
+
+      // Auto-consolidate overlapping Common(Link) & Independent Peak filters within 0.25 octave
+      for(let ii = 0; ii < indFlts.length; ii++){
+        const ind = indFlts[ii];
+        if((ind.type || 'peak') !== 'peak'){
+          keptInd.push(ind);
+          continue;
+        }
+        let bestIdx = -1, bestOct = 0.25;
+        for(let li = 0; li < lnkCopy.length; li++){
+          const lnk = lnkCopy[li];
+          if(!lnk || (lnk.type || 'peak') !== 'peak') continue;
+          const octD = Math.abs(Math.log2(ind.freq / lnk.freq));
+          if(octD < bestOct){ bestOct = octD; bestIdx = li; }
+        }
+        if(bestIdx >= 0){
+          const lnk = lnkCopy[bestIdx];
+          const w1 = Math.abs(lnk.gain), w2 = Math.abs(ind.gain);
+          const gSumRaw = lnk.gain + ind.gain;
+          const cutCap = Math.min(state.limits.maxCut, -12.0);
+          const boostCap = Math.max(state.limits.maxBoost, 4.0);
+          const gMerged = Math.round(Math.max(cutCap, Math.min(boostCap, gSumRaw)) * 4) / 4;
+          mergedCnt++;
+          if(Math.abs(gMerged) < 0.5){
+            // Opposite-sign filters cancelled out cleanly -> remove both!
+            lnkCopy[bestIdx] = null;
+          } else {
+            const fAvg = (lnk.freq * w1 + ind.freq * w2) / Math.max(w1 + w2, 1e-6);
+            const fM = snapHelixFreq(fAvg);
+            const qWeighted = (lnk.q * w1 + ind.q * w2) / Math.max(w1 + w2, 1e-6);
+            const qM = Math.round(Math.max(0.6, Math.min(3.5, qWeighted)) * 10) / 10;
+            lnkCopy[bestIdx] = Object.assign({}, lnk, {
+              freq: fM,
+              gain: gMerged,
+              q: qM,
+              isLinkCommon: false,
+              isIndSplit: true,
+              isOverlapMerged: true
+            });
+          }
+        } else {
+          keptInd.push(ind);
+        }
+      }
+
+      const finalLink = lnkCopy.filter(f => f && f.isLinkCommon).sort((a,b) => a.freq - b.freq);
+      const finalInd = lnkCopy.filter(f => f && !f.isLinkCommon).concat(keptInd).sort((a,b) => a.freq - b.freq);
+      const combined = finalLink.concat(finalInd);
+
       const eqCurve = HELIX_30.map(f => {
         let s = 0;
         for(let k = 0; k < combined.length; k++) s += filterBiquadMagDb(f, combined[k].type || 'peak', combined[k].freq, combined[k].gain, combined[k].q, 48000);
@@ -4233,8 +4307,9 @@ canvas.phase-canvas{
         rmseAfterPeq: rmseAfter,
         peqMakeupDb: makeup,
         linkSplitUsed: true,
-        linkCount: linkFilters.length,
-        indCount: indFlts.length
+        linkCount: finalLink.length,
+        indCount: finalInd.length,
+        overlapMergedCount: mergedCnt
       });
     }
 
@@ -4287,7 +4362,7 @@ canvas.phase-canvas{
     return res;
   }
 
-  // --- v1.9.5 Real-Time XO Summation Gauge & Angle Step Scan Engine ---
+  // --- v1.9.7 Real-Time XO Summation Gauge & Angle Step Scan Engine ---
   function formatHelixAngleNotation(deg){
     const d = ((deg % 360) + 360) % 360;
     if(d === 0) return '0° (Normal)';
@@ -5167,7 +5242,7 @@ canvas.phase-canvas{
           const ct = getChannelTagForFreq(flt.freq);
           let tags = s.isAll ? `<span class="tag ${ct.cls}">${ct.text}</span>` : '';
           if(flt.isLinkCommon) tags += '<span class="tag tag-link">🔗공통</span>';
-          else if(flt.isIndSplit) tags += '<span class="tag tag-ind">⚡독립</span>';
+          else if(flt.isIndSplit) tags += flt.isOverlapMerged ? '<span class="tag tag-ind">⚡독립</span><span class="tag tag-merge">🔀병합</span>' : '<span class="tag tag-ind">⚡독립</span>';
           if(flt.type === 'lowshelf') tags += '<span class="tag tag-ls">LS</span>';
           else if(flt.type === 'highshelf') tags += '<span class="tag tag-hs">HS</span>';
           if(flt.punchCapped) tags += '<span class="tag tag-punch">펀치</span>';
@@ -5210,7 +5285,7 @@ canvas.phase-canvas{
     }
     const tObj = getTargetById(state.targetId);
     const lines = [
-      `[AudioStter RTA v1.9.5 — 전체 슬롯 통합 보정 리포트]`,
+      `[AudioStter RTA v1.9.7 — 전체 슬롯 통합 보정 리포트]`,
       `프리셋: ${p.name} | 측정 슬롯: ${measuredDefs.length}개`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `정밀 옵션: LM비선형(${state.lmOptMode?'ON':'OFF'}) · Shelf(${state.shelfMode?'ON':'OFF'}) · LR24타겟(${state.lr24Target?'ON':'OFF'}) · 1Hz정밀PEQ(${state.hrPeqMode?'ON':'OFF'}) · 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치(${state.punchGuard?'ON':'OFF'})`
@@ -5397,7 +5472,7 @@ canvas.phase-canvas{
         const ct = getChannelTagForFreq(p.freq);
         let tags = slotDef.isAll ? `<span class="tag ${ct.cls}">${ct.text}</span>` : '';
         if(p.isLinkCommon) tags += '<span class="tag tag-link">🔗공통(Link)</span>';
-        else if(p.isIndSplit) tags += '<span class="tag tag-ind">⚡독립</span>';
+        else if(p.isIndSplit) tags += p.isOverlapMerged ? '<span class="tag tag-ind">⚡독립</span><span class="tag tag-merge">🔀병합</span>' : '<span class="tag tag-ind">⚡독립</span>';
         if(p.type === 'lowshelf') tags += '<span class="tag tag-ls">Low-Shelf</span>';
         else if(p.type === 'highshelf') tags += '<span class="tag tag-hs">High-Shelf</span>';
         const sqD = computeSqDirectives();
@@ -5456,7 +5531,7 @@ canvas.phase-canvas{
     fineBody.innerHTML = rows.join('');
   }
 
-  // --- v1.9.5: Target Tilt Slope Guard & SQ High-End Tonal Audit Engine ---
+  // --- v1.9.7: Target Tilt Slope Guard & SQ High-End Tonal Audit Engine ---
   let lastSqAudit = null;
 
   function updateTiltStatusBar(){
@@ -6952,7 +7027,7 @@ canvas.phase-canvas{
     const p = PRESETS[state.presetKey];
     const tObj = getTargetById(state.targetId);
     const lines = [
-      `[AudioStter RTA v1.9.5 — 위상 영향 종합 점검 리포트]`,
+      `[AudioStter RTA v1.9.7 — 위상 영향 종합 점검 리포트]`,
       `프리셋: ${p.name} | 타겟: ${tObj.name} | EQ모드: ${audit.srcMode === 'fine' ? '30밴드 FineEQ' : '스마트 PEQ'}`,
       `종합 판정: ${audit.overallText} (안전 ${audit.okCount} · 주의 ${audit.warnCount} · 위험 ${audit.errCount})`,
       `최대 L-R EQ 위상차: ${audit.globalMaxLrDeg !== null ? audit.globalMaxLrDeg.toFixed(1) + '° @ ' + fmtFreq(audit.globalMaxLrFreq) + 'Hz' : 'N/A'}`,
@@ -7024,7 +7099,7 @@ canvas.phase-canvas{
     if(!res){ showToast('복사할 측정 데이터가 없습니다.'); return; }
 
     const lines = [
-      `[AudioStter RTA — HELIX Verified v1.9.5 리포트]`,
+      `[AudioStter RTA — HELIX Verified v1.9.7 리포트]`,
       `프리셋: ${PRESETS[state.presetKey].name} | 슬롯: ${slotDef.label}`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `정밀 옵션: LM비선형(${state.lmOptMode?'ON':'OFF'}) · Shelf(${state.shelfMode?'ON':'OFF'}) · LR24타겟(${state.lr24Target?'ON':'OFF'}) · 1Hz정밀PEQ(${state.hrPeqMode?'ON':'OFF'}) · 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치(${state.punchGuard?'ON':'OFF'})`,
@@ -7336,7 +7411,7 @@ canvas.phase-canvas{
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `audiostter_rta_v195_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.href = url; a.download = `audiostter_rta_v197_backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('튜닝 세션 JSON 백업 완료');
     });
@@ -7502,6 +7577,7 @@ canvas.phase-canvas{
     $('chkLmOpt').addEventListener('change', (e) => { state.lmOptMode = e.target.checked; recomputeAll(); saveState(); showToast(state.lmOptMode ? '⚡ LM 동시 비선형 최적화 ON' : '기존 2-Pass 좌표 미세조정 모드'); });
     $('chkShelfMode').addEventListener('change', (e) => { state.shelfMode = e.target.checked; recomputeAll(); saveState(); showToast(state.shelfMode ? '🎚 Low/High-Shelf 연동 ON' : 'Peak 전용 필터 모드'); });
     $('chkHrPeq').addEventListener('change', (e) => { state.hrPeqMode = e.target.checked; recomputeAll(); saveState(); });
+    $('selFreqSnap').addEventListener('change', (e) => { state.freqSnapMode = e.target.value; recomputeAll(); saveState(); showToast(state.freqSnapMode === 'iso30' ? '📌 HELIX 30밴드 ISO 표준 주파수 고정' : '🎚 파라메트릭 스텝(1/10/100Hz) 적용'); });
     $('chkSqAutoPeq').addEventListener('change', (e) => { state.sqAutoPeqMode = e.target.checked; recomputeAll(); saveState(); showToast(state.sqAutoPeqMode ? '🎼 SQ 음색 진단 결과 PEQ 자동 반영 ON' : 'SQ 진단 PEQ 반영 OFF'); });
     $('btnApplySqToPeq').addEventListener('click', () => { state.sqAutoPeqMode = !state.sqAutoPeqMode; $('chkSqAutoPeq').checked = state.sqAutoPeqMode; recomputeAll(); saveState(); showToast(state.sqAutoPeqMode ? '🎼 SQ 진단 결과를 PEQ에 반영했습니다' : 'SQ 진단 PEQ 반영 해제됨'); if(state.sqAutoPeqMode) $('smartPeqWrap').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
     $('chkLinkSplit').addEventListener('change', (e) => { state.linkSplitMode = e.target.checked; recomputeAll(); saveState(); showToast(state.linkSplitMode ? '🔗 L/R Link 공통 + 독립 분리 모드 ON' : '좌우 완전 독립 PEQ 모드'); });
@@ -7636,6 +7712,7 @@ canvas.phase-canvas{
     $('chkLmOpt').checked = state.lmOptMode;
     $('chkShelfMode').checked = state.shelfMode;
     $('chkHrPeq').checked = state.hrPeqMode;
+    if($('selFreqSnap')) $('selFreqSnap').value = state.freqSnapMode;
     $('chkSqAutoPeq').checked = state.sqAutoPeqMode;
     $('chkLinkSplit').checked = state.linkSplitMode;
     $('chkCabinGuard').checked = state.cabinGuard;
