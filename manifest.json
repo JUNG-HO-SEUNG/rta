@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX PhaseScan v1.9.2",
+  "name": "AudioStter RTA — HELIX PhaseScan v1.9.3",
   "short_name": "AudioStter",
-  "description": "Virtual ALL Sum Prediction Curve, Custom Target Editor (MY1~MY3), L/R Link Split PEQ & T1~T20 Targets (v1.9.2)",
+  "description": "SQ Audit Auto-PEQ Reflection, Virtual ALL Sum Prediction, Custom Target Editor & L/R Link Split PEQ (v1.9.3)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
