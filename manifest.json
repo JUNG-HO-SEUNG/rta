@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX SQ Clean v2.0.3",
+  "name": "AudioStter RTA — HELIX SQ Clean v2.0.4",
   "short_name": "AudioStter",
-  "description": "Separated L/R Imaging Guard (ON) & Cabin Fixed Rules (Optional OFF), T21 S-Grade Target & Amp-Fixed Mode (v2.0.3)",
+  "description": "Promoted L/R Imaging Guard & Cabin Fixed Rules to Top-Level Controls in Section 5 (v2.0.4)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
