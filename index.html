@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>AudioStter RTA — HELIX PhaseScan v1.9.8</title>
+<title>AudioStter RTA — HELIX PhaseScan v1.9.9</title>
 <style>
 :root{
   --bg:#0b0f17;
@@ -414,6 +414,10 @@ canvas.phase-canvas{
   background:linear-gradient(135deg,#1d1233,#101d30);
   border-color:#a855f7;
 }
+.stage1-box.is-amp-fixed{
+  background:linear-gradient(135deg,#0b2520,#0f1d2e);
+  border-color:#22c55e;
+}
 
 
 .tilt-status-bar{
@@ -574,7 +578,7 @@ canvas.phase-canvas{
     <div>
       <div class="brand-title">AudioStter RTA</div>
       <div class="brand-sub">
-        <span class="badge">HELIX PhaseScan v1.9.8</span>
+        <span class="badge">HELIX PhaseScan v1.9.9</span>
         <span class="badge badge-save" id="saveBadge">💾 자동저장 대기</span>
       </div>
     </div>
@@ -705,7 +709,7 @@ canvas.phase-canvas{
       <button class="btn sm" id="btnSlotPhase">📐 위상측정</button>
     </div>
 
-    <!-- v1.9.8 AUTO SEQUENTIAL MEASUREMENT PANEL -->
+    <!-- v1.9.9 AUTO SEQUENTIAL MEASUREMENT PANEL -->
     <div class="auto-seq-box" id="autoSeqBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#86efac;">🔄 자동 연속 측정 (HIGH L → SUB 순차)</span>
@@ -738,7 +742,7 @@ canvas.phase-canvas{
     </div>
 
 
-    <!-- v1.9.8 REAL-TIME XO SUMMATION GAUGE & ANGLE STEP SCAN PANEL -->
+    <!-- v1.9.9 REAL-TIME XO SUMMATION GAUGE & ANGLE STEP SCAN PANEL -->
     <div class="phase-meas-box" id="phaseMeasBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#7dd3fc;">📐 실시간 XO 합산 게이지 &amp; 각도 스텝 스캔</span>
@@ -939,7 +943,7 @@ canvas.phase-canvas{
     <label class="label" style="margin-top:8px;">타겟 커브 선택 (20종 — T20 공간 밀도·바디 보강 추가)</label>
     <div class="target-grid" id="targetGrid"></div>
 
-    <!-- v1.9.8 CUSTOM TARGET CURVE EDITOR (6 TONAL SLIDERS) -->
+    <!-- v1.9.9 CUSTOM TARGET CURVE EDITOR (6 TONAL SLIDERS) -->
     <div class="ct-box" id="customTargetBox">
       <div class="row" style="justify-content:space-between;gap:6px;margin-bottom:8px;">
         <span style="font-size:12px;font-weight:800;color:#7dd3fc;">🎨 커스텀 타겟 편집기 (6개 음색 슬라이더)</span>
@@ -1009,7 +1013,7 @@ canvas.phase-canvas{
       <span class="pill info" id="eqSlotBadge">ALL</span>
     </div>
 
-    <!-- v1.9.8 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
+    <!-- v1.9.9 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
     <div class="eq-slot-bar-wrap">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#bae6fd;">🎚 슬롯별 보정값 바로 보기</span>
@@ -1053,9 +1057,11 @@ canvas.phase-canvas{
           <label class="chk-inline" style="font-weight:700;color:#86efac;font-size:11px;">
             <input type="checkbox" id="chkPunchGuard" checked> 🥊 펀치 보호
           </label>
-          <label class="chk-inline" style="font-weight:700;color:#bae6fd;font-size:11px;">
-            <input type="checkbox" id="chkStage1" checked> 🎚 1단계 통합 레벨
-          </label>
+          <select id="selLevelMode" style="width:auto;padding:3px 6px;font-size:11px;border-color:#22c55e;color:#86efac;font-weight:700;" title="채널 레벨 처리 방식 선택">
+            <option value="indep">🔇 앰프 고정 (채널별 독립 기준)</option>
+            <option value="stage1">🎚 1단계 Output Level 산출</option>
+            <option value="absorb">🎛 0dB 고정 (EQ 레벨 흡수)</option>
+          </select>
         </div>
       </div>
 
@@ -1090,7 +1096,7 @@ canvas.phase-canvas{
 
       <div class="hint" style="margin-top:0;">
         • <strong>⚡ LM 비선형 + 🎚 Low/High-Shelf 연동:</strong> Greedy 초기값 위에 Levenberg-Marquardt로 <code>Peak · Low-Shelf · High-Shelf</code>의 <code>Freq·Q·Gain</code>을 동시 최적화합니다. 광대역 레벨·기울기는 부드러운 <code>Shelf (Q 0.5~1.0)</code>로 처리해 필터 소모와 위상 회전을 최소화합니다.<br>
-        • <strong>🎚 1단계 통합 레벨(-12~+4dB) ON/OFF:</strong> 1·2단계가 <strong>동일 패스밴드 기준선</strong>을 공유해 단차 없이 정렬됩니다. <strong>ON</strong>이면 Output Level(고감도 트위터 최대 <code>-12dB</code> 지원)을 먼저 산출하고, <strong>OFF</strong>이면 EQ(광대역 <code>Q0.7~</code>)가 자동 흡수합니다.<br>
+        • <strong>🔇 앰프 고정 / 🎚 1단계 레벨 / 🎛 EQ 흡수 (3모드):</strong> 앰프에서 레벨을 이미 고정했다면 <strong>🔇 앰프 고정 (채널별 독립 기준)</strong>을 선택하세요. Output Level을 <code>0 dB</code>로 두고 EQ가 채널 간 음량 편차를 억지로 깎지 않으며 각 채널의 순수 공진·음색만 최적으로 보정합니다.<br>
         • <strong>🎼 SQ 진단 PEQ 반영:</strong> SQ 음색 진단에서 감지된 <code>상저역 팽창(80~250Hz)</code>·<code>트위터 과다(컷 전용)</code>·<code>6.3~8kHz 좌우 치찰음 비대칭</code>·<code>2~3.15kHz XO 골짜기</code>를 PEQ 가중치와 목표선에 자동 반영합니다.<br>
         • <strong>🔗 L/R Link 분리:</strong> 좌우 페어(MID/HIGH)의 공통 오차는 <code>🔗공통(Link)</code> 필터로 먼저 잡고, 좌우 편차만 <code>160Hz↑</code> 1~2개 <code>⚡독립</code> 필터로 분리하며, 공통·독립 주파수가 <code>0.25옥타브</code> 이내로 겹치면 <code>🔀병합</code>으로 자동 정리합니다.<br>
         • <strong>🚗 대칭·펀치 가드:</strong> <code>L</code> 도어 과컷(<code>-4dB</code>) · <code>R</code> 콘솔 회절 부스트(<code>0dB</code>) · <code>&lt;160Hz ≤1.5dB</code> · <code>1.6~4kHz ≤2.0dB</code>(보컬·XO 정위 보호) 좌우 제한 · <code>63~160Hz -2.5dB</code> 보호.
@@ -1178,7 +1184,7 @@ canvas.phase-canvas{
       <div style="text-align:center;padding:18px;color:var(--muted);border:1px solid var(--border);border-radius:10px;background:#0a101b;">측정된 슬롯이 없습니다.</div>
     </div>
 
-    <!-- v1.9.8 SQ HIGH-END TUNING GUIDE & TONAL BALANCE AUDIT -->
+    <!-- v1.9.9 SQ HIGH-END TUNING GUIDE & TONAL BALANCE AUDIT -->
     <div class="sq-guide-box" id="sqGuideBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#fde68a;">🎼 SQ 하이엔드 전용 튜닝 가이드 &amp; 음색 진단</strong>
@@ -1249,7 +1255,7 @@ canvas.phase-canvas{
       </div>
     </div>
 
-    <!-- v1.9.8 PEQ-INDUCED TIME ALIGNMENT (TA) DELTA & COMPENSATION CARD (SUB=0.00ms ANCHOR, CH A->E) -->
+    <!-- v1.9.9 PEQ-INDUCED TIME ALIGNMENT (TA) DELTA & COMPENSATION CARD (SUB=0.00ms ANCHOR, CH A->E) -->
     <div class="ta-comp-box" id="taCompBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong id="taCompTitle" style="font-size:12px;color:#86efac;">⏱ PEQ 적용 후 TA 자동 보정 (SUB = 0.00ms 기준 · Ch A→E)</strong>
@@ -1274,7 +1280,7 @@ canvas.phase-canvas{
       </div>
     </div>
 
-    <!-- v1.9.8 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
+    <!-- v1.9.9 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
     <div class="phase-rx-box" id="phaseRxBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#bae6fd;">🎯 슬롯별 위상 조정 처방 (HELIX PC-Tool 입력값)</strong>
@@ -1548,7 +1554,7 @@ canvas.phase-canvas{
     linkSplitMode: true,
     cabinGuard: true,
     punchGuard: true,
-    useStage1: true,
+    levelMode: 'indep', // 'indep' (amp fixed) | 'stage1' (Output Level) | 'absorb' (EQ absorb)
     maxPeqCount: 6,
     limits: { maxBoost: 2.5, maxCut: -6.0, deadband: 1.25, dipGuard: 5.0 },
     checkedRows: {}
@@ -1645,7 +1651,7 @@ canvas.phase-canvas{
         targetId: state.targetId, customTargets: state.customTargets, warmthTilt: state.warmthTilt, smoothIdx: state.smoothIdx,
         yScaleWide: state.yScaleWide, yLock: state.yLock, yLockedCenter: state.yLockedCenter,
         graphAllSlots: state.graphAllSlots, graphAllSource: state.graphAllSource, graphAllShowTarget: state.graphAllShowTarget, graphAllShowVirtual: state.graphAllShowVirtual, graphHiddenSlots: state.graphHiddenSlots,
-        eqTab: state.eqTab, phaseAuditSrc: state.phaseAuditSrc, mmmQualityGate: state.mmmQualityGate, lr24Target: state.lr24Target, lmOptMode: state.lmOptMode, shelfMode: state.shelfMode, hrPeqMode: state.hrPeqMode, freqSnapMode: state.freqSnapMode, sqAutoPeqMode: state.sqAutoPeqMode, linkSplitMode: state.linkSplitMode, cabinGuard: state.cabinGuard, punchGuard: state.punchGuard, useStage1: state.useStage1,
+        eqTab: state.eqTab, phaseAuditSrc: state.phaseAuditSrc, mmmQualityGate: state.mmmQualityGate, lr24Target: state.lr24Target, lmOptMode: state.lmOptMode, shelfMode: state.shelfMode, hrPeqMode: state.hrPeqMode, freqSnapMode: state.freqSnapMode, sqAutoPeqMode: state.sqAutoPeqMode, linkSplitMode: state.linkSplitMode, cabinGuard: state.cabinGuard, punchGuard: state.punchGuard, levelMode: state.levelMode, useStage1: state.levelMode === 'stage1',
         maxPeqCount: state.maxPeqCount, limits: state.limits, checkedRows: state.checkedRows
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -1718,7 +1724,8 @@ canvas.phase-canvas{
         if(typeof d.linkSplitMode === 'boolean') state.linkSplitMode = d.linkSplitMode;
         if(typeof d.cabinGuard === 'boolean') state.cabinGuard = d.cabinGuard;
         if(typeof d.punchGuard === 'boolean') state.punchGuard = d.punchGuard;
-        if(typeof d.useStage1 === 'boolean') state.useStage1 = d.useStage1;
+        if(d.levelMode === 'stage1' || d.levelMode === 'indep' || d.levelMode === 'absorb') state.levelMode = d.levelMode;
+        else if(typeof d.useStage1 === 'boolean') state.levelMode = d.useStage1 ? 'stage1' : 'indep';
         if(typeof d.maxPeqCount === 'number') state.maxPeqCount = d.maxPeqCount;
         if(d.limits && typeof d.limits === 'object') state.limits = Object.assign({}, state.limits, d.limits);
       }
@@ -1939,7 +1946,7 @@ canvas.phase-canvas{
       return;
     }
     const header = [
-      '* AudioStter RTA v1.9.8 Calibration File',
+      '* AudioStter RTA v1.9.9 Calibration File',
       '* Source: ' + (state.calFileName || 'Custom'),
       '* Format: Frequency(Hz)  Offset(dB) [Applied as -Cal]'
     ];
@@ -2716,7 +2723,7 @@ canvas.phase-canvas{
     showToast(savedDef.label + ' MMM 측정 저장 완료');
   }
 
-  // --- v1.9.8 Unified RBJ Biquad Engine (Peak + Low-Shelf + High-Shelf) ---
+  // --- v1.9.9 Unified RBJ Biquad Engine (Peak + Low-Shelf + High-Shelf) ---
   function filterBiquadMagDb(freq, type, f0, gainDb, Q, fs){
     if(Math.abs(gainDb) < 1e-4) return 0;
     const A = Math.pow(10, gainDb / 40);
@@ -3025,7 +3032,7 @@ canvas.phase-canvas{
     return p.single.concat(p.dual).find(s => s.id === slotId) || null;
   }
 
-  // --- Patch 2 + v1.9.8: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
+  // --- Patch 2 + v1.9.9: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
   let unifiedLevelsCache = null;
   let sqDirectivesCache = null;
 
@@ -3102,7 +3109,7 @@ canvas.phase-canvas{
       const monoSubBonus = (s.id === 'SUB' && hasStereoAnchor) ? 3.0 : 0.0;
       const val = rawNeeds[s.id] - normShift;
       rawAbsorbNeeds[s.id] = Math.round(val * 4) / 4;
-      // v1.9.8: Expanded Output Level attenuation clamp to -12.0 dB (handles high-sensitivity tweeters cleanly)
+      // v1.9.9: Expanded Output Level attenuation clamp to -12.0 dB (handles high-sensitivity tweeters cleanly)
       if(val < -12.25) clampedDownIds.push(s.label);
       recLevels[s.id] = Math.round(Math.max(-12.0, Math.min(4.0, val)) * 4) / 4;
       targetOffsets[s.id] = sysAnchorOffset + monoSubBonus;
@@ -3215,11 +3222,11 @@ canvas.phase-canvas{
   }
 
   function computeUnifiedChannelLevels(){
-    if(!state.useStage1) return null;
+    if(state.levelMode !== 'stage1') return null;
     return computeUnifiedAnchorInfo();
   }
 
-  // --- v1.9.8: Pure JS Box-Projected Levenberg-Marquardt (LM) Joint Nonlinear PEQ Engine ---
+  // --- v1.9.9: Pure JS Box-Projected Levenberg-Marquardt (LM) Joint Nonlinear PEQ Engine ---
   function solveLinearSystem(A, b){
     const n = b.length;
     const M = new Array(n);
@@ -3530,7 +3537,7 @@ canvas.phase-canvas{
     }
     qFilters.sort((a,b) => a.freq - b.freq);
 
-    // v1.9.8 Post-quantization near-duplicate Peak merge/prune (prevents <0.16 oct overlap or ping-pong after 10Hz rounding)
+    // v1.9.9 Post-quantization near-duplicate Peak merge/prune (prevents <0.16 oct overlap or ping-pong after 10Hz rounding)
     const mergedQ = [];
     for(let k = 0; k < qFilters.length; k++){
       const flt = qFilters[k];
@@ -3619,16 +3626,20 @@ canvas.phase-canvas{
 
     const uniInfo = computeUnifiedAnchorInfo();
     const hasUniSlot = isSingleIndividualSlot(slotId) && !!(uniInfo && Object.prototype.hasOwnProperty.call(uniInfo.targetOffsets, slotId));
-    const isEqAbsorbMode = !state.useStage1 && hasUniSlot;
-    // v1.9.8: When Stage 1 Output Level hits -12dB/+4dB clamp, pass the exact leftover residual to Stage 2 EQ
-    const stage1ClampResidDb = (state.useStage1 && hasUniSlot)
+    const isStage1Mode = state.levelMode === 'stage1';
+    const isIndepMode = state.levelMode === 'indep';
+    const isEqAbsorbMode = state.levelMode === 'absorb' && hasUniSlot;
+    // v1.9.9: When Stage 1 Output Level hits -12dB/+4dB clamp, pass the exact leftover residual to Stage 2 EQ
+    const stage1ClampResidDb = (isStage1Mode && hasUniSlot)
       ? Math.round(((uniInfo.rawNeedMap[slotId] || 0) - (uniInfo.map[slotId] || 0)) * 4) / 4
       : 0;
     const levelOffset = (typeof opts.forcedLevelOffset === 'number')
       ? opts.forcedLevelOffset
       : (isEqAbsorbMode
           ? uniInfo.targetOffsets[slotId]
-          : (ownLevelOffset + (Math.abs(stage1ClampResidDb) >= 0.25 ? stage1ClampResidDb : 0)));
+          : (isStage1Mode
+              ? (ownLevelOffset + (Math.abs(stage1ClampResidDb) >= 0.25 ? stage1ClampResidDb : 0))
+              : ownLevelOffset));
     const absorbOffsetDb = isEqAbsorbMode ? (uniInfo.rawNeedMap[slotId] || 0) : stage1ClampResidDb;
     const sqDir = computeSqDirectives();
     const sibTrimDb = (sqDir && sqDir.sibilanceTrim[slotId]) ? sqDir.sibilanceTrim[slotId] : 0;
@@ -3653,7 +3664,7 @@ canvas.phase-canvas{
     const effXo = getEffectivePresetXo();
     const chLevels = { SUB: 0, MID: 0, HIGH: 0 };
     const workMeas = meas.slice();
-    const applyStage1 = state.useStage1 && !!slotDef.isAll;
+    const applyStage1 = (state.levelMode === 'stage1') && !!slotDef.isAll;
     if(applyStage1){
       const subIdx = activeIdx.filter(i => HELIX_30[i] >= subsonicHz && HELIX_30[i] <= effXo.xoSub && !guardFlags[i]);
       const hiIdx  = activeIdx.filter(i => HELIX_30[i] >= effXo.xoTw && HELIX_30[i] <= 10000 && !guardFlags[i]);
@@ -4379,7 +4390,7 @@ canvas.phase-canvas{
     return res;
   }
 
-  // --- v1.9.8 Real-Time XO Summation Gauge & Angle Step Scan Engine ---
+  // --- v1.9.9 Real-Time XO Summation Gauge & Angle Step Scan Engine ---
   function formatHelixAngleNotation(deg){
     const d = ((deg % 360) + 360) % 360;
     if(d === 0) return '0° (Normal)';
@@ -5242,6 +5253,8 @@ canvas.phase-canvas{
       const fL = v => (v === 0 ? '0.00dB' : (v > 0 ? '+' : '') + v.toFixed(2) + 'dB');
       if(!s.isAll && uniAll && Object.prototype.hasOwnProperty.call(uniAll.map, s.id)){
         s1Html = `<div class="all-slot-s1"><strong>1단계 통합 Output Level:</strong> ${s.label} <strong>${fL(uniAll.map[s.id])}</strong></div>`;
+      } else if(!s.isAll && state.levelMode === 'indep'){
+        s1Html = `<div class="all-slot-s1" style="border-color:#15803d;background:#0a2219;color:#bbf7d0;"><strong>🔇 앰프 레벨 고정 (채널별 독립 기준):</strong> Output Level 0.00 dB · 순수 음색·공진만 보정</div>`;
       } else if(!s.isAll && res.isEqAbsorbMode){
         s1Html = `<div class="all-slot-s1" style="border-color:#7c3aed;background:#1a1230;color:#e9d5ff;"><strong>🎛 Output Level 고정 (EQ 흡수):</strong> MID 기준 ${fL(res.absorbOffsetDb)} 편차를 아래 EQ에 자동 반영</div>`;
       } else if(res.applyStage1 && (res.chLevels.SUB !== 0 || res.chLevels.HIGH !== 0)){
@@ -5302,7 +5315,7 @@ canvas.phase-canvas{
     }
     const tObj = getTargetById(state.targetId);
     const lines = [
-      `[AudioStter RTA v1.9.8 — 전체 슬롯 통합 보정 리포트]`,
+      `[AudioStter RTA v1.9.9 — 전체 슬롯 통합 보정 리포트]`,
       `프리셋: ${p.name} | 측정 슬롯: ${measuredDefs.length}개`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `정밀 옵션: LM비선형(${state.lmOptMode?'ON':'OFF'}) · Shelf(${state.shelfMode?'ON':'OFF'}) · LR24타겟(${state.lr24Target?'ON':'OFF'}) · 1Hz정밀PEQ(${state.hrPeqMode?'ON':'OFF'}) · 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치(${state.punchGuard?'ON':'OFF'})`
@@ -5314,7 +5327,10 @@ canvas.phase-canvas{
       uniRep.channels.forEach(c => {
         lines.push(`  • ${c.label}: ${c.db>=0?'+':''}${c.db.toFixed(2)} dB`);
       });
-    } else if(!state.useStage1 && uniAnchorRep && uniAnchorRep.channels.length >= 2){
+    } else if(state.levelMode === 'indep'){
+      lines.push(``, `=== 🔇 앰프 레벨 고정 (채널별 독립 기준 · Output Level 0.00 dB) ===`);
+      lines.push(`  • 채널 간 음량 편차는 앰프 설정을 유지하며, 각 채널의 순수 공진·음색만 PEQ로 보정함`);
+    } else if(state.levelMode === 'absorb' && uniAnchorRep && uniAnchorRep.channels.length >= 2){
       lines.push(``, `=== Output Level 고정 (EQ 레벨 자동 흡수 모드) ===`);
       uniAnchorRep.channels.forEach(c => {
         lines.push(`  • ${c.label}: Output Level 0.00 dB 고정 (EQ 흡수 대상 편차 ${c.rawNeedDb>=0?'+':''}${c.rawNeedDb.toFixed(2)} dB)`);
@@ -5397,12 +5413,12 @@ canvas.phase-canvas{
 
     // Stage 1: Unified Output Level (when ON) OR EQ-Only Level Absorption Status (when OFF)
     const uniAll = computeUnifiedAnchorInfo();
-    const uni = state.useStage1 ? uniAll : null;
+    const uni = state.levelMode === 'stage1' ? uniAll : null;
     const fmtLvl = (v) => {
       const cls = v > 0 ? 'gain-pos' : (v < 0 ? 'gain-neg' : 'gain-zero');
       return `<span class="${cls}">${v === 0 ? '0.00 dB' : (v > 0 ? '+' : '') + v.toFixed(2) + ' dB'}</span>`;
     };
-    s1Box.classList.remove('is-eq-absorb');
+    s1Box.classList.remove('is-eq-absorb', 'is-amp-fixed');
     if(uni && uni.channels.length >= 2){
       s1Box.classList.add('show');
       $('stage1Title').textContent = '🎚 1단계: HELIX Channel Gain & Output Level (먼저 적용)';
@@ -5419,7 +5435,14 @@ canvas.phase-canvas{
         s1Txt += ` (ℹ️ ${uni.clampedDownIds.join(', ')} 편차가 -12dB를 초과해 잔여분은 2단계 EQ에 자동 보정됩니다 — 앰프 게인도 함께 낮추면 노이즈 플로어가 더 조용해집니다.)`;
       }
       $('stage1Desc').textContent = s1Txt;
-    } else if(!state.useStage1 && uniAll && uniAll.channels.length >= 2){
+    } else if(state.levelMode === 'indep'){
+      s1Box.classList.add('show', 'is-amp-fixed');
+      $('stage1Title').textContent = '🔇 앰프 레벨 고정 — 채널별 독립 기준 (Output Level 0 dB)';
+      $('stage1Grid').className = 'stage1-grid cols-auto';
+      $('stage1RmsePill').textContent = '순수 음색·공진 보정';
+      $('stage1Grid').innerHTML = '';
+      $('stage1Desc').textContent = '※ 앰프에서 이미 채널 레벨을 맞춘 상태입니다. Output Level은 0.00 dB로 유지하고, EQ가 채널 간 음량 편차를 억지로 깎지 않고 각 채널의 순수 공진·음색만 최적으로 보정합니다.';
+    } else if(state.levelMode === 'absorb' && uniAll && uniAll.channels.length >= 2){
       s1Box.classList.add('show', 'is-eq-absorb');
       $('stage1Title').textContent = '🎛 Output Level 고정 — EQ 레벨 자동 흡수 모드 (1단계 OFF)';
       $('stage1Grid').className = 'stage1-grid cols-auto';
@@ -5548,7 +5571,7 @@ canvas.phase-canvas{
     fineBody.innerHTML = rows.join('');
   }
 
-  // --- v1.9.8: Target Tilt Slope Guard & SQ High-End Tonal Audit Engine ---
+  // --- v1.9.9: Target Tilt Slope Guard & SQ High-End Tonal Audit Engine ---
   let lastSqAudit = null;
 
   function updateTiltStatusBar(){
@@ -5581,7 +5604,7 @@ canvas.phase-canvas{
     const slope = effTgt[26] - effTgt[4];
     const useFine = state.eqTab === 'fine';
     const uniAll = computeUnifiedAnchorInfo();
-    const uniOn = state.useStage1 ? uniAll : null;
+    const uniOn = state.levelMode === 'stage1' ? uniAll : null;
 
     // Build Before (calibrated raw) & After (Stage 1 Output Level + Stage 2 EQ predicted) curves for every measured single slot
     const measMap = {};
@@ -5703,7 +5726,7 @@ canvas.phase-canvas{
         findings.push({
           status: 'err', title: `트위터 과다 출력 (원본 ${fmtSigned(twExcB)} → 예측 ${fmtSigned(twExcA)})`,
           badge: stA === 'ok' ? '적용 시 해소' : '고역 자극 주의',
-          body: state.useStage1
+          body: state.levelMode === 'stage1'
             ? `원본 트위터가 중역보다 크게 떠 있어 치찰음이 강하고 보컬이 뒤로 밀립니다. 1단계 Output Level (${twSummary})을 먼저 입력하면 예측 편차가 ${fmtSigned(twExcA)}로 정리됩니다.`
             : `1단계 통합 레벨이 OFF 상태입니다. EQ 흡수 후에도 ${fmtSigned(twExcA)} 편차가 남는다면 1단계 통합 레벨 ON 또는 최대 컷 확장을 권장합니다.`
         });
@@ -5901,7 +5924,7 @@ canvas.phase-canvas{
     else steps.push('2) HELIX PC-Tool 채널 Output Level을 확인한 뒤 <strong>2단계 스마트 PEQ</strong>(저Q 컷 위주)를 입력합니다.');
     steps.push('3) 입력 후 3번에서 <strong>ALL</strong>을 1회 재측정해 4번 타겟 수렴과 6번 <strong>✅ 위상 안전</strong>(L-R ≤20° · XO ≤15°)을 최종 확인합니다.');
 
-    const modeTag = `${state.useStage1 ? '1단계 Output Level ON' : '1단계 OFF(EQ 흡수)'} · ${useFine ? '30밴드 Fine' : (state.lmOptMode ? 'LM' : '2-Pass') + (state.shelfMode ? '+Shelf' : '') + ' PEQ'}`;
+    const modeTag = `${state.levelMode === 'stage1' ? '1단계 Output Level ON' : (state.levelMode === 'indep' ? '앰프 고정(채널별 독립)' : '0dB 고정(EQ 흡수)')} · ${useFine ? '30밴드 Fine' : (state.lmOptMode ? 'LM' : '2-Pass') + (state.shelfMode ? '+Shelf' : '') + ' PEQ'}`;
     return {
       grade: beforeGrade.label, gradeCls: beforeGrade.cls,
       beforeGrade, afterGrade, rankDelta, metrics, modeTag,
@@ -5998,7 +6021,7 @@ canvas.phase-canvas{
     state.linkSplitMode = true;
     state.cabinGuard = true;
     state.punchGuard = true;
-    state.useStage1 = true;
+    // Keep user's levelMode (indep/stage1/absorb) untouched in SQ preset
     state.maxPeqCount = 6;
     state.limits = { maxBoost: 2.5, maxCut: -6.0, deadband: 1.25, dipGuard: 5.0 };
     syncUiFromState();
@@ -7044,7 +7067,7 @@ canvas.phase-canvas{
     const p = PRESETS[state.presetKey];
     const tObj = getTargetById(state.targetId);
     const lines = [
-      `[AudioStter RTA v1.9.8 — 위상 영향 종합 점검 리포트]`,
+      `[AudioStter RTA v1.9.9 — 위상 영향 종합 점검 리포트]`,
       `프리셋: ${p.name} | 타겟: ${tObj.name} | EQ모드: ${audit.srcMode === 'fine' ? '30밴드 FineEQ' : '스마트 PEQ'}`,
       `종합 판정: ${audit.overallText} (안전 ${audit.okCount} · 주의 ${audit.warnCount} · 위험 ${audit.errCount})`,
       `최대 L-R EQ 위상차: ${audit.globalMaxLrDeg !== null ? audit.globalMaxLrDeg.toFixed(1) + '° @ ' + fmtFreq(audit.globalMaxLrFreq) + 'Hz' : 'N/A'}`,
@@ -7116,7 +7139,7 @@ canvas.phase-canvas{
     if(!res){ showToast('복사할 측정 데이터가 없습니다.'); return; }
 
     const lines = [
-      `[AudioStter RTA — HELIX Verified v1.9.8 리포트]`,
+      `[AudioStter RTA — HELIX Verified v1.9.9 리포트]`,
       `프리셋: ${PRESETS[state.presetKey].name} | 슬롯: ${slotDef.label}`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `정밀 옵션: LM비선형(${state.lmOptMode?'ON':'OFF'}) · Shelf(${state.shelfMode?'ON':'OFF'}) · LR24타겟(${state.lr24Target?'ON':'OFF'}) · 1Hz정밀PEQ(${state.hrPeqMode?'ON':'OFF'}) · 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치(${state.punchGuard?'ON':'OFF'})`,
@@ -7129,7 +7152,9 @@ canvas.phase-canvas{
       lines.push(``, `--- 🎚 1단계: 통합 HELIX Output Level (선적용) ---`);
       lines.push(`현재 슬롯 [${slotDef.label}]: ${s1Db>=0?'+':''}${s1Db.toFixed(2)} dB${Math.abs(res.stage1ClampResidDb||0)>=0.25 ? ` (한계 초과 잔여 ${res.stage1ClampResidDb>0?'+':''}${res.stage1ClampResidDb.toFixed(2)} dB는 2단계 EQ에 자동 반영)` : ''}`);
       lines.push(`전체 채널 기준: ` + uniCur.channels.map(c => `${c.label} ${c.db>=0?'+':''}${c.db.toFixed(2)}dB`).join(' | '));
-    } else if(!slotDef.isAll && !state.useStage1 && uniAncCur && Object.prototype.hasOwnProperty.call(uniAncCur.rawNeedMap, slotDef.id)){
+    } else if(!slotDef.isAll && state.levelMode === 'indep'){
+      lines.push(``, `--- 🔇 앰프 레벨 고정 (채널별 독립 기준 · Output Level 0.00 dB) ---`);
+    } else if(!slotDef.isAll && state.levelMode === 'absorb' && uniAncCur && Object.prototype.hasOwnProperty.call(uniAncCur.rawNeedMap, slotDef.id)){
       const absDb = uniAncCur.rawNeedMap[slotDef.id];
       lines.push(``, `--- 🎛 Output Level 고정 (EQ 레벨 자동 흡수 모드) ---`);
       lines.push(`현재 슬롯 [${slotDef.label}]: Output Level 0.00 dB 고정 (MID 기준 편차 ${absDb>=0?'+':''}${absDb.toFixed(2)} dB를 아래 EQ가 흡수)`);
@@ -7170,7 +7195,7 @@ canvas.phase-canvas{
     state.targetId = 'T13';
     state.eqTab = 'peq';
     state.punchGuard = true;
-    state.useStage1 = true;
+    state.levelMode = 'stage1';
     state.calPolarity = 'off'; // AudioTool capture already represents actual iMM-6C curve
 
     const baseAll = AUDIOTOOL_REF_REL_1K.map(v => -30.0 + v);
@@ -7428,7 +7453,7 @@ canvas.phase-canvas{
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `audiostter_rta_v198_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.href = url; a.download = `audiostter_rta_v199_backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('튜닝 세션 JSON 백업 완료');
     });
@@ -7577,11 +7602,11 @@ canvas.phase-canvas{
     });
 
     // Section 5
-    function applyLimitPreset(boost, cut, dead, dip, cabinOn, punchOn, stage1On, maxPeq, activeBtnId){
+    function applyLimitPreset(boost, cut, dead, dip, cabinOn, punchOn, _keepLvl, maxPeq, activeBtnId){
       state.limits = { maxBoost: boost, maxCut: cut, deadband: dead, dipGuard: dip };
-      state.cabinGuard = cabinOn; state.punchGuard = punchOn; state.useStage1 = stage1On; state.maxPeqCount = maxPeq;
+      state.cabinGuard = cabinOn; state.punchGuard = punchOn; state.maxPeqCount = maxPeq;
       $('limBoost').value = boost; $('limCut').value = cut; $('limDip').value = dip;
-      $('chkCabinGuard').checked = cabinOn; $('chkPunchGuard').checked = punchOn; $('chkStage1').checked = stage1On; $('selMaxPeq').value = String(maxPeq);
+      $('chkCabinGuard').checked = cabinOn; $('chkPunchGuard').checked = punchOn; if($('selLevelMode')) $('selLevelMode').value = state.levelMode; $('selMaxPeq').value = String(maxPeq);
       ['btnLimPunch','btnLimSafe','btnLimFull'].forEach(id => $(id).classList.toggle('active', id === activeBtnId));
       recomputeAll(); saveState();
     }
@@ -7600,7 +7625,7 @@ canvas.phase-canvas{
     $('chkLinkSplit').addEventListener('change', (e) => { state.linkSplitMode = e.target.checked; recomputeAll(); saveState(); showToast(state.linkSplitMode ? '🔗 L/R Link 공통 + 독립 분리 모드 ON' : '좌우 완전 독립 PEQ 모드'); });
     $('chkCabinGuard').addEventListener('change', (e) => { state.cabinGuard = e.target.checked; recomputeAll(); saveState(); });
     $('chkPunchGuard').addEventListener('change', (e) => { state.punchGuard = e.target.checked; recomputeAll(); saveState(); });
-    $('chkStage1').addEventListener('change', (e) => { state.useStage1 = e.target.checked; recomputeAll(); saveState(); });
+    $('selLevelMode').addEventListener('change', (e) => { state.levelMode = e.target.value; recomputeAll(); saveState(); showToast(state.levelMode === 'indep' ? '🔇 앰프 고정 (채널별 독립 기준 · EQ 레벨 흡수 안 함)' : (state.levelMode === 'stage1' ? '🎚 1단계 통합 Output Level 산출 모드' : '🎛 Output Level 0dB 고정 · EQ 레벨 흡수 모드')); });
     $('selMaxPeq').addEventListener('change', (e) => { state.maxPeqCount = parseInt(e.target.value, 10) || 6; recomputeAll(); saveState(); });
     ['limBoost','limCut','limDip'].forEach(id => {
       $(id).addEventListener('change', () => {
@@ -7734,7 +7759,7 @@ canvas.phase-canvas{
     $('chkLinkSplit').checked = state.linkSplitMode;
     $('chkCabinGuard').checked = state.cabinGuard;
     $('chkPunchGuard').checked = state.punchGuard;
-    $('chkStage1').checked = state.useStage1;
+    if($('selLevelMode')) $('selLevelMode').value = state.levelMode;
     $('selMaxPeq').value = String(state.maxPeqCount);
     $('limBoost').value = state.limits.maxBoost;
     $('limCut').value = state.limits.maxCut;

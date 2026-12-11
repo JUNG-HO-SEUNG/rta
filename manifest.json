@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX PhaseScan v1.9.8",
+  "name": "AudioStter RTA — HELIX PhaseScan v1.9.9",
   "short_name": "AudioStter",
-  "description": "Synchronized L/R Common(Link) Filter Guarantee, HELIX 30-Band ISO Snap, SUB=0.00ms TA & SQ Auto-PEQ (v1.9.8)",
+  "description": "Amp-Fixed Independent Channel Baseline (No Output Level / No Forced EQ Absorb), ISO 30-Band Snap & SUB=0.00ms TA (v1.9.9)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
