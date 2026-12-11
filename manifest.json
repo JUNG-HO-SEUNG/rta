@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX PhaseScan v1.9.9",
+  "name": "AudioStter RTA — HELIX SQ Clean v2.0.0",
   "short_name": "AudioStter",
-  "description": "Amp-Fixed Independent Channel Baseline (No Output Level / No Forced EQ Absorb), ISO 30-Band Snap & SUB=0.00ms TA (v1.9.9)",
+  "description": "Clean SQ Engine (Bass/Punch Protection, Q<=2.8, ISO 30-Band Snap, Amp-Fixed Mode & SUB=0.00ms TA) (v2.0.0)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
