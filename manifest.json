@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX PhaseScan v1.9.7",
+  "name": "AudioStter RTA — HELIX PhaseScan v1.9.8",
   "short_name": "AudioStter",
-  "description": "HELIX 30-Band ISO / Parametric Frequency Snap, Auto Overlap Merge, SUB=0.00ms TA & SQ Auto-PEQ (v1.9.7)",
+  "description": "Synchronized L/R Common(Link) Filter Guarantee, HELIX 30-Band ISO Snap, SUB=0.00ms TA & SQ Auto-PEQ (v1.9.8)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
