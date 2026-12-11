@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>AudioStter RTA — HELIX PhaseScan v1.9.4</title>
+<title>AudioStter RTA — HELIX PhaseScan v1.9.5</title>
 <style>
 :root{
   --bg:#0b0f17;
@@ -573,7 +573,7 @@ canvas.phase-canvas{
     <div>
       <div class="brand-title">AudioStter RTA</div>
       <div class="brand-sub">
-        <span class="badge">HELIX PhaseScan v1.9.4</span>
+        <span class="badge">HELIX PhaseScan v1.9.5</span>
         <span class="badge badge-save" id="saveBadge">💾 자동저장 대기</span>
       </div>
     </div>
@@ -704,7 +704,7 @@ canvas.phase-canvas{
       <button class="btn sm" id="btnSlotPhase">📐 위상측정</button>
     </div>
 
-    <!-- v1.9.4 AUTO SEQUENTIAL MEASUREMENT PANEL -->
+    <!-- v1.9.5 AUTO SEQUENTIAL MEASUREMENT PANEL -->
     <div class="auto-seq-box" id="autoSeqBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#86efac;">🔄 자동 연속 측정 (HIGH L → SUB 순차)</span>
@@ -737,7 +737,7 @@ canvas.phase-canvas{
     </div>
 
 
-    <!-- v1.9.4 REAL-TIME XO SUMMATION GAUGE & ANGLE STEP SCAN PANEL -->
+    <!-- v1.9.5 REAL-TIME XO SUMMATION GAUGE & ANGLE STEP SCAN PANEL -->
     <div class="phase-meas-box" id="phaseMeasBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#7dd3fc;">📐 실시간 XO 합산 게이지 &amp; 각도 스텝 스캔</span>
@@ -938,7 +938,7 @@ canvas.phase-canvas{
     <label class="label" style="margin-top:8px;">타겟 커브 선택 (20종 — T20 공간 밀도·바디 보강 추가)</label>
     <div class="target-grid" id="targetGrid"></div>
 
-    <!-- v1.9.4 CUSTOM TARGET CURVE EDITOR (6 TONAL SLIDERS) -->
+    <!-- v1.9.5 CUSTOM TARGET CURVE EDITOR (6 TONAL SLIDERS) -->
     <div class="ct-box" id="customTargetBox">
       <div class="row" style="justify-content:space-between;gap:6px;margin-bottom:8px;">
         <span style="font-size:12px;font-weight:800;color:#7dd3fc;">🎨 커스텀 타겟 편집기 (6개 음색 슬라이더)</span>
@@ -1008,7 +1008,7 @@ canvas.phase-canvas{
       <span class="pill info" id="eqSlotBadge">ALL</span>
     </div>
 
-    <!-- v1.9.4 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
+    <!-- v1.9.5 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
     <div class="eq-slot-bar-wrap">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#bae6fd;">🎚 슬롯별 보정값 바로 보기</span>
@@ -1173,7 +1173,7 @@ canvas.phase-canvas{
       <div style="text-align:center;padding:18px;color:var(--muted);border:1px solid var(--border);border-radius:10px;background:#0a101b;">측정된 슬롯이 없습니다.</div>
     </div>
 
-    <!-- v1.9.4 SQ HIGH-END TUNING GUIDE & TONAL BALANCE AUDIT -->
+    <!-- v1.9.5 SQ HIGH-END TUNING GUIDE & TONAL BALANCE AUDIT -->
     <div class="sq-guide-box" id="sqGuideBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#fde68a;">🎼 SQ 하이엔드 전용 튜닝 가이드 &amp; 음색 진단</strong>
@@ -1244,18 +1244,18 @@ canvas.phase-canvas{
       </div>
     </div>
 
-    <!-- v1.9.4 PEQ-INDUCED TIME ALIGNMENT (TA) DELTA & COMPENSATION CARD -->
+    <!-- v1.9.5 PEQ-INDUCED TIME ALIGNMENT (TA) DELTA & COMPENSATION CARD (SUB=0.00ms ANCHOR, CH A->E) -->
     <div class="ta-comp-box" id="taCompBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
-        <strong style="font-size:12px;color:#86efac;">⏱ PEQ 적용 후 타임얼라인먼트(TA) 자동 보정 계산</strong>
+        <strong id="taCompTitle" style="font-size:12px;color:#86efac;">⏱ PEQ 적용 후 TA 자동 보정 (SUB = 0.00ms 기준 · Ch A→E)</strong>
         <span class="pill ok" id="taCompPill">유지 (0.00ms)</span>
       </div>
       <div style="overflow-x:auto;">
         <table class="ta-comp-table">
           <thead>
             <tr>
-              <th>조정 대상 (기준축)</th>
-              <th>PEQ 위상차</th>
+              <th>채널 (Ch A→E)</th>
+              <th>연동 위상차</th>
               <th>딜레이 보정(ms)</th>
               <th>거리 환산(cm)</th>
             </tr>
@@ -1264,11 +1264,12 @@ canvas.phase-canvas{
         </table>
       </div>
       <div class="hint" id="taCompNote" style="color:#cbd5e1;margin-top:6px;">
-        • <strong>+ms (늘림)</strong> = PC-Tool 딜레이 증가 (거리 입력값 <code>-cm</code>) · <strong>-ms (줄임)</strong> = 딜레이 감소 (거리 입력값 <code>+cm</code>) · HELIX <code>0.02 ms</code> 단위 반올림.
+        • <strong>SUB = 0.00 ms 고정 기준</strong>으로 전 채널 연쇄 이동분을 합산해 <code>Ch A → E</code> 순서로 산출합니다 (HELIX <code>0.02 ms</code> 단위).<br>
+        • <strong>+ms (늘림)</strong> = 딜레이 증가 (거리 <code>-cm</code>) · <strong>-ms (줄임)</strong> = 딜레이 감소 (거리 <code>+cm</code>). 기존 프론트 딜레이가 부족해 0ms 아래로 내려가면 부족분만 전 채널에 동일하게 더하세요.
       </div>
     </div>
 
-    <!-- v1.9.4 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
+    <!-- v1.9.5 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
     <div class="phase-rx-box" id="phaseRxBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#bae6fd;">🎯 슬롯별 위상 조정 처방 (HELIX PC-Tool 입력값)</strong>
@@ -1915,7 +1916,7 @@ canvas.phase-canvas{
       return;
     }
     const header = [
-      '* AudioStter RTA v1.9.4 Calibration File',
+      '* AudioStter RTA v1.9.5 Calibration File',
       '* Source: ' + (state.calFileName || 'Custom'),
       '* Format: Frequency(Hz)  Offset(dB) [Applied as -Cal]'
     ];
@@ -2692,7 +2693,7 @@ canvas.phase-canvas{
     showToast(savedDef.label + ' MMM 측정 저장 완료');
   }
 
-  // --- v1.9.4 Unified RBJ Biquad Engine (Peak + Low-Shelf + High-Shelf) ---
+  // --- v1.9.5 Unified RBJ Biquad Engine (Peak + Low-Shelf + High-Shelf) ---
   function filterBiquadMagDb(freq, type, f0, gainDb, Q, fs){
     if(Math.abs(gainDb) < 1e-4) return 0;
     const A = Math.pow(10, gainDb / 40);
@@ -3001,7 +3002,7 @@ canvas.phase-canvas{
     return p.single.concat(p.dual).find(s => s.id === slotId) || null;
   }
 
-  // --- Patch 2 + v1.9.4: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
+  // --- Patch 2 + v1.9.5: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
   let unifiedLevelsCache = null;
   let sqDirectivesCache = null;
 
@@ -3078,7 +3079,7 @@ canvas.phase-canvas{
       const monoSubBonus = (s.id === 'SUB' && hasStereoAnchor) ? 3.0 : 0.0;
       const val = rawNeeds[s.id] - normShift;
       rawAbsorbNeeds[s.id] = Math.round(val * 4) / 4;
-      // v1.9.4: Expanded Output Level attenuation clamp to -12.0 dB (handles high-sensitivity tweeters cleanly)
+      // v1.9.5: Expanded Output Level attenuation clamp to -12.0 dB (handles high-sensitivity tweeters cleanly)
       if(val < -12.25) clampedDownIds.push(s.label);
       recLevels[s.id] = Math.round(Math.max(-12.0, Math.min(4.0, val)) * 4) / 4;
       targetOffsets[s.id] = sysAnchorOffset + monoSubBonus;
@@ -3195,7 +3196,7 @@ canvas.phase-canvas{
     return computeUnifiedAnchorInfo();
   }
 
-  // --- v1.9.4: Pure JS Box-Projected Levenberg-Marquardt (LM) Joint Nonlinear PEQ Engine ---
+  // --- v1.9.5: Pure JS Box-Projected Levenberg-Marquardt (LM) Joint Nonlinear PEQ Engine ---
   function solveLinearSystem(A, b){
     const n = b.length;
     const M = new Array(n);
@@ -3506,7 +3507,7 @@ canvas.phase-canvas{
     }
     qFilters.sort((a,b) => a.freq - b.freq);
 
-    // v1.9.4 Post-quantization near-duplicate Peak merge/prune (prevents <0.16 oct overlap or ping-pong after 10Hz rounding)
+    // v1.9.5 Post-quantization near-duplicate Peak merge/prune (prevents <0.16 oct overlap or ping-pong after 10Hz rounding)
     const mergedQ = [];
     for(let k = 0; k < qFilters.length; k++){
       const flt = qFilters[k];
@@ -3596,7 +3597,7 @@ canvas.phase-canvas{
     const uniInfo = computeUnifiedAnchorInfo();
     const hasUniSlot = isSingleIndividualSlot(slotId) && !!(uniInfo && Object.prototype.hasOwnProperty.call(uniInfo.targetOffsets, slotId));
     const isEqAbsorbMode = !state.useStage1 && hasUniSlot;
-    // v1.9.4: When Stage 1 Output Level hits -12dB/+4dB clamp, pass the exact leftover residual to Stage 2 EQ
+    // v1.9.5: When Stage 1 Output Level hits -12dB/+4dB clamp, pass the exact leftover residual to Stage 2 EQ
     const stage1ClampResidDb = (state.useStage1 && hasUniSlot)
       ? Math.round(((uniInfo.rawNeedMap[slotId] || 0) - (uniInfo.map[slotId] || 0)) * 4) / 4
       : 0;
@@ -4286,7 +4287,7 @@ canvas.phase-canvas{
     return res;
   }
 
-  // --- v1.9.4 Real-Time XO Summation Gauge & Angle Step Scan Engine ---
+  // --- v1.9.5 Real-Time XO Summation Gauge & Angle Step Scan Engine ---
   function formatHelixAngleNotation(deg){
     const d = ((deg % 360) + 360) % 360;
     if(d === 0) return '0° (Normal)';
@@ -5209,7 +5210,7 @@ canvas.phase-canvas{
     }
     const tObj = getTargetById(state.targetId);
     const lines = [
-      `[AudioStter RTA v1.9.4 — 전체 슬롯 통합 보정 리포트]`,
+      `[AudioStter RTA v1.9.5 — 전체 슬롯 통합 보정 리포트]`,
       `프리셋: ${p.name} | 측정 슬롯: ${measuredDefs.length}개`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `정밀 옵션: LM비선형(${state.lmOptMode?'ON':'OFF'}) · Shelf(${state.shelfMode?'ON':'OFF'}) · LR24타겟(${state.lr24Target?'ON':'OFF'}) · 1Hz정밀PEQ(${state.hrPeqMode?'ON':'OFF'}) · 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치(${state.punchGuard?'ON':'OFF'})`
@@ -5455,7 +5456,7 @@ canvas.phase-canvas{
     fineBody.innerHTML = rows.join('');
   }
 
-  // --- v1.9.4: Target Tilt Slope Guard & SQ High-End Tonal Audit Engine ---
+  // --- v1.9.5: Target Tilt Slope Guard & SQ High-End Tonal Audit Engine ---
   let lastSqAudit = null;
 
   function updateTiltStatusBar(){
@@ -6526,90 +6527,156 @@ canvas.phase-canvas{
       .filter(rx => !(rx.fromAll && rx.zoneKey && dualRxCoveredZones.has(rx.zoneKey)))
       .sort((a,b) => a.priority - b.priority);
 
-    // 6. PEQ-Induced Time Alignment (TA) Delta & Compensation Table (ms / cm)
+    // 6. Chained PEQ-Induced Time Alignment (TA) Compensation Table — Always Anchored at SUB = 0.00ms (Ch A -> E order)
     const taComps = [];
     const round002 = (v) => Math.round(v / 0.02) * 0.02;
 
-    // 6a. Stereo L/R Vocal & Imaging TA Shift (adjust Left channel relative to Right reference)
-    (p.lrPairs || []).forEach(([idL, idR, title]) => {
-      if(!phaseMap[idL] || !phaseMap[idR]) return;
+    function calcPairLrShift(idL, idR, fLo, fHi, vocalWeight){
+      if(!phaseMap[idL] || !phaseMap[idR]) return null;
       const resL = solvedMap[idL];
-      const pL = phaseMap[idL], pR = phaseMap[idR];
-      const isTw = (idL === 'TW_L');
-      const fLo = isTw ? Math.max(effXoPh.xoTw, 3000) : 400;
-      const fHi = isTw ? 10000 : Math.min(effXoPh.xoTw, 3150);
-      let wSum = 0, dtWeighted = 0, degWeighted = 0;
+      let wSum = 0, dtW = 0, degW = 0;
       resL.activeIdx.forEach(i => {
         const f = HELIX_30[i];
         if(f >= fLo * 0.94 && f <= fHi * 1.06){
-          const dPhi = pL[i] - pR[i]; // >0 means L leads R (arrives earlier) -> increase L delay (+ms)
+          const dPhi = phaseMap[idL][i] - phaseMap[idR][i];
           const dtMs = (dPhi / (360 * f)) * 1000;
-          const w = (!isTw && f >= 800 && f <= 2000) ? 1.5 : 1.0;
-          dtWeighted += w * dtMs;
-          degWeighted += w * dPhi;
-          wSum += w;
+          const w = (vocalWeight && f >= 800 && f <= 2000) ? 1.5 : 1.0;
+          dtW += w * dtMs; degW += w * dPhi; wSum += w;
         }
       });
-      if(wSum > 0){
-        const rawMs = dtWeighted / wSum;
-        const avgDeg = degWeighted / wSum;
-        const stepMs = round002(rawMs);
-        const distCm = -stepMs * 34.3; // +ms delay == -cm distance in PC-Tool
-        const needAdj = Math.abs(stepMs) >= 0.02;
-        taComps.push({
-          slotName: getHelixSlotName(idL),
-          refLabel: `${getSlotDefById(idR).label} 기준 · ${isTw ? '고역 정위' : '보컬 정위'}`,
-          avgDeg,
-          rawMs,
-          stepMs,
-          distCm,
-          needAdj
-        });
-      }
-    });
+      return wSum > 0 ? { rawMs: dtW / wSum, avgDeg: degW / wSum } : null;
+    }
 
-    // 6b. Crossover Boundary TA Shift (SUB vs MID, HIGH vs MID)
-    function pushXoTaComp(adjId, refIds, xoHz, roleLbl){
-      if(!phaseMap[adjId]) return;
+    function calcXoShift(adjId, refIds, xoHz){
+      if(!phaseMap[adjId]) return null;
       const validRefs = refIds.filter(id => !!phaseMap[id]);
-      if(validRefs.length === 0) return;
+      if(validRefs.length === 0) return null;
       const xoIdx = getXoBandIndices(xoHz);
       let dPhiSum = 0;
       xoIdx.forEach(i => {
         const refAvg = validRefs.reduce((acc, id) => acc + phaseMap[id][i], 0) / validRefs.length;
         dPhiSum += (phaseMap[adjId][i] - refAvg);
       });
-      const avgDeg = dPhiSum / xoIdx.length; // >0 means adjId leads ref -> increase adjId delay (+ms)
-      const rawMs = (avgDeg / (360 * xoHz)) * 1000;
-      const stepMs = round002(rawMs);
-      const distCm = -stepMs * 34.3;
-      const needAdj = Math.abs(stepMs) >= 0.02;
-      const refName = validRefs.map(id => (getSlotDefById(id) || {}).label || id).join('/');
+      const avgDeg = dPhiSum / xoIdx.length;
+      return { rawMs: (avgDeg / (360 * xoHz)) * 1000, avgDeg };
+    }
+
+    // Build chained relative delay map (initially anchored at MID_R / FR_R / TW_R = 0.00ms)
+    const relMs = {};
+    const metaInfo = {};
+
+    if(state.presetKey === '2way_passive'){
+      if(phaseMap['FR_R']){ relMs['FR_R'] = 0; metaInfo['FR_R'] = { deg: 0, note: '프론트 기준축' }; }
+      if(phaseMap['FR_L']){
+        const lr = calcPairLrShift('FR_L', 'FR_R', 400, 3150, true);
+        relMs['FR_L'] = lr ? lr.rawMs : 0;
+        metaInfo['FR_L'] = { deg: lr ? lr.avgDeg : 0, note: lr ? 'FRONT R 대비 보컬 정위' : '단독 측정' };
+      }
+      if(phaseMap['SUB']){
+        const frRefs = ['FR_L', 'FR_R'].filter(id => Object.prototype.hasOwnProperty.call(relMs, id));
+        const xoS = calcXoShift('SUB', frRefs, effXoPh.xoSub);
+        const baseAvg = frRefs.length ? frRefs.reduce((a, id) => a + relMs[id], 0) / frRefs.length : 0;
+        relMs['SUB'] = baseAvg + (xoS ? xoS.rawMs : 0);
+        metaInfo['SUB'] = { deg: xoS ? xoS.avgDeg : 0, note: `XO ${fmtFreq(effXoPh.xoSub)}Hz 정렬` };
+      }
+    } else if(state.presetKey === '3way_active'){
+      if(phaseMap['MID_R']){ relMs['MID_R'] = 0; metaInfo['MID_R'] = { deg: 0, note: '중역 기준축' }; }
+      if(phaseMap['MID_L']){
+        const lr = calcPairLrShift('MID_L', 'MID_R', 400, Math.min(effXoPh.xoTw, 3150), true);
+        relMs['MID_L'] = lr ? lr.rawMs : 0;
+        metaInfo['MID_L'] = { deg: lr ? lr.avgDeg : 0, note: lr ? 'MID R 대비 보컬 정위' : '단독 측정' };
+      }
+      if(phaseMap['WF_R']){
+        const xo = calcXoShift('WF_R', ['MID_R'], effXoPh.xoWfMid);
+        relMs['WF_R'] = (relMs['MID_R'] || 0) + (xo ? xo.rawMs : 0);
+        metaInfo['WF_R'] = { deg: xo ? xo.avgDeg : 0, note: `MID R 연동 · XO ${fmtFreq(effXoPh.xoWfMid)}Hz` };
+      }
+      if(phaseMap['WF_L']){
+        const xo = calcXoShift('WF_L', ['MID_L'], effXoPh.xoWfMid);
+        relMs['WF_L'] = (relMs['MID_L'] || 0) + (xo ? xo.rawMs : 0);
+        metaInfo['WF_L'] = { deg: xo ? xo.avgDeg : 0, note: `MID L 연동 · XO ${fmtFreq(effXoPh.xoWfMid)}Hz` };
+      }
+      if(phaseMap['TW_R']){
+        const xo = calcXoShift('TW_R', ['MID_R'], effXoPh.xoTw);
+        relMs['TW_R'] = (relMs['MID_R'] || 0) + (xo ? xo.rawMs : 0);
+        metaInfo['TW_R'] = { deg: xo ? xo.avgDeg : 0, note: `MID R 연동 · XO ${fmtFreq(effXoPh.xoTw)}Hz` };
+      }
+      if(phaseMap['TW_L']){
+        const xo = calcXoShift('TW_L', ['MID_L'], effXoPh.xoTw);
+        relMs['TW_L'] = (relMs['MID_L'] || 0) + (xo ? xo.rawMs : 0);
+        metaInfo['TW_L'] = { deg: xo ? xo.avgDeg : 0, note: `MID L 연동 · XO ${fmtFreq(effXoPh.xoTw)}Hz` };
+      }
+      if(phaseMap['SUB']){
+        const wfRefs = ['WF_L', 'WF_R'].filter(id => Object.prototype.hasOwnProperty.call(relMs, id));
+        const xoS = calcXoShift('SUB', wfRefs, effXoPh.xoSub);
+        const baseAvg = wfRefs.length ? wfRefs.reduce((a, id) => a + relMs[id], 0) / wfRefs.length : 0;
+        relMs['SUB'] = baseAvg + (xoS ? xoS.rawMs : 0);
+        metaInfo['SUB'] = { deg: xoS ? xoS.avgDeg : 0, note: `XO ${fmtFreq(effXoPh.xoSub)}Hz 정렬` };
+      }
+    } else {
+      // 2-Way Active (Ch A: TW_L, Ch B: TW_R, Ch C: MID_L, Ch D: MID_R, Ch E: SUB)
+      if(phaseMap['MID_R']){ relMs['MID_R'] = 0; metaInfo['MID_R'] = { deg: 0, note: `SUB 대비 ${fmtFreq(effXoPh.xoSub)}Hz XO 정렬` }; }
+      if(phaseMap['MID_L']){
+        const lr = calcPairLrShift('MID_L', 'MID_R', 400, Math.min(effXoPh.xoTw, 3150), true);
+        relMs['MID_L'] = lr ? lr.rawMs : 0;
+        metaInfo['MID_L'] = { deg: lr ? lr.avgDeg : 0, note: lr ? 'MID R 대비 보컬 정위 정렬' : '단독 측정' };
+      }
+      if(phaseMap['TW_R']){
+        const xoR = calcXoShift('TW_R', ['MID_R'], effXoPh.xoTw);
+        relMs['TW_R'] = (relMs['MID_R'] || 0) + (xoR ? xoR.rawMs : 0);
+        metaInfo['TW_R'] = { deg: xoR ? xoR.avgDeg : 0, note: `MID R 연동 · ${fmtFreq(effXoPh.xoTw)}Hz XO 정렬` };
+      }
+      if(phaseMap['TW_L']){
+        if(phaseMap['MID_L']){
+          const xoL = calcXoShift('TW_L', ['MID_L'], effXoPh.xoTw);
+          relMs['TW_L'] = (relMs['MID_L'] || 0) + (xoL ? xoL.rawMs : 0);
+          metaInfo['TW_L'] = { deg: xoL ? xoL.avgDeg : 0, note: `MID L 연동 · ${fmtFreq(effXoPh.xoTw)}Hz XO 정렬` };
+        } else {
+          const lrT = calcPairLrShift('TW_L', 'TW_R', Math.max(effXoPh.xoTw, 3000), 10000, false);
+          relMs['TW_L'] = (relMs['TW_R'] || 0) + (lrT ? lrT.rawMs : 0);
+          metaInfo['TW_L'] = { deg: lrT ? lrT.avgDeg : 0, note: 'HIGH R 대비 고역 정위 정렬' };
+        }
+      }
+      if(phaseMap['SUB']){
+        const midRefs = ['MID_L', 'MID_R'].filter(id => Object.prototype.hasOwnProperty.call(relMs, id));
+        const xoS = calcXoShift('SUB', midRefs, effXoPh.xoSub);
+        const baseAvg = midRefs.length ? midRefs.reduce((a, id) => a + relMs[id], 0) / midRefs.length : 0;
+        relMs['SUB'] = baseAvg + (xoS ? xoS.rawMs : 0);
+        metaInfo['SUB'] = { deg: xoS ? xoS.avgDeg : 0, note: `XO ${fmtFreq(effXoPh.xoSub)}Hz 기준` };
+      }
+    }
+
+    // Re-anchor strictly to SUB = 0.00 ms when SUB is measured (else right mid/front anchor)
+    const anchorId = Object.prototype.hasOwnProperty.call(relMs, 'SUB')
+      ? 'SUB'
+      : (Object.prototype.hasOwnProperty.call(relMs, 'MID_R') ? 'MID_R' : (Object.prototype.hasOwnProperty.call(relMs, 'FR_R') ? 'FR_R' : (Object.prototype.hasOwnProperty.call(relMs, 'TW_R') ? 'TW_R' : null)));
+    const anchorShift = anchorId ? relMs[anchorId] : 0;
+
+    // Emit rows strictly in preset single-channel order (Ch A -> Ch B -> Ch C -> Ch D -> Ch E)
+    singleDefs.filter(s => !s.isAll).forEach(s => {
+      if(!Object.prototype.hasOwnProperty.call(relMs, s.id)) return;
+      const isAnchor = (s.id === anchorId);
+      const rawMs = isAnchor ? 0 : (relMs[s.id] - anchorShift);
+      const stepMs = isAnchor ? 0 : round002(rawMs);
+      const distCm = isAnchor ? 0 : (-stepMs * 34.3);
+      const needAdj = !isAnchor && Math.abs(stepMs) >= 0.02;
+      const m = metaInfo[s.id] || { deg: 0, note: '' };
       taComps.push({
-        slotName: getHelixSlotName(adjId),
-        refLabel: `${refName} 기준 · XO ${fmtFreq(xoHz)}Hz`,
-        avgDeg,
+        slotId: s.id,
+        slotName: getHelixSlotName(s.id),
+        refLabel: isAnchor ? '전체 시스템 기준축 (고정)' : m.note,
+        avgDeg: m.deg,
         rawMs,
         stepMs,
         distCm,
-        needAdj
+        needAdj,
+        isAnchor
       });
-    }
-
-    if(state.presetKey === '2way_passive'){
-      pushXoTaComp('SUB', ['FR_L', 'FR_R'], effXoPh.xoSub, 'XO');
-    } else if(state.presetKey === '3way_active'){
-      pushXoTaComp('SUB', ['WF_L', 'WF_R'], effXoPh.xoSub, 'XO');
-      pushXoTaComp('TW_L', ['MID_L'], effXoPh.xoTw, 'XO');
-      pushXoTaComp('TW_R', ['MID_R'], effXoPh.xoTw, 'XO');
-    } else {
-      pushXoTaComp('SUB', ['MID_L', 'MID_R'], effXoPh.xoSub, 'XO');
-      pushXoTaComp('TW_L', ['MID_L'], effXoPh.xoTw, 'XO');
-      pushXoTaComp('TW_R', ['MID_R'], effXoPh.xoTw, 'XO');
-    }
+    });
+    const taAnchorName = anchorId ? getHelixSlotName(anchorId) : '';
 
     return {
-      srcMode, items, prescriptions: finalPrescriptions, taComps, phaseCurves,
+      srcMode, items, prescriptions: finalPrescriptions, taComps, taAnchorName, phaseCurves,
       overallStatus, overallText, errCount, warnCount, okCount,
       globalMaxLrDeg, globalMaxLrFreq,
       globalMaxXoDeg, globalMaxXoLabel,
@@ -6793,9 +6860,10 @@ canvas.phase-canvas{
       } else {
         taBox.classList.add('show');
         const adjCnt = comps.filter(c => c.needAdj).length;
+        if($('taCompTitle')) $('taCompTitle').textContent = `⏱ PEQ 적용 후 TA 자동 보정 (${audit.taAnchorName || 'SUB'} = 0.00ms 기준 · Ch A→E)`;
         setPill('taCompPill', adjCnt > 0 ? `보정 권장 ${adjCnt}건` : '✅ 유지 (0.00ms)', adjCnt > 0 ? 'warn' : 'ok');
         taBody.innerHTML = comps.map(c => {
-          let msHtml = '<span class="ta-ok">0.00 ms (유지)</span>';
+          let msHtml = c.isAnchor ? '<span class="ta-ok">0.00 ms (기준 고정)</span>' : '<span class="ta-ok">0.00 ms (유지)</span>';
           let cmHtml = '<span class="ta-ok">0.0 cm</span>';
           if(c.needAdj){
             const isInc = c.stepMs > 0;
@@ -6803,9 +6871,10 @@ canvas.phase-canvas{
             msHtml = `<span class="${cls}">${isInc ? '+' : ''}${c.stepMs.toFixed(2)} ms (${isInc ? '늘림' : '줄임'})</span>`;
             cmHtml = `<span class="${cls}">${c.distCm > 0 ? '+' : ''}${c.distCm.toFixed(1)} cm</span>`;
           }
+          const degTxt = c.isAnchor ? '기준 (0°)' : `${c.avgDeg >= 0 ? '+' : ''}${c.avgDeg.toFixed(1)}°`;
           return `<tr>
             <td><strong>${c.slotName}</strong><div style="font-size:10px;color:#8fa1bc;font-weight:400;">${c.refLabel}</div></td>
-            <td>${c.avgDeg >= 0 ? '+' : ''}${c.avgDeg.toFixed(1)}°</td>
+            <td>${degTxt}</td>
             <td>${msHtml}</td>
             <td>${cmHtml}</td>
           </tr>`;
@@ -6883,21 +6952,23 @@ canvas.phase-canvas{
     const p = PRESETS[state.presetKey];
     const tObj = getTargetById(state.targetId);
     const lines = [
-      `[AudioStter RTA v1.9.4 — 위상 영향 종합 점검 리포트]`,
+      `[AudioStter RTA v1.9.5 — 위상 영향 종합 점검 리포트]`,
       `프리셋: ${p.name} | 타겟: ${tObj.name} | EQ모드: ${audit.srcMode === 'fine' ? '30밴드 FineEQ' : '스마트 PEQ'}`,
       `종합 판정: ${audit.overallText} (안전 ${audit.okCount} · 주의 ${audit.warnCount} · 위험 ${audit.errCount})`,
       `최대 L-R EQ 위상차: ${audit.globalMaxLrDeg !== null ? audit.globalMaxLrDeg.toFixed(1) + '° @ ' + fmtFreq(audit.globalMaxLrFreq) + 'Hz' : 'N/A'}`,
       `최대 XO 경계 EQ 위상차: ${audit.globalMaxXoDeg !== null ? audit.globalMaxXoDeg.toFixed(1) + '° (' + audit.globalMaxXoLabel + ')' : 'N/A'}`,
       ``,
-      `=== ⏱ PEQ 적용 후 타임얼라인먼트(TA) 보정값 ===`
+      `=== ⏱ PEQ 적용 후 타임얼라인먼트(TA) 보정값 (${audit.taAnchorName || 'SUB'} = 0.00ms 기준 · Ch A→E) ===`
     ];
     if(!audit.taComps || audit.taComps.length === 0){
       lines.push(`• 계산 대상 채널 없음`);
     } else {
       audit.taComps.forEach(c => {
-        const act = c.needAdj
-          ? `딜레이 ${c.stepMs>0?'+':''}${c.stepMs.toFixed(2)}ms (${c.stepMs>0?'늘림':'줄임'} · 거리 ${c.distCm>0?'+':''}${c.distCm.toFixed(1)}cm)`
-          : `0.00ms (유지)`;
+        const act = c.isAnchor
+          ? `0.00ms (기준 고정 · 0.0cm)`
+          : (c.needAdj
+              ? `딜레이 ${c.stepMs>0?'+':''}${c.stepMs.toFixed(2)}ms (${c.stepMs>0?'늘림':'줄임'} · 거리 ${c.distCm>0?'+':''}${c.distCm.toFixed(1)}cm)`
+              : `0.00ms (유지 · 0.0cm)`);
         lines.push(`• ${c.slotName} (${c.refLabel}): 위상차 ${c.avgDeg>=0?'+':''}${c.avgDeg.toFixed(1)}° → ${act}`);
       });
     }
@@ -6953,7 +7024,7 @@ canvas.phase-canvas{
     if(!res){ showToast('복사할 측정 데이터가 없습니다.'); return; }
 
     const lines = [
-      `[AudioStter RTA — HELIX Verified v1.9.4 리포트]`,
+      `[AudioStter RTA — HELIX Verified v1.9.5 리포트]`,
       `프리셋: ${PRESETS[state.presetKey].name} | 슬롯: ${slotDef.label}`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `정밀 옵션: LM비선형(${state.lmOptMode?'ON':'OFF'}) · Shelf(${state.shelfMode?'ON':'OFF'}) · LR24타겟(${state.lr24Target?'ON':'OFF'}) · 1Hz정밀PEQ(${state.hrPeqMode?'ON':'OFF'}) · 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치(${state.punchGuard?'ON':'OFF'})`,
@@ -7265,7 +7336,7 @@ canvas.phase-canvas{
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `audiostter_rta_v194_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.href = url; a.download = `audiostter_rta_v195_backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('튜닝 세션 JSON 백업 완료');
     });
