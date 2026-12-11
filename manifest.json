@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX SQ Clean v2.0.4",
+  "name": "AudioStter RTA — HELIX SQ Clean v2.0.5",
   "short_name": "AudioStter",
-  "description": "Promoted L/R Imaging Guard & Cabin Fixed Rules to Top-Level Controls in Section 5 (v2.0.4)",
+  "description": "S-Grade Auto-Calibration Engine (T21 Master, 50-85Hz Bass Protection, 100-160Hz/400-800Hz Balance & Amp-Fixed S-Grade Audit) (v2.0.5)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
