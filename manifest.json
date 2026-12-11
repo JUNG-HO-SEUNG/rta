@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX SQ Clean v2.0.0",
+  "name": "AudioStter RTA — HELIX SQ Clean v2.0.1",
   "short_name": "AudioStter",
-  "description": "Clean SQ Engine (Bass/Punch Protection, Q<=2.8, ISO 30-Band Snap, Amp-Fixed Mode & SUB=0.00ms TA) (v2.0.0)",
+  "description": "Added T21 S-Grade SQ Master Reference Target (-15.0dB Slope), Bass/Punch Protection & Amp-Fixed Mode (v2.0.1)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
