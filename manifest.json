@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX PhaseScan v1.9.3",
+  "name": "AudioStter RTA — HELIX PhaseScan v1.9.4",
   "short_name": "AudioStter",
-  "description": "SQ Audit Auto-PEQ Reflection, Virtual ALL Sum Prediction, Custom Target Editor & L/R Link Split PEQ (v1.9.3)",
+  "description": "Auto PEQ-Induced TA Delay Compensation (ms/cm), SQ Audit Auto-PEQ, Virtual ALL Sum & L/R Link Split (v1.9.4)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
