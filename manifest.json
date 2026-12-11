@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX PhaseScan v1.8.9",
+  "name": "AudioStter RTA — HELIX PhaseScan v1.9.2",
   "short_name": "AudioStter",
-  "description": "3.0kHz LR24 Preset, 1.6~4kHz Vocal/XO Symmetry Guard (<=2dB), ALL Summation Audit & T1~T20 Targets (v1.8.9)",
+  "description": "Virtual ALL Sum Prediction Curve, Custom Target Editor (MY1~MY3), L/R Link Split PEQ & T1~T20 Targets (v1.9.2)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
