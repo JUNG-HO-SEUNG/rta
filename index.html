@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>AudioStter RTA — HELIX PhaseScan v2.0.5</title>
+<title>AudioStter RTA — HELIX PhaseScan v2.0.6</title>
 <style>
 :root{
   --bg:#0b0f17;
@@ -329,14 +329,14 @@ canvas.phase-canvas{
   border:1px solid #22c55e;border-radius:12px;padding:10px;margin-bottom:10px;display:none;
 }
 .ta-comp-box.show{display:block;}
-.ta-comp-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px;}
+.ta-comp-table{width:100%;border-collapse:collapse;font-size:10.5px;margin-top:6px;}
 .ta-comp-table th{
-  color:#8fa1bc;font-weight:700;text-align:right;padding:4px 5px;
+  color:#8fa1bc;font-weight:700;text-align:right;padding:4px 3px;
   border-bottom:1px solid #1e2d44;white-space:nowrap;
 }
 .ta-comp-table th:first-child,.ta-comp-table td:first-child{text-align:left;}
 .ta-comp-table td{
-  padding:6px 5px;border-bottom:1px solid rgba(30,45,68,0.55);color:#cbd5e1;
+  padding:5px 3px;border-bottom:1px solid rgba(30,45,68,0.55);color:#cbd5e1;
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;text-align:right;
 }
 .ta-comp-table td:first-child{font-family:inherit;color:#e2e8f0;font-weight:700;white-space:normal;}
@@ -578,7 +578,7 @@ canvas.phase-canvas{
     <div>
       <div class="brand-title">AudioStter RTA</div>
       <div class="brand-sub">
-        <span class="badge">HELIX PhaseScan v2.0.5</span>
+        <span class="badge">HELIX PhaseScan v2.0.6</span>
         <span class="badge badge-save" id="saveBadge">💾 자동저장 대기</span>
       </div>
     </div>
@@ -709,7 +709,7 @@ canvas.phase-canvas{
       <button class="btn sm" id="btnSlotPhase">📐 위상측정</button>
     </div>
 
-    <!-- v2.0.5 AUTO SEQUENTIAL MEASUREMENT PANEL -->
+    <!-- v2.0.6 AUTO SEQUENTIAL MEASUREMENT PANEL -->
     <div class="auto-seq-box" id="autoSeqBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#86efac;">🔄 자동 연속 측정 (HIGH L → SUB 순차)</span>
@@ -742,7 +742,7 @@ canvas.phase-canvas{
     </div>
 
 
-    <!-- v2.0.5 REAL-TIME XO SUMMATION GAUGE & ANGLE STEP SCAN PANEL -->
+    <!-- v2.0.6 REAL-TIME XO SUMMATION GAUGE & ANGLE STEP SCAN PANEL -->
     <div class="phase-meas-box" id="phaseMeasBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#7dd3fc;">📐 실시간 XO 합산 게이지 &amp; 각도 스텝 스캔</span>
@@ -943,7 +943,7 @@ canvas.phase-canvas{
     <label class="label" style="margin-top:8px;">타겟 커브 선택 (21종 — 🏆 T21 S급 SQ 레퍼런스 추가)</label>
     <div class="target-grid" id="targetGrid"></div>
 
-    <!-- v2.0.5 CUSTOM TARGET CURVE EDITOR (6 TONAL SLIDERS) -->
+    <!-- v2.0.6 CUSTOM TARGET CURVE EDITOR (6 TONAL SLIDERS) -->
     <div class="ct-box" id="customTargetBox">
       <div class="row" style="justify-content:space-between;gap:6px;margin-bottom:8px;">
         <span style="font-size:12px;font-weight:800;color:#7dd3fc;">🎨 커스텀 타겟 편집기 (6개 음색 슬라이더)</span>
@@ -1013,7 +1013,7 @@ canvas.phase-canvas{
       <span class="pill info" id="eqSlotBadge">ALL</span>
     </div>
 
-    <!-- v2.0.5 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
+    <!-- v2.0.6 QUICK SLOT SWITCHER + AUTO SEQUENTIAL SHORTCUT -->
     <div class="eq-slot-bar-wrap">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:#bae6fd;">🎚 슬롯별 보정값 바로 보기</span>
@@ -1196,7 +1196,7 @@ canvas.phase-canvas{
       <div style="text-align:center;padding:18px;color:var(--muted);border:1px solid var(--border);border-radius:10px;background:#0a101b;">측정된 슬롯이 없습니다.</div>
     </div>
 
-    <!-- v2.0.5 SQ HIGH-END TUNING GUIDE & TONAL BALANCE AUDIT -->
+    <!-- v2.0.6 SQ HIGH-END TUNING GUIDE & TONAL BALANCE AUDIT -->
     <div class="sq-guide-box" id="sqGuideBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#fde68a;">🎼 SQ 하이엔드 전용 튜닝 가이드 &amp; 음색 진단</strong>
@@ -1267,7 +1267,7 @@ canvas.phase-canvas{
       </div>
     </div>
 
-    <!-- v2.0.5 PEQ-INDUCED TIME ALIGNMENT (TA) DELTA & COMPENSATION CARD (SUB=0.00ms ANCHOR, CH A->E) -->
+    <!-- v2.0.6 PEQ-INDUCED TIME ALIGNMENT (TA) DELTA & COMPENSATION CARD (SUB=0.00ms ANCHOR, CH A->E) -->
     <div class="ta-comp-box" id="taCompBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong id="taCompTitle" style="font-size:12px;color:#86efac;">⏱ PEQ 적용 후 TA 자동 보정 (SUB = 0.00ms 기준 · Ch A→E)</strong>
@@ -1278,9 +1278,9 @@ canvas.phase-canvas{
           <thead>
             <tr>
               <th>채널 (Ch A→E)</th>
-              <th>연동 위상차</th>
-              <th>딜레이 보정(ms)</th>
-              <th>거리 환산(cm)</th>
+              <th>위상차</th>
+              <th>딜레이(ms)</th>
+              <th>거리(cm)</th>
             </tr>
           </thead>
           <tbody id="taCompBody"></tbody>
@@ -1292,7 +1292,7 @@ canvas.phase-canvas{
       </div>
     </div>
 
-    <!-- v2.0.5 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
+    <!-- v2.0.6 SLOT-BY-SLOT PHASE CORRECTION PRESCRIPTION -->
     <div class="phase-rx-box" id="phaseRxBox">
       <div class="row" style="justify-content:space-between;gap:6px;">
         <strong style="font-size:12px;color:#bae6fd;">🎯 슬롯별 위상 조정 처방 (HELIX PC-Tool 입력값)</strong>
@@ -1960,7 +1960,7 @@ canvas.phase-canvas{
       return;
     }
     const header = [
-      '* AudioStter RTA v2.0.5 Calibration File',
+      '* AudioStter RTA v2.0.6 Calibration File',
       '* Source: ' + (state.calFileName || 'Custom'),
       '* Format: Frequency(Hz)  Offset(dB) [Applied as -Cal]'
     ];
@@ -1973,6 +1973,38 @@ canvas.phase-canvas{
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast('보정 파일(.txt) 다운로드 완료');
+  }
+
+  // Fritsch-Carlson Monotone Cubic Hermite Spline (zero-overshoot smooth curve through exact data points)
+  function traceSmoothPath(ctx, xs, ys){
+    const n = xs.length;
+    if(n === 0) return;
+    ctx.beginPath();
+    ctx.moveTo(xs[0], ys[0]);
+    if(n === 1) return;
+    if(n === 2){ ctx.lineTo(xs[1], ys[1]); return; }
+    const dxs = new Float64Array(n - 1), ms = new Float64Array(n - 1);
+    for(let i = 0; i < n - 1; i++){
+      dxs[i] = Math.max(1e-6, xs[i+1] - xs[i]);
+      ms[i] = (ys[i+1] - ys[i]) / dxs[i];
+    }
+    const c1 = new Float64Array(n);
+    c1[0] = ms[0];
+    c1[n - 1] = ms[n - 2];
+    for(let i = 1; i < n - 1; i++){
+      if(ms[i-1] * ms[i] <= 0){
+        c1[i] = 0;
+      } else {
+        const common = dxs[i-1] + dxs[i];
+        c1[i] = (3 * common) / ((common + dxs[i]) / ms[i-1] + (common + dxs[i-1]) / ms[i]);
+      }
+    }
+    for(let i = 0; i < n - 1; i++){
+      const h = dxs[i];
+      const cp1x = xs[i] + h / 3, cp1y = ys[i] + c1[i] * h / 3;
+      const cp2x = xs[i+1] - h / 3, cp2y = ys[i+1] - c1[i+1] * h / 3;
+      ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, xs[i+1], ys[i+1]);
+    }
   }
 
   function drawCalCanvas(){
@@ -2002,13 +2034,14 @@ canvas.phase-canvas{
     ctx.strokeStyle = isOff ? '#64748b' : '#38bdf8';
     ctx.lineWidth = 2;
     if(isOff) ctx.setLineDash([5, 4]);
-    ctx.beginPath();
+    const cxs = [], cys = [];
     for(let i = 0; i < 30; i++){
-      const x = 34 + (i / 29) * (w - 42);
+      cxs.push(34 + (i / 29) * (w - 42));
       const val = Math.max(-10, Math.min(10, dirSign * state.calBandDb[i]));
-      const y = midY - (val / 10) * (h / 2 - 8);
-      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      cys.push(midY - (val / 10) * (h / 2 - 8));
     }
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    traceSmoothPath(ctx, cxs, cys);
     ctx.stroke();
     ctx.restore();
   }
@@ -2737,7 +2770,7 @@ canvas.phase-canvas{
     showToast(savedDef.label + ' MMM 측정 저장 완료');
   }
 
-  // --- v2.0.5 Unified RBJ Biquad Engine (Peak + Low-Shelf + High-Shelf) ---
+  // --- v2.0.6 Unified RBJ Biquad Engine (Peak + Low-Shelf + High-Shelf) ---
   function filterBiquadMagDb(freq, type, f0, gainDb, Q, fs){
     if(Math.abs(gainDb) < 1e-4) return 0;
     const A = Math.pow(10, gainDb / 40);
@@ -3046,7 +3079,7 @@ canvas.phase-canvas{
     return p.single.concat(p.dual).find(s => s.id === slotId) || null;
   }
 
-  // --- Patch 2 + v2.0.5: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
+  // --- Patch 2 + v2.0.6: Unified Multi-Channel Reference Anchor (Output Level OR EQ-Only Absorption) ---
   let unifiedLevelsCache = null;
   let sqDirectivesCache = null;
 
@@ -3123,7 +3156,7 @@ canvas.phase-canvas{
       const monoSubBonus = (s.id === 'SUB' && hasStereoAnchor) ? 3.0 : 0.0;
       const val = rawNeeds[s.id] - normShift;
       rawAbsorbNeeds[s.id] = Math.round(val * 4) / 4;
-      // v2.0.5: Expanded Output Level attenuation clamp to -12.0 dB (handles high-sensitivity tweeters cleanly)
+      // v2.0.6: Expanded Output Level attenuation clamp to -12.0 dB (handles high-sensitivity tweeters cleanly)
       if(val < -12.25) clampedDownIds.push(s.label);
       recLevels[s.id] = Math.round(Math.max(-12.0, Math.min(4.0, val)) * 4) / 4;
       targetOffsets[s.id] = sysAnchorOffset + monoSubBonus;
@@ -3243,7 +3276,7 @@ canvas.phase-canvas{
     return computeUnifiedAnchorInfo();
   }
 
-  // --- v2.0.5: Pure JS Box-Projected Levenberg-Marquardt (LM) Joint Nonlinear PEQ Engine ---
+  // --- v2.0.6: Pure JS Box-Projected Levenberg-Marquardt (LM) Joint Nonlinear PEQ Engine ---
   function solveLinearSystem(A, b){
     const n = b.length;
     const M = new Array(n);
@@ -3554,7 +3587,7 @@ canvas.phase-canvas{
     }
     qFilters.sort((a,b) => a.freq - b.freq);
 
-    // v2.0.5 Post-quantization near-duplicate Peak merge/prune (prevents <0.16 oct overlap or ping-pong after 10Hz rounding)
+    // v2.0.6 Post-quantization near-duplicate Peak merge/prune (prevents <0.16 oct overlap or ping-pong after 10Hz rounding)
     const mergedQ = [];
     for(let k = 0; k < qFilters.length; k++){
       const flt = qFilters[k];
@@ -3646,7 +3679,7 @@ canvas.phase-canvas{
     const isStage1Mode = state.levelMode === 'stage1';
     const isIndepMode = state.levelMode === 'indep';
     const isEqAbsorbMode = state.levelMode === 'absorb' && hasUniSlot;
-    // v2.0.5: When Stage 1 Output Level hits -12dB/+4dB clamp, pass the exact leftover residual to Stage 2 EQ
+    // v2.0.6: When Stage 1 Output Level hits -12dB/+4dB clamp, pass the exact leftover residual to Stage 2 EQ
     const stage1ClampResidDb = (isStage1Mode && hasUniSlot)
       ? Math.round(((uniInfo.rawNeedMap[slotId] || 0) - (uniInfo.map[slotId] || 0)) * 4) / 4
       : 0;
@@ -4222,7 +4255,7 @@ canvas.phase-canvas{
     return res;
   }
 
-  // --- v2.0.5 Real-Time XO Summation Gauge & Angle Step Scan Engine ---
+  // --- v2.0.6 Real-Time XO Summation Gauge & Angle Step Scan Engine ---
   function formatHelixAngleNotation(deg){
     const d = ((deg % 360) + 360) % 360;
     if(d === 0) return '0° (Normal)';
@@ -4894,12 +4927,11 @@ canvas.phase-canvas{
       if(!arr) return;
       ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, pw, ph); ctx.clip();
       ctx.strokeStyle = color; ctx.lineWidth = width;
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       if(dash) ctx.setLineDash(dash);
-      ctx.beginPath();
-      for(let i = 0; i < 30; i++){
-        const x = xOfIdx(i), y = yOfDb(arr[i]);
-        if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
+      const rxs = new Array(30), rys = new Array(30);
+      for(let i = 0; i < 30; i++){ rxs[i] = xOfIdx(i); rys[i] = yOfDb(arr[i]); }
+      traceSmoothPath(ctx, rxs, rys);
       ctx.stroke(); ctx.restore();
     }
 
@@ -5145,7 +5177,7 @@ canvas.phase-canvas{
     }
     const tObj = getTargetById(state.targetId);
     const lines = [
-      `[AudioStter RTA v2.0.5 — 전체 슬롯 통합 보정 리포트]`,
+      `[AudioStter RTA v2.0.6 — 전체 슬롯 통합 보정 리포트]`,
       `프리셋: ${p.name} | 측정 슬롯: ${measuredDefs.length}개`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `정밀 옵션: LM비선형(${state.lmOptMode?'ON':'OFF'}) · Shelf(${state.shelfMode?'ON':'OFF'}) · LR24타겟(${state.lr24Target?'ON':'OFF'}) · 1Hz정밀PEQ(${state.hrPeqMode?'ON':'OFF'}) · 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치(${state.punchGuard?'ON':'OFF'})`
@@ -5398,7 +5430,7 @@ canvas.phase-canvas{
     fineBody.innerHTML = rows.join('');
   }
 
-  // --- v2.0.5: Target Tilt Slope Guard & SQ High-End Tonal Audit Engine ---
+  // --- v2.0.6: Target Tilt Slope Guard & SQ High-End Tonal Audit Engine ---
   let lastSqAudit = null;
 
   function updateTiltStatusBar(){
@@ -6050,7 +6082,7 @@ canvas.phase-canvas{
       });
       phaseCurves.push({
         id: s.id, label: s.label, color: getSlotColor(s.id, idx), isAll: !!s.isAll,
-        curve, activeIdx: res.activeIdx, maxAbsDeg: maxAbs, maxAbsF, maxGdMs: maxGd, maxGdF
+        curve, filters: flts, band: getSlotBand(s.id), activeIdx: res.activeIdx, maxAbsDeg: maxAbs, maxAbsF, maxGdMs: maxGd, maxGdF
       });
     });
 
@@ -6644,7 +6676,7 @@ canvas.phase-canvas{
     const ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
 
-    const padL = 36, padR = 10, padT = 14, padB = 24;
+    const padL = 36, padR = 10, padT = 16, padB = 24;
     const pw = w - padL - padR, ph = h - padT - padB;
     ctx.fillStyle = '#070b12'; ctx.fillRect(0, 0, w, h);
 
@@ -6653,7 +6685,8 @@ canvas.phase-canvas{
       audit.phaseCurves.forEach(pc => { if(pc.maxAbsDeg > maxDegObs - 5) maxDegObs = Math.ceil((pc.maxAbsDeg + 10) / 15) * 15; });
     }
     const maxDeg = Math.min(90, Math.max(45, maxDegObs));
-    const xOfIdx = (i) => padL + (i / 29) * pw;
+    const logMin = Math.log2(25), logMax = Math.log2(20000), logSpan = logMax - logMin;
+    const xOfFreq = (f) => padL + ((Math.log2(Math.max(25, Math.min(20000, f))) - logMin) / logSpan) * pw;
     const yOfDeg = (deg) => padT + (1 - (deg + maxDeg) / (2 * maxDeg)) * ph;
 
     // Safe band (+/-20 deg) subtle green tint
@@ -6681,31 +6714,32 @@ canvas.phase-canvas{
       ctx.restore();
     });
 
-    // Vertical frequency labels
-    [0, 2, 4, 6, 9, 12, 16, 19, 22, 26, 29].forEach(i => {
-      const x = xOfIdx(i);
+    // Vertical frequency labels (exact log-frequency positions)
+    [25, 40, 63, 100, 200, 400, 1000, 2000, 4000, 10000, 20000].forEach(f => {
+      const x = xOfFreq(f);
       ctx.strokeStyle = '#141e30'; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
-      ctx.fillStyle = '#7c8ea8'; ctx.textAlign = 'center'; ctx.fillText(fmtFreq(HELIX_30[i]), x, h - 7);
+      ctx.fillStyle = '#7c8ea8'; ctx.textAlign = 'center'; ctx.fillText(fmtFreq(f), x, h - 7);
     });
 
-    // XO vertical markers (respects custom bands & 3-way WF/MID XO)
+    // XO vertical markers at exact log-frequency positions with crisp pill label
     const effXoDraw = getEffectivePresetXo();
     const xoMarks = state.presetKey === '3way_active'
       ? [effXoDraw.xoSub, effXoDraw.xoWfMid, effXoDraw.xoTw]
       : (state.presetKey === '2way_passive' ? [effXoDraw.xoSub] : [effXoDraw.xoSub, effXoDraw.xoTw]);
     xoMarks.forEach(xo => {
       if(!xo) return;
-      let bestI = 0, bestD = 1e9;
-      for(let i = 0; i < 30; i++){
-        const d = Math.abs(Math.log2(HELIX_30[i] / xo));
-        if(d < bestD){ bestD = d; bestI = i; }
-      }
-      const x = xOfIdx(bestI);
+      const x = xOfFreq(xo);
       ctx.save();
-      ctx.strokeStyle = 'rgba(245,158,11,0.65)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(245,158,11,0.6)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
-      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('XO ' + fmtFreq(xo), x, padT + 9);
+      ctx.setLineDash([]);
+      const lbl = 'XO ' + fmtFreq(xo);
+      ctx.font = 'bold 9px sans-serif';
+      const tw = ctx.measureText(lbl).width + 8;
+      ctx.fillStyle = 'rgba(11,15,23,0.88)';
+      ctx.fillRect(x - tw / 2, padT - 2, tw, 13);
+      ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'center';
+      ctx.fillText(lbl, x, padT + 8);
       ctx.restore();
     });
 
@@ -6715,19 +6749,52 @@ canvas.phase-canvas{
       return;
     }
 
-    // Draw each measured channel's EQ phase rotation curve (clipped to active passband +/-1 band for clarity)
+    // Draw true continuous analytical IIR EQ phase curve (200 log-spaced frequency points per channel)
     ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, pw, ph); ctx.clip();
     audit.phaseCurves.forEach(pc => {
+      const flts = pc.filters || [];
+      const b = pc.band || { hpf: 25, lpf: 20000 };
+      const fLo = pc.isAll ? 25 : Math.max(25, b.hpf * 0.72);
+      const fHi = pc.isAll ? 20000 : Math.min(20000, b.lpf * 1.38);
+      const l0 = Math.log2(fLo), l1 = Math.log2(Math.max(fLo * 1.05, fHi));
+      const steps = Math.max(48, Math.round(((l1 - l0) / logSpan) * 220));
+
+      const ptsX = new Float64Array(steps + 1);
+      const ptsY = new Float64Array(steps + 1);
+      for(let s = 0; s <= steps; s++){
+        const f = Math.pow(2, l0 + (s / steps) * (l1 - l0));
+        let deg = 0;
+        for(let k = 0; k < flts.length; k++){
+          deg += filterBiquadPhaseDeg(f, flts[k].type || 'peak', flts[k].freq, flts[k].gain, flts[k].q, 48000);
+        }
+        ptsX[s] = xOfFreq(f);
+        ptsY[s] = yOfDeg(deg);
+      }
+
+      // Subtle soft glow pass for smooth visual separation
+      if(!pc.isAll){
+        ctx.save();
+        ctx.strokeStyle = pc.color;
+        ctx.globalAlpha = 0.20;
+        ctx.lineWidth = 4.6;
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        ctx.beginPath();
+        for(let s = 0; s <= steps; s++){
+          if(s === 0) ctx.moveTo(ptsX[s], ptsY[s]); else ctx.lineTo(ptsX[s], ptsY[s]);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Main crisp continuous phase curve
       ctx.save();
       ctx.strokeStyle = pc.color;
-      ctx.lineWidth = pc.isAll ? 1.8 : 2.1;
+      ctx.lineWidth = pc.isAll ? 1.8 : 2.2;
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       if(pc.isAll) ctx.setLineDash([5, 3]);
       ctx.beginPath();
-      const iMin = Math.max(0, pc.activeIdx[0] - 1);
-      const iMax = Math.min(29, pc.activeIdx[pc.activeIdx.length - 1] + 1);
-      for(let i = iMin; i <= iMax; i++){
-        const x = xOfIdx(i), y = yOfDeg(pc.curve[i]);
-        if(i === iMin) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      for(let s = 0; s <= steps; s++){
+        if(s === 0) ctx.moveTo(ptsX[s], ptsY[s]); else ctx.lineTo(ptsX[s], ptsY[s]);
       }
       ctx.stroke();
       ctx.restore();
@@ -6898,7 +6965,7 @@ canvas.phase-canvas{
     const p = PRESETS[state.presetKey];
     const tObj = getTargetById(state.targetId);
     const lines = [
-      `[AudioStter RTA v2.0.5 — 위상 영향 종합 점검 리포트]`,
+      `[AudioStter RTA v2.0.6 — 위상 영향 종합 점검 리포트]`,
       `프리셋: ${p.name} | 타겟: ${tObj.name} | EQ모드: ${audit.srcMode === 'fine' ? '30밴드 FineEQ' : '스마트 PEQ'}`,
       `종합 판정: ${audit.overallText} (안전 ${audit.okCount} · 주의 ${audit.warnCount} · 위험 ${audit.errCount})`,
       `최대 L-R EQ 위상차: ${audit.globalMaxLrDeg !== null ? audit.globalMaxLrDeg.toFixed(1) + '° @ ' + fmtFreq(audit.globalMaxLrFreq) + 'Hz' : 'N/A'}`,
@@ -6970,7 +7037,7 @@ canvas.phase-canvas{
     if(!res){ showToast('복사할 측정 데이터가 없습니다.'); return; }
 
     const lines = [
-      `[AudioStter RTA — HELIX Verified v2.0.5 리포트]`,
+      `[AudioStter RTA — HELIX Verified v2.0.6 리포트]`,
       `프리셋: ${PRESETS[state.presetKey].name} | 슬롯: ${slotDef.label}`,
       `타겟 커브: ${tObj.name} (틸트: ${state.warmthTilt}) | 보정: ${state.calFileName || '미적용'} (${state.calPolarity})`,
       `정밀 옵션: LM비선형(${state.lmOptMode?'ON':'OFF'}) · Shelf(${state.shelfMode?'ON':'OFF'}) · LR24타겟(${state.lr24Target?'ON':'OFF'}) · 1Hz정밀PEQ(${state.hrPeqMode?'ON':'OFF'}) · 차량대칭(${state.cabinGuard?'ON':'OFF'}) · 펀치(${state.punchGuard?'ON':'OFF'})`,
@@ -7283,7 +7350,7 @@ canvas.phase-canvas{
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `audiostter_rta_v205_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.href = url; a.download = `audiostter_rta_v206_backup_${new Date().toISOString().slice(0,10)}.json`;
       a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('튜닝 세션 JSON 백업 완료');
     });

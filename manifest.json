@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX SQ Clean v2.0.5",
+  "name": "AudioStter RTA — HELIX SQ Clean v2.0.6",
   "short_name": "AudioStter",
-  "description": "S-Grade Auto-Calibration Engine (T21 Master, 50-85Hz Bass Protection, 100-160Hz/400-800Hz Balance & Amp-Fixed S-Grade Audit) (v2.0.5)",
+  "description": "High-Res Continuous Analytical Phase Curves, Monotone Cubic Smooth RTA/Cal Rendering & Mobile-Fit TA Table (v2.0.6)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
