@@ -1,7 +1,7 @@
 {
-  "name": "AudioStter RTA — HELIX SQ Clean v2.0.6",
+  "name": "AudioStter RTA — HELIX SQ Pro v2.1.0",
   "short_name": "AudioStter",
-  "description": "High-Res Continuous Analytical Phase Curves, Monotone Cubic Smooth RTA/Cal Rendering & Mobile-Fit TA Table (v2.0.6)",
+  "description": "Psychoacoustic Smoothing EQ, Frequency-Dependent Q-Cap (High-Freq Ringing Block) & REW .txt Export (v2.1.0)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
